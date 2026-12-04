@@ -120,7 +120,7 @@ ${body}
 
 <footer><div class="wrap">
   <div><b>${esc(SITE.name)}</b><span>${esc(SITE.region)}</span><span>${esc(C.phone)}</span><span>${esc(C.email)}</span></div>
-  <div><b>Shop</b><a href="/">All Actros MP4 &amp; MP5 parts</a>${Object.entries(CATS).filter(([k]) => products.some(p => p.cat === k)).map(([k, v]) => `<a href="/${v.path}/">${esc(k)}</a>`).join("")}</div>
+  <div><b>Shop</b><a href="/">All Actros MP4 &amp; MP5 parts</a>${Object.entries(CATS).filter(([k]) => products.some(p => p.cat === k)).map(([k, v]) => `<a href="/${v.path}/">${esc(k)}</a>`).join("")}<a href="/om471-parts/">OM471 parts</a><a href="/om473-parts/">OM473 parts</a></div>
   <div><b>Guides</b>${GUIDES.slice(0, 6).map(g => `<a href="${g.path}">${esc(g.short)}</a>`).join("")}<a href="/guides/">All guides</a></div>
   <div><b>Help</b><a href="/about/">About us</a><a href="/#faq">FAQ</a><a href="/policies.html#shipping">Shipping</a><a href="/policies.html#returns">Returns and refunds</a><a href="/policies.html#privacy">Privacy</a><a href="/policies.html#terms">Terms</a></div>
   <p class="legal">VMS Truck Parts is an independent parts supplier, not affiliated with Mercedes-Benz or Daimler Truck. Mercedes-Benz and Actros are their owners' trademarks, used only to show which trucks our parts suit. OE numbers are for reference.</p>
@@ -313,6 +313,8 @@ function kitPdp(p, spec, shipNote) {
 </article>
 <div class="stickybuy" id="stickyBuy" hidden><div><b>${money(p.price)}</b>${save > 0 ? `<span>Save ${money(save)}</span>` : ""}</div><button class="primary" type="button" id="stickyAdd">Add to cart</button></div>`;
 }
+// guides that mention a part in this category (up to 4), linked from the category page
+const catGuides = cat => GUIDES.filter(g => g.parts.some(id => byId(id)?.cat === cat)).slice(0, 4);
 function catPage(cat) {
   const c = CATS[cat];
   const list = sortParts(products.filter(p => p.cat === cat));
@@ -322,8 +324,53 @@ function catPage(cat) {
   <p>${esc(c.intro)}</p>
   <p class="note">${list.length} part${list.length === 1 ? "" : "s"} · Australia Post to your postcode · Free pickup in Melbourne</p>
 </section>
-<section class="block"><h2 class="vh">All ${esc(cat.toLowerCase())} parts</h2><div class="grid">${list.map((p, i) => card(p, i < 2)).join("")}</div></section>`;
+<section class="block"><h2 class="vh">All ${esc(cat.toLowerCase())} parts</h2><div class="grid">${list.map((p, i) => card(p, i < 2)).join("")}</div></section>${list.some(p => p.fits.engines.length) ? `
+<section class="block"><h2 class="sec">Shop by engine</h2><div class="guides">${ENGINES.map(e => guideCard({ path: e.path, short: `${e.key} parts`, blurb: `Every part for the ${e.litres} ${e.key} (usually the ${e.models}).` })).join("")}</div></section>` : ""}${catGuides(cat).length ? `
+<section class="block"><h2 class="sec">${esc(cat)} guides</h2><div class="guides">${catGuides(cat).map(guideCard).join("")}</div></section>` : ""}`;
   return layout({ title: `${c.title} | ${SITE.name}`, desc: c.intro.length > 160 ? c.intro.slice(0, 157).replace(/[\s,(]+\S*$/, "") + "…" : c.intro, path: catUrl(cat), body, image: list.find(p => p.image)?.image, jsonld: [crumbLd([[HOME, "/"], [cat, catUrl(cat)]])] });
+}
+
+// ---- engine hub pages: /om471-parts/ and /om473-parts/ ----
+// Everything we sell for one engine on one page, for searches like "OM471 parts" or "OM473 parts".
+// Built only from products.json fits.engines; parts that suit any MP4 / MP5 engine are listed underneath.
+const ENGINES = [
+  { key: "OM471", path: "/om471-parts/", litres: "12.8 litre", models: "2643, 2646 and 2653", alias: "Detroit DD13",
+    other: "OM473", blurb: "oil, fuel and air filters, starter motor, fan clutch, oil separator, injector line seals and more", note: "The OM471 is the 12.8 litre straight six used in most MP4 and MP5 Actros prime movers, usually the 2643, 2646 and 2653." },
+  { key: "OM473", path: "/om473-parts/", litres: "15.6 litre", models: "2658 and 2663", alias: "Detroit DD16",
+    other: "OM471", blurb: "turbocharger, cylinder head, liner kit, manifold gaskets, filters, starter motor and more", note: "The OM473 is the 15.6 litre straight six in the most powerful MP4 and MP5 Actros, usually the 2658 and 2663 heavy haulers." },
+];
+const engUrl = key => ENGINES.find(e => e.key === key).path;
+function enginePage(e) {
+  const mine = sortParts(products.filter(p => p.fits.engines.includes(e.key)));
+  const any = sortParts(products.filter(p => truckPart(p) && !p.fits.engines.length && ["Filters", "Engine", "Cooling", "Clutch"].includes(p.cat)));
+  const onlyMine = mine.filter(p => !p.fits.engines.includes(e.other));
+  const g = GUIDES.find(x => x.path === "/guides/om471-vs-om473-parts/");
+  const title = `Mercedes ${e.key} Engine Parts for Actros MP4 / MP5 (${e.litres})`;
+  const desc = `${e.key} engine parts for the Mercedes-Benz Actros MP4 / MP5 (usually the ${e.models}): ${e.blurb}, listed by OE number. Shipped Australia-wide.`;
+  const faq = [
+    [`Which Actros models have the ${e.key}?`, `${e.note} Check the engine plate on the block or your service records to be sure, or text your VIN to ${C.phone} and we'll check.`],
+    [`Do ${e.key} and ${e.other} engines use the same parts?`, `Many service parts are shared: ${products.filter(p => p.fits.engines.includes("OM471") && p.fits.engines.includes("OM473") && !p.bundle).slice(0, 5).map(p => p.name.replace(/\s*\(.*?\)/g, "")).filter((n, i, a) => a.indexOf(n) === i).join(", ")} suit both. ${onlyMine.length ? `These suit the ${e.key} only: ${onlyMine.map(p => p.name).join(", ")}.` : `Big engine parts like the cylinder head, liners and turbo are different.`} Match the number on your old part.`],
+    [`Is the ${e.key} the same as the ${e.alias}?`, `They're the same Daimler engine family. The ${e.alias} is the North American version, and some aftermarket parts are listed for both, but always match the part number on your old part.`],
+    [`Where can I buy ${e.key} parts in Australia?`, `${SITE.name} sells ${e.key} parts for the Actros MP4 and MP5 online at ${SITE.url.replace("https://", "")}, shipped Australia-wide by Australia Post from Melbourne, or free pickup.`],
+  ];
+  const body = `${crumbs([[HOME, "/"], [`${e.key} parts`, ""]])}
+<section class="block catintro">
+  <h1>Mercedes-Benz ${e.key} Engine Parts for the Actros MP4 &amp; MP5</h1>
+  <p>${esc(e.note)} Below is every part we stock for the ${e.key} (${esc(e.litres)}), each listed with its Mercedes-Benz OE number and aftermarket equivalents so you can match the number on your old part.</p>
+  <p class="note">${mine.length} ${e.key} part${mine.length === 1 ? "" : "s"} · Australia Post to your postcode · Free pickup in Melbourne · <a href="${engUrl(e.other)}">Looking for ${e.other} parts?</a></p>
+</section>
+<section class="block"><h2 class="sec">Parts for the ${e.key}</h2><div class="grid">${mine.map((p, i) => card(p, i < 2)).join("")}</div></section>
+<section class="block"><h2 class="sec">Also fits every MP4 / MP5 engine</h2><div class="grid">${any.map(p => card(p)).join("")}</div></section>
+<section class="block"><h2 class="sec">Quick answers</h2>
+<div class="faq">
+${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("\n")}
+</div></section>
+<section class="block"><h2 class="sec">Guides</h2><div class="guides">${[g, GUIDES.find(x => x.path === "/guides/find-actros-part-number/"), GUIDES.find(x => x.path === "/guides/actros-mp4-mp5-part-numbers/")].filter(Boolean).map(guideCard).join("")}</div></section>`;
+  const list = { "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: SITE.url + e.path, description: desc,
+    about: { "@type": "Thing", name: `Mercedes-Benz ${e.key} engine` },
+    mainEntity: { "@type": "ItemList", itemListElement: mine.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE.url + partUrl(p), name: p.name })) } };
+  return layout({ title: `${title} | ${SITE.name}`, desc, path: e.path, body, image: mine.find(p => p.image)?.image,
+    jsonld: [list, crumbLd([[HOME, "/"], [`${e.key} parts`, e.path]]), faqSchema(faq)] });
 }
 
 function notFound() {
@@ -826,6 +873,7 @@ ${cats.map(c => `## ${c}\n\n${sortParts(products.filter(p => p.cat === c)).map(t
 const out = new Map();
 for (const p of products) out.set(join("parts", p.slug, "index.html"), partPage(p));
 for (const cat of Object.keys(CATS)) if (products.some(p => p.cat === cat)) out.set(join(CATS[cat].path, "index.html"), catPage(cat));
+for (const e of ENGINES) out.set(join(e.path.slice(1), "index.html"), enginePage(e));
 out.set("404.html", notFound());
 for (const g of GUIDES) out.set(join(g.path.slice(1), "index.html"), guidePage(g));
 out.set(join("guides", "index.html"), guidesHub());
@@ -837,7 +885,7 @@ out.set("llms-full.txt", llmsFullTxt());
 for (const f of ["policies.html", "success.html"]) out.set(f, versionAssets(readFileSync(join(ROOT, f), "utf8")));
 
 // sitemap.xml: home, categories, parts, policies (no lastmod, so --check stays stable)
-const urls = ["/", ...Object.keys(CATS).filter(cat => products.some(p => p.cat === cat)).map(catUrl), ...products.map(partUrl), "/guides/", ...GUIDES.map(g => g.path), "/about/", "/policies.html"];
+const urls = ["/", ...Object.keys(CATS).filter(cat => products.some(p => p.cat === cat)).map(catUrl), ...ENGINES.map(e => e.path), ...products.map(partUrl), "/guides/", ...GUIDES.map(g => g.path), "/about/", "/policies.html"];
 out.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join("\n")}
@@ -902,4 +950,4 @@ if (existsSync(partsDir)) for (const slug of readdirSync(partsDir)) {
 if (check) {
   if (stale.length) { console.error("Generated pages are out of date. Run `node build.mjs` and commit:\n  " + stale.join("\n  ")); process.exit(1); }
   console.log(`Generated pages up to date (${out.size} files).`);
-} else console.log(`Wrote ${out.size} files: ${products.length} parts, ${out.size - products.length - GUIDES.length - 10} categories, ${GUIDES.length} guides + guides hub, home, about, 404, policies, success, sitemap.xml, feed.xml, llms.txt, llms-full.txt (${feedItems.length} items).`);
+} else console.log(`Wrote ${out.size} files: ${products.length} parts, ${out.size - products.length - GUIDES.length - ENGINES.length - 10} categories, ${ENGINES.length} engine pages, ${GUIDES.length} guides + guides hub, home, about, 404, policies, success, sitemap.xml, feed.xml, llms.txt, llms-full.txt (${feedItems.length} items).`);
