@@ -1918,8 +1918,9 @@
     30,
     25,
     8
-   ]
-  },
+   ],
+ "pairsWith": ["cylinder-head-om473", "timing-tool-kit", "injector-line-seal"]
+},
   {
    "id": "timing-tool-kit",
    "slug": "timing-tool-kit-mp4-mp5-actros",
@@ -1937,7 +1938,11 @@
     "timing tool",
     "camshaft locking tool",
     "engine timing kit",
-    "workshop tool"
+    "workshop tool",
+  "OM471 timing tool",
+  "OM473 timing tool",
+  "camshaft timing tool",
+  "crankshaft locking tool"
    ],
    "keywords": [
     "engine",
@@ -1954,7 +1959,10 @@
      "MP4",
      "MP5"
     ],
-    "engines": []
+    "engines": [
+    "OM471",
+    "OM473"
+   ]
    },
    "shipClass": "heavy",
    "pack": [
@@ -1962,8 +1970,9 @@
     35,
     15,
     5
-   ]
-  },
+   ],
+ "pairsWith": ["cylinder-head-om473", "cylinder-liner-kit-om473"]
+},
   {
    "id": "cylinder-head-om473",
    "slug": "cylinder-head-om473-mp4-mp5-actros",
@@ -2006,8 +2015,9 @@
    },
    "freightQuote": true,
    "maxQty": 1,
-   "thumb": "/images/cylinder-head-om473-400.webp"
-  },
+   "thumb": "/images/cylinder-head-om473-400.webp",
+ "pairsWith": ["cylinder-liner-kit-om473", "exhaust-manifold-gasket-om473", "timing-tool-kit"]
+},
   {
    "id": "oil-separator",
    "slug": "oil-separator-mp4-mp5-actros",
@@ -2122,7 +2132,12 @@
     "oil gun",
     "metered oil gun",
     "oil meter",
-    "oil flow meter"
+    "oil flow meter",
+  "pneumatic drum pump",
+  "pneumatic oil pump",
+  "air operated oil pump",
+  "air operated drum pump",
+  "5:1 oil pump"
    ],
    "keywords": [
     "workshop",

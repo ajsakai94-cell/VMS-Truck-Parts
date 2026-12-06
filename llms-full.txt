@@ -76,4 +76,4 @@ Every part VMS Truck Parts lists, by category. Each line: part name and link, wh
 
 ## Tools
 
-- [Engine Timing Tool Kit](https://vmstruckparts.com.au/parts/timing-tool-kit-mp4-mp5-actros/): MP4 / MP5 Mercedes-Benz Actros. $750.00 AUD, sold out (ask for lead time).
+- [Engine Timing Tool Kit](https://vmstruckparts.com.au/parts/timing-tool-kit-mp4-mp5-actros/): MP4 / MP5 Mercedes-Benz Actros, OM471 / OM473 engine. $750.00 AUD, sold out (ask for lead time).
