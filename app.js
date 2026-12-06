@@ -32,8 +32,8 @@ function renderCats(){
 }
 // Search text for a part: name, numbers, synonyms (tags), hidden search-only keywords, and fitment
 // aliases, so "merc om471 oil filter" or "dd13 filter" finds the right part. DD11/13/15/16 are the
-// Detroit names for the OM470/471/472/473 engine family.
-const ENG_ALIAS={OM470:"om470 dd11 10.7",OM471:"om471 dd13 12.8",OM472:"om472 dd15 14.8",OM473:"om473 dd16 15.6"};
+// Detroit names for the OM470/471/472/473 engine family. OM473 parts also suit the DD15 (AJ), so it matches dd15 too.
+const ENG_ALIAS={OM470:"om470 dd11 10.7",OM471:"om471 dd13 12.8",OM472:"om472 dd15 14.8",OM473:"om473 dd15 dd16 15.6"};
 function hay(p){
   if(p._hay)return p._hay;
   const f=p.fits||{models:[],engines:[]};
