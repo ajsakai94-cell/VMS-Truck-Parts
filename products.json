@@ -2676,7 +2676,8 @@
    "price": 69,
    "available": true,
    "sku": "VMS-E11",
-   "image": "",
+   "image": "/images/fuel-cap-1000.webp",
+   "thumb": "/images/fuel-cap-400.webp",
    "oldHandle": "",
    "oem": [
     "A 000 470 04 05"
@@ -2695,7 +2696,7 @@
     ],
     [
      "In the box",
-     "Locking fuel cap and 2 keys"
+     "Locking fuel cap with retaining chain and 2 keys"
     ],
     [
      "Trucks",
