@@ -105,7 +105,15 @@
       var url = String(el.currentSrc || el.src || el.href || ""), tag = el.tagName.toLowerCase();
       var ours = url.indexOf(location.origin) === 0 || url.charAt(0) === "/";
       var harmless = !ours || (tag === "link" && el.rel === "preload");
-      track(harmless ? "blocked_load" : "load_error", { tag: tag, url: url.slice(0, 200) });
+      if (harmless) { track("blocked_load", { tag: tag, url: url.slice(0, 200) }); return; }
+      // Check the file really is missing before calling it a problem. A photo that failed only because
+      // the visitor left the page, lost signal or has data saver on still downloads fine here, so it's
+      // logged as harmless ("dropped_load"). Only a real server error (404, 500...) is a "load_error".
+      fetch(url, { method: "HEAD", cache: "no-store" }).then(function (r) {
+        track(r.ok ? "dropped_load" : "load_error", { tag: tag, url: url.slice(0, 200), status: r.status });
+      }, function () {
+        track("dropped_load", { tag: tag, url: url.slice(0, 200), status: 0 });
+      });
       return;
     }
     track("js_error", { msg: String(e.message || "error").slice(0, 200), src: String(e.filename || "").slice(0, 120), line: e.lineno, col: e.colno });

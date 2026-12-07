@@ -2481,7 +2481,7 @@
    "image": "/images/adblue-cap-1000.webp",
    "thumb": "/images/adblue-cap-400.webp",
    "oldHandle": "",
-   "oem": [],
+   "oem": ["A 000 470 44 05"],
    "cross": [],
    "specs": [
     [
@@ -2516,6 +2516,9 @@
     "blue AdBlue cap"
    ],
    "keywords": [
+      "A0004704405",
+      "0004704405",
+      "000 470 44 05",
     "engine",
     "AdBlue",
     "Ad Blue",
@@ -2551,7 +2554,8 @@
    "kg": 0.2,
    "maxQty": 5,
    "pairsWith": [
-    "adblue-filter"
+    "adblue-filter",
+    "fuel-cap"
    ]
   },
   {
@@ -2662,6 +2666,94 @@
    "pairsWith": [
     "oil-filter",
     "service-kit"
+   ]
+  },
+  {
+   "id": "fuel-cap",
+   "slug": "locking-diesel-fuel-cap-with-keys-mp4-mp5-actros",
+   "name": "Locking Diesel Fuel Tank Cap with 2 Keys",
+   "cat": "Engine",
+   "price": 69,
+   "available": true,
+   "sku": "VMS-E11",
+   "image": "",
+   "oldHandle": "",
+   "oem": [
+    "A 000 470 04 05"
+   ],
+   "cross": [
+    "febi 46450"
+   ],
+   "specs": [
+    [
+     "Fits",
+     "Diesel fuel tank filler neck, approx. 80 mm"
+    ],
+    [
+     "Lock",
+     "Key lock, 2 keys supplied"
+    ],
+    [
+     "In the box",
+     "Locking fuel cap and 2 keys"
+    ],
+    [
+     "Trucks",
+     "MP4 / MP5 Mercedes-Benz Actros"
+    ]
+   ],
+   "tags": [
+    "fuel cap",
+    "locking fuel cap",
+    "lockable fuel cap",
+    "diesel cap",
+    "locking diesel cap",
+    "fuel tank cap",
+    "diesel tank cap",
+    "fuel filler cap",
+    "tank cap",
+    "fuel cap with keys",
+    "anti-theft fuel cap",
+    "Actros fuel cap"
+   ],
+   "keywords": [
+    "engine",
+    "fuel tank",
+    "diesel tank",
+    "fuel tank lid",
+    "petrol cap",
+    "gas cap",
+    "80mm fuel cap",
+    "locking cap",
+    "filler cap",
+    "lost fuel cap",
+    "diesel theft",
+    "fuel theft",
+    "0004700405",
+    "A0004700405",
+    "000 470 04 05",
+    "46450",
+    "Tankdeckel",
+    "Arocs",
+    "Antos"
+   ],
+   "desc": "Locking diesel fuel tank cap with two keys to suit the MP4 / MP5 Mercedes-Benz Actros, OE A 000 470 04 05. It fits the standard approx. 80 mm fuel tank filler neck and locks with a key, so nobody can siphon your diesel or tip something nasty into the tank. Fuel caps get left on the bowser or lost all the time, so it's worth keeping a spare. Same part as febi 46450. Want the AdBlue side locked too? We sell the matching locking AdBlue cap. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Send us your VIN and we'll check.",
+   "brand": "VMS",
+   "mpn": "VMS-E11",
+   "identifierExists": false,
+   "condition": "new",
+   "fits": {
+    "models": [
+     "MP4",
+     "MP5"
+    ],
+    "engines": []
+   },
+   "satchel": "small",
+   "kg": 0.3,
+   "maxQty": 1,
+   "pairsWith": [
+    "adblue-cap"
    ]
   }
  ]

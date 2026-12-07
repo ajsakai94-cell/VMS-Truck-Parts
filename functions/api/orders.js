@@ -16,7 +16,7 @@ function same(a, b) { // constant-time compare
   return d === 0;
 }
 
-import { sendSms, sendEmail, smsReady, emailReady, trackingSms, trackingEmail } from "./notify.js";
+import { sendSms, sendEmail, smsReady, emailReady, trackingSms, trackingEmail, trackingList } from "./notify.js";
 
 // thanked_ts = new-order messages done and thank-you text sent, confirmed_ts = confirmation emailed (both by stripe-webhook.js); texted_ts / emailed_ts = tracking sent to the customer
 const MARKS = `CREATE TABLE IF NOT EXISTS order_marks (session TEXT PRIMARY KEY, shipped_ts INTEGER, tracking TEXT, note TEXT, updated_ts INTEGER,
@@ -122,15 +122,16 @@ export async function onRequestPost({ request, env }) {
   const clip = (v, n) => (v == null ? null : String(v).trim().slice(0, n) || null);
   await ensureMarks(env.DB);
   const now = Date.now();
-  // Tracking numbers are copied off the sticker with spaces ("03 08006 ..."); store them without
-  const tracking = clip(b.tracking == null ? null : String(b.tracking).replace(/\s+/g, ""), 60), note = clip(b.note, 1000);
+  // One or more tracking numbers (one per parcel), stored as "A, B" without the sticker's spaces (see trackingList)
+  const tracks = trackingList(b.tracking), tracking = tracks.join(", ") || null, note = clip(b.note, 1000);
   const old = await env.DB.prepare("SELECT shipped_ts, texted_ts, emailed_ts FROM order_marks WHERE session = ?").bind(session).first() || {};
   // Keep the first "sent" time if it's already marked sent
   const shipped = b.shipped ? old.shipped_ts || now : null;
   let texted = old.texted_ts || null, emailed = old.emailed_ts || null, sent = null;
   if (b.notify) {
-    if (!tracking) return json({ error: "Type the tracking number first" }, 400);
-    if (!/^[A-Za-z0-9 -]{6,40}$/.test(tracking)) return json({ error: "That doesn't look like a tracking number" }, 400);
+    if (!tracks.length) return json({ error: "Type the tracking number first" }, 400);
+    const bad = tracks.find(t => !/^[A-Za-z0-9-]{6,40}$/.test(t));
+    if (bad) return json({ error: `"${bad}" doesn't look like a tracking number` }, 400);
     // Customer's name, phone and email come from Stripe, not from the browser
     const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${session}?expand[]=line_items`, { headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` } });
     const s = await r.json();
