@@ -27,6 +27,19 @@ export function mobile(p) {
 export const firstName = n => (String(n || "").trim().split(/\s+/)[0] || "there").replace(/^./, c => c.toUpperCase());
 export const trackUrl = t => "https://auspost.com.au/mypost/track/details/" + encodeURIComponent(String(t).replace(/\s+/g, ""));
 
+// An order can go in more than one parcel, so "tracking" may hold several numbers, stored as "A, B".
+// Accepts that string, an array, or one number per line. Spaces inside a number are dropped
+// (they're copied off the sticker as "03 08006 ..."), duplicates removed, at most 10 numbers.
+export function trackingList(v) {
+  const parts = Array.isArray(v) ? v : String(v == null ? "" : v).split(/[,;\n]+/);
+  const out = [];
+  for (const p of parts) {
+    const t = String(p == null ? "" : p).replace(/\s+/g, "").toUpperCase();
+    if (t && !out.includes(t)) out.push(t);
+  }
+  return out.slice(0, 10);
+}
+
 // Texts AJ (OWNER_MOBILE) when something stops a sale: checkout can't open, or Australia Post quoting is down.
 // At most one text per problem every 30 minutes, so an outage doesn't flood his phone.
 export async function alertOwner(env, key, body) {
@@ -99,8 +112,12 @@ export async function sendEmail(env, to, subject, text, html) {
 export const thanksSms = name =>
   `Hi ${firstName(name)}, thank you for your order with ${SHOP.name}! We'll text you when it's shipped (or ready for pickup). Questions? Call or text ${SHOP.phone}.`;
 
-export const trackingSms = (name, tracking) =>
-  `Hi ${firstName(name)}, your ${SHOP.name} order has been shipped. Australia Post tracking: ${tracking} ${trackUrl(tracking)} Questions? Call or text ${SHOP.phone}.`;
+export function trackingSms(name, tracking) {
+  const list = trackingList(tracking);
+  if (list.length < 2) return `Hi ${firstName(name)}, your ${SHOP.name} order has been shipped. Australia Post tracking: ${list[0] || ""} ${trackUrl(list[0] || "")} Questions? Call or text ${SHOP.phone}.`;
+  return `Hi ${firstName(name)}, your ${SHOP.name} order has been shipped in ${list.length} parcels. Australia Post tracking:\n` +
+    list.map((t, i) => `Parcel ${i + 1}: ${t} ${trackUrl(t)}`).join("\n") + `\nQuestions? Call or text ${SHOP.phone}.`;
+}
 
 // ---- Emails: plain text plus a simple branded HTML version (inline styles, works in Gmail/Outlook/phones)
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -155,25 +172,32 @@ ${row("Total paid", money(o.total), true)}
   return { subject: `Thank you for your order (${SHOP.name}, order ${o.ref})`, text, html };
 }
 
-// "Your order has been shipped", with the tracking number. Sent from the Send tracking button on /admin/orders/.
+// "Your order has been shipped", with the tracking number(s). Sent from the Send tracking button on /admin/orders/.
+// Two or more numbers = the order went in that many parcels: each gets its own line and Track button.
 export function trackingEmail(name, tracking, items) {
+  const list = trackingList(tracking), many = list.length > 1;
+  const intro = many ? `Good news: your order has been shipped with Australia Post in ${list.length} parcels.` : "Good news: your order has been shipped with Australia Post.";
+  const trackText = many
+    ? list.map((t, i) => `Parcel ${i + 1} tracking number: ${t}\nTrack it here: ${trackUrl(t)}`).join("\n\n")
+    : `Tracking number: ${list[0] || ""}\nTrack it here: ${trackUrl(list[0] || "")}`;
   const text = `Hi ${firstName(name)},
 
-Good news: your order has been shipped with Australia Post.
+${intro}
 
-Tracking number: ${tracking}
-Track it here: ${trackUrl(tracking)}
-${items && items.length ? "\nIn the parcel:\n" + items.map(i => `  ${i.qty} x ${i.name}`).join("\n") + "\n" : ""}
+${trackText}
+${items && items.length ? "\nIn your order:\n" + items.map(i => `  ${i.qty} x ${i.name}`).join("\n") + "\n" : ""}
 Thanks for buying from us. If anything isn't right, reply to this email or call or text ${SHOP.phone}.
 
 ${SHOP.name}
 vmstruckparts.com.au`;
+  const block = (t, i) => `
+<p style="margin:0 0 4px;color:#777;font-size:13px">${many ? `Parcel ${i + 1} tracking number` : "Tracking number"}</p>
+<p style="margin:0 0 10px;font-size:19px;font-weight:700;letter-spacing:.5px">${esc(t)}</p>
+<p style="margin:0 0 18px"><a href="${esc(trackUrl(t))}" style="display:inline-block;background:#c8102e;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:8px">${many ? `Track parcel ${i + 1}` : "Track your parcel"}</a></p>`;
   const html = layout("Your order has been shipped", `
-<p style="margin:0 0 14px">Hi ${esc(firstName(name))}, good news: your order has been shipped with Australia Post.</p>
-<p style="margin:0 0 4px;color:#777;font-size:13px">Tracking number</p>
-<p style="margin:0 0 14px;font-size:19px;font-weight:700;letter-spacing:.5px">${esc(tracking)}</p>
-<p style="margin:0 0 18px"><a href="${esc(trackUrl(tracking))}" style="display:inline-block;background:#c8102e;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:8px">Track your parcel</a></p>
-${items && items.length ? `<p style="margin:0 0 4px;font-weight:700">In the parcel</p><ul style="margin:0;padding-left:20px">${items.map(i => `<li>${esc(i.qty)} &times; ${esc(i.name)}</li>`).join("")}</ul>` : ""}`);
+<p style="margin:0 0 14px">Hi ${esc(firstName(name))}, ${esc(intro.replace(/^Good news/, "good news"))}</p>
+${list.map(block).join("")}
+${items && items.length ? `<p style="margin:0 0 4px;font-weight:700">${many ? "In your order" : "In the parcel"}</p><ul style="margin:0;padding-left:20px">${items.map(i => `<li>${esc(i.qty)} &times; ${esc(i.name)}</li>`).join("")}</ul>` : ""}`);
   return { subject: `Your ${SHOP.name} order has been shipped`, text, html };
 }
 

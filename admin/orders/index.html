@@ -87,7 +87,8 @@ function card(o){
   else if(needsSending(o))pills.push('<span class="pill todo">'+(isPickup(o)?"Pickup to arrange":"To send")+'</span>');
   var pc=o.quotedPostcode&&o.address.postcode&&o.quotedPostcode!==o.address.postcode&&!isPickup(o)?'<div class="pill bad">Postage was quoted to '+esc(o.quotedPostcode)+', address is '+esc(o.address.postcode)+'</div>':"";
   var canSend=!!(data.sms||data.email), ph=phoneDigits(o.phone), first=(o.name||"").split(" ")[0];
-  var trackMsg="Hi "+first+", your VMS Truck Parts order is on its way."+(o.tracking?" Australia Post tracking: "+o.tracking+" https://auspost.com.au/mypost/track/details/"+o.tracking:"")+" Thanks, AJ";
+  var tl=tracks(o.tracking);
+  var trackMsg="Hi "+first+", your VMS Truck Parts order is on its way"+(tl.length>1?" in "+tl.length+" parcels.":".")+(tl.length?" Australia Post tracking: "+tl.map(function(t,i){return (tl.length>1?"Parcel "+(i+1)+": ":"")+t+" https://auspost.com.au/mypost/track/details/"+t}).join(" "):"")+" Thanks, AJ";
   var h='<div class="card'+(o.shipped?' sent':'')+'" data-id="'+esc(o.id)+'">'+
     '<div class="top"><div><b>'+esc(o.name||o.email||"Customer")+'</b><div class="mut small">'+esc(when(o.created))+'</div></div><div class="total">'+money(o.total)+'</div></div>'+
     '<div>'+pills.join("")+'</div>'+pc+
@@ -100,7 +101,7 @@ function card(o){
       (o.email?'<a class="btn" href="mailto:'+esc(o.email)+'?subject='+encodeURIComponent("Your VMS Truck Parts order")+'">Email</a>':'')+
     '</div>'+
     (o.email?'<div class="mut small">'+esc(o.email)+'</div>':'')+
-    (isPickup(o)?'<input data-f="tracking" type="hidden" value="">':'<div class="row"><input data-f="tracking" placeholder="Australia Post tracking number" value="'+esc(o.tracking||"")+'" style="flex:1;min-width:180px"></div>')+
+    (isPickup(o)?'':'<div class="tracks">'+(tl.length?tl:[""]).map(trackBox).join("")+'</div><div class="row"><button type="button" data-act="addtrack">+ Add another parcel</button></div>')+
     '<div class="row"><textarea data-f="note" rows="2" placeholder="Private note (optional)">'+esc(o.note||"")+'</textarea></div>'+
     '<div class="row">'+(isPickup(o)||!canSend?'':'<button type="button" class="go" data-act="notify">'+(o.texted||o.emailed?"Send shipped message again":"Send shipped + tracking")+'</button>')+
       (o.shipped
@@ -124,6 +125,11 @@ function card(o){
   return h;
 }
 
+// Tracking: one box per parcel. Saved as "A, B"; older orders with one number show one box.
+function tracks(v){return String(v||"").split(/[,;\n]+/).map(function(t){return t.replace(/\s+/g,"")}).filter(Boolean)}
+function trackBox(t,i){return '<div class="row"><input data-f="tracking" placeholder="Australia Post tracking number'+(i?" (parcel "+(i+1)+")":"")+'" value="'+esc(t||"")+'" style="flex:1;min-width:180px"></div>'}
+function cardTracks(c){var a=[];c.querySelectorAll('[data-f=tracking]').forEach(function(i){tracks(i.value).forEach(function(t){if(a.indexOf(t)<0)a.push(t)})});return a}
+
 function render(){
   if(!data)return;
   var all=data.orders, list=all.filter(function(o){return tab==="all"?true:tab==="sent"?!!o.shipped:needsSending(o)});
@@ -145,15 +151,16 @@ function say(id,t){$("msg").textContent=t;var c=document.querySelector('.card[da
 $("out").onclick=function(e){
   var b=e.target.closest("button[data-act]");if(!b)return;
   var c=b.closest(".card"), id=c.dataset.id, o=data.orders.find(function(x){return x.id===id});
+  if(b.dataset.act==="addtrack"){var w=c.querySelector(".tracks"),n=w.querySelectorAll("input").length;w.insertAdjacentHTML("beforeend",trackBox("",n));w.lastElementChild.querySelector("input").focus();return}
   if(b.dataset.act==="copy"){var t=addrText(o)+(o.phone?"\n"+o.phone:"");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent="Copied ✓"},function(){prompt("Copy the address:",t)});return}
   var act=b.dataset.act, shipped=act==="send"||act==="notify"?true:act==="unsend"?false:!!o.shipped;
-  var tr=c.querySelector('[data-f=tracking]').value.trim();
+  var tl=cardTracks(c), tr=tl.join(", ");
   if(act==="notify"){
-    if(!tr){say(id,"Type the tracking number first.");c.querySelector('[data-f=tracking]').focus();return}
+    if(!tl.length){say(id,"Type the tracking number first.");c.querySelector('[data-f=tracking]').focus();return}
     if(!data.sms&&!data.email){say(id,"Texting and emailing customers isn't switched on yet, so use Mark sent and the Text button.");return}
-    if(!confirm("Send tracking "+tr+" to "+(o.name||"the customer")+(data.sms&&o.phone?" by text":"")+(data.email&&o.email?(data.sms&&o.phone?" and":" by")+" email":"")+"?"))return;
+    if(!confirm("Send "+(tl.length>1?tl.length+" tracking numbers ("+tr+")":"tracking "+tr)+" to "+(o.name||"the customer")+(data.sms&&o.phone?" by text":"")+(data.email&&o.email?(data.sms&&o.phone?" and":" by")+" email":"")+"?"))return;
   }
-  var body={session:id,shipped:shipped,notify:act==="notify",tracking:c.querySelector('[data-f=tracking]').value,note:c.querySelector('[data-f=note]').value};
+  var body={session:id,shipped:shipped,notify:act==="notify",tracking:tl,note:c.querySelector('[data-f=note]').value};
   b.disabled=true;b.textContent="Saving…";
   fetch("/api/orders",{method:"POST",headers:{"X-Stats-Key":key,"Content-Type":"application/json"},body:JSON.stringify(body)})
     .then(function(r){return r.json()}).then(function(j){
