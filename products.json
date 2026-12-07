@@ -2481,7 +2481,7 @@
    "image": "/images/adblue-cap-1000.webp",
    "thumb": "/images/adblue-cap-400.webp",
    "oldHandle": "",
-   "oem": [],
+   "oem": ["A 000 470 44 05"],
    "cross": [],
    "specs": [
     [
@@ -2516,6 +2516,9 @@
     "blue AdBlue cap"
    ],
    "keywords": [
+      "A0004704405",
+      "0004704405",
+      "000 470 44 05",
     "engine",
     "AdBlue",
     "Ad Blue",
