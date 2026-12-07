@@ -33,7 +33,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <main>
   <div class="tiles" id="tiles"></div>
   <div class="row" id="filters" role="group" aria-label="Show"></div>
-  <p class="note">To change a price, mark a part in or out of stock, or add a new part, message Claude in the project. Changes go live after you say "merge".</p>
+  <p class="note">Parts with a stock count go down by themselves when an order is paid, and show sold out at 0. After a restock, type the new count and press Save. To change a price, start counting stock on another part, or add a new part, message Claude in the project. Those changes go live after you say "merge".</p>
   <div id="out"><p class="mut">Loading…</p></div>
 </main>
 <script>
@@ -41,7 +41,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var money=function(n){return "$"+Number(n||0).toLocaleString("en-AU",{minimumFractionDigits:2,maximumFractionDigits:2})};
-var all=[], show="all";
+var all=[], show="all", left={};
+var key=function(){try{return localStorage.getItem("vms-stats-key")||""}catch(e){return ""}};
 var F=[["all","All"],["in","In stock"],["out","Sold out"]];
 $("filters").innerHTML=F.map(function(f){return '<button type="button" data-f="'+f[0]+'" aria-pressed="'+(f[0]===show)+'">'+f[1]+'</button>'}).join("");
 $("filters").onclick=function(e){var b=e.target.closest("button");if(!b)return;show=b.dataset.f;[].forEach.call($("filters").children,function(x){x.setAttribute("aria-pressed",String(x===b))});render()};
@@ -54,12 +55,27 @@ function render(){
   $("out").innerHTML=list.length?cats.map(function(c){return '<h2>'+esc(c)+'</h2><div class="list">'+list.filter(function(p){return p.cat===c}).map(function(p){
     return '<div class="p">'+(p.thumb?'<img src="'+esc(p.thumb)+'" alt="" loading="lazy">':'<div class="ph"></div>')+
       '<div><b>'+esc(p.name)+'</b><span class="mut small">'+esc(p.sku)+((p.oem||[]).length?' · OE '+esc(p.oem[0]):'')+'</span><br>'+
-      '<span class="pill '+(p.available?'in">In stock':'out">Sold out')+'</span> <a class="small mut" href="/parts/'+esc(p.slug)+'/" target="_blank" rel="noopener">View on shop</a></div>'+
+      '<span class="pill '+(p.available?'in">In stock':'out">Sold out')+'</span>'+
+      (p.id in left?' <form class="cnt" data-id="'+esc(p.id)+'" style="display:inline-flex;gap:6px;align-items:center;margin:4px 6px 0 0"><input type="number" min="0" max="9999" value="'+left[p.id]+'" aria-label="Stock count for '+esc(p.name)+'" style="width:76px;min-height:36px;padding:5px 8px"><span class="small mut">left</span><button style="min-height:36px">Save</button><span class="small mut" aria-live="polite"></span></form>':'')+
+      ' <a class="small mut" href="/parts/'+esc(p.slug)+'/" target="_blank" rel="noopener">View on shop</a></div>'+
       '<div class="price">'+money(p.price)+(p.freightQuote?'<div class="mut small">freight quoted</div>':'')+'</div></div>'}).join("")+'</div>'}).join("")
     :'<p class="mut">No parts match.</p>';
 }
-fetch("/products.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+$("out").addEventListener("submit",function(e){
+  var f=e.target.closest("form.cnt");if(!f)return;e.preventDefault();
+  var msg=f.querySelector("span[aria-live]"),qty=Number(f.querySelector("input").value);
+  if(!key()){msg.textContent="Log in on the Orders page first";return}
+  msg.textContent="Saving…";
+  fetch("/api/stock",{method:"POST",headers:{"X-Stats-Key":key(),"Content-Type":"application/json"},body:JSON.stringify({id:f.dataset.id,qty:qty})})
+    .then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);left[j.id]=j.qty;msg.textContent="Saved";
+      all.forEach(function(p){if(p.id===j.id)p.available=j.qty>0&&p.listed});setTimeout(render,900)})
+    .catch(function(err){msg.textContent=err.message});
+});
+Promise.all([fetch("/products.json",{cache:"no-store"}).then(function(r){return r.json()}),
+  fetch("/api/stock",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(res){
+  var d=res[0];left=(res[1]&&res[1].stock)||{};
   all=d.products||[];
+  all.forEach(function(p){p.listed=!!p.available;if(p.id in left&&left[p.id]<=0)p.available=false});
   var out=all.filter(function(p){return !p.available}).length;
   $("tiles").innerHTML='<div class="tile"><b>'+all.length+'</b><span>parts listed</span></div><div class="tile"><b>'+(all.length-out)+'</b><span>in stock</span></div><div class="tile"><b>'+out+'</b><span>sold out</span></div>';
   render();
