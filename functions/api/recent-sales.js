@@ -6,6 +6,11 @@
 // The answer is cached for 30 minutes so the pop-up costs Stripe almost nothing.
 
 const DAYS = 180, MAX = 12;
+// Real sales that were paid by invoice / bank transfer, not through Stripe, so Stripe can't see them.
+// Add one line per sale: product id from products.json, state, and the sale date (drops off after DAYS).
+const OFFLINE = [
+  { id: "service-kit", state: "QLD", date: "2026-10-28" }, // invoice 12051994, 5 filters to Hervey Bay
+];
 const STATES = new Set(["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"]);
 const STATE_NAMES = { "australian capital territory": "ACT", "new south wales": "NSW", "northern territory": "NT", queensland: "QLD",
   "south australia": "SA", tasmania: "TAS", victoria: "VIC", "western australia": "WA" };
@@ -71,6 +76,13 @@ export async function onRequestGet({ request, env, waitUntil }) {
       if (sales.length >= MAX) break;
     }
     if (sales.length >= MAX) break;
+  }
+  for (const o of OFFLINE) { // invoice sales go after the Stripe ones (they are older)
+    if (sales.length >= MAX || Date.parse(o.date) < Date.now() - DAYS * 86400000) continue;
+    const p = products.find(x => x.id === o.id), k = o.id + "|" + o.state;
+    if (!p || seen.has(k)) continue;
+    seen.add(k);
+    sales.push({ name: p.name, url: `/parts/${p.slug}/`, img: p.thumb || p.image || null, state: o.state });
   }
   const res = out({ sales }, 1800);
   waitUntil(cache.put(key, res.clone()));
