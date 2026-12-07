@@ -170,8 +170,17 @@ on("checkout","click",async()=>{
 window.__ic=ICONS;
 if($("yr"))$("yr").textContent=new Date().getFullYear();
 load();
-fetch("/products.json").then(r=>r.json()).then(d=>{
+// Live stock counts (/api/stock) for parts with a real count: sold out at 0, and never more in the cart than are left
+Promise.all([fetch("/products.json").then(r=>r.json()),fetch("/api/stock",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,st])=>{
   DATA=d;P=d.products;
+  const left=(st&&st.stock)||{};
+  P.forEach(p=>{if(p.id in left){p.maxQty=left[p.id];if(left[p.id]<=0){p.available=false;document.querySelectorAll(`a[href="/parts/${p.slug}/"] .stock`).forEach(e=>{e.className="stock out";e.textContent="Sold out, ask us"})}}});
+  const pid=document.body.dataset.part,sp=pid&&P.find(x=>x.id===pid),sEl=document.querySelector(".info .stock");
+  if(sp&&sEl&&sp.id in left){
+    if(!sp.available){sEl.className="stock out";sEl.textContent="Sold out, ask us";const b=$("pAdd");if(b){const n=document.createElement("p");n.className="note";n.innerHTML='This part is sold out online. Call or text <b><a href="tel:0481309893">0481 309 893</a></b> for a lead time.';b.replaceWith(n)}if($("stickyBuy"))$("stickyBuy").style.display="none"}
+    else if(left[sp.id]<=3)sEl.textContent=left[sp.id]===1?"In stock, last one":`In stock, only ${left[sp.id]} left`;
+  }
+  Object.keys(cart).forEach(k=>{const {p}=parse(k);if(p&&p.maxQty&&cart[k]>p.maxQty)cart[k]=p.maxQty});
   Object.keys(cart).forEach(k=>{const {p}=parse(k);if(!p||!p.available||p.price==null)delete cart[k]});
   all();
   const part=document.body.dataset.part;if(part)current=P.find(x=>x.id===part)||null;

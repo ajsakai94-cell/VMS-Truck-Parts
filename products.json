@@ -2751,7 +2751,7 @@
    },
    "satchel": "small",
    "kg": 0.3,
-   "maxQty": 1,
+   "stock": 1,
    "pairsWith": [
     "adblue-cap"
    ]

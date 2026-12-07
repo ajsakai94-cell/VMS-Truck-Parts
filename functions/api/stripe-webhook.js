@@ -9,6 +9,7 @@
 
 import { sendSms, sendEmail, thanksSms, confirmEmail, SHOP } from "./notify.js";
 import { ensureMarks, logMessage } from "./orders.js";
+import { takeStock } from "./stock.js";
 
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 
@@ -23,7 +24,13 @@ export async function verify(secret, header, body) {
   return sigs.some(s => s.length === want.length && [...s].reduce((d, c, i) => d | (c.charCodeAt(0) ^ want.charCodeAt(i)), 0) === 0);
 }
 
-async function newOrder(env, id) {
+async function newOrder(env, id, origin, meta) {
+  // Take paid parts off the stock counts first (once per order, even if this runs again)
+  let soldOut = [];
+  if (meta && meta.stock) {
+    try { soldOut = await takeStock(env, id, meta.stock, (await (await fetch(origin + "/products.json")).json()).products); }
+    catch (e) { console.log("stock update failed", e.message); }
+  }
   if (env.DB) {
     // Claim the order first so a Stripe retry never messages anyone twice
     await ensureMarks(env.DB);
@@ -66,7 +73,7 @@ async function newOrder(env, id) {
   if (env.DB) await env.DB.prepare("UPDATE order_marks SET confirmed_ts = ? WHERE session = ?").bind(mail.ok ? Date.now() : null, id).run();
   if (env.DB && !sms.ok) await env.DB.prepare("UPDATE order_marks SET thanked_ts = NULL WHERE session = ?").bind(id).run();
 
-  const alert = `New VMS order ${money(order.total)}: ${short.join(", ") || "see orders page"}. ${name || email || "Customer"}${order.pickup ? " (pickup)" : where ? ", " + where : ""}${c.phone ? ", " + c.phone : ""}. vmstruckparts.com.au/admin/orders/`;
+  const alert = `New VMS order ${money(order.total)}: ${short.join(", ") || "see orders page"}. ${name || email || "Customer"}${order.pickup ? " (pickup)" : where ? ", " + where : ""}${c.phone ? ", " + c.phone : ""}. vmstruckparts.com.au/admin/orders/${soldOut.length ? ` Now SOLD OUT on the site: ${soldOut.join(", ")}.` : ""}`;
   const shopSubject = `New order: ${money(order.total)} from ${name || email || "a customer"}`;
   const shopText = `New paid order on the website.
 
@@ -77,7 +84,7 @@ ${short.join("\n")}
 ${order.shippingName}: ${money(order.shipping)}
 Total: ${money(order.total)}
 
-Order confirmation email: ${mail.ok ? "sent" : mail.skipped || mail.error}
+${soldOut.length ? "Now SOLD OUT on the site (set a new count on /admin/products/ when you restock): " + soldOut.join(", ") + "\n\n" : ""}Order confirmation email: ${mail.ok ? "sent" : mail.skipped || mail.error}
 Thank-you text: ${sms.ok ? "sent" : sms.skipped || sms.error}
 
 See the order and send tracking: https://vmstruckparts.com.au/admin/orders/`;
@@ -99,6 +106,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (ev.type !== "checkout.session.completed" && ev.type !== "checkout.session.async_payment_succeeded") return new Response("ignored");
   const s = ev.data.object;
   if (s.payment_status !== "paid") return new Response("not paid yet");
-  waitUntil(newOrder(env, s.id).catch(e => console.log("new order messages failed", e.message)));
+  waitUntil(newOrder(env, s.id, new URL(request.url).origin, s.metadata).catch(e => console.log("new order messages failed", e.message)));
   return new Response("ok");
 }
