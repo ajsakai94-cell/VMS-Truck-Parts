@@ -16,6 +16,14 @@
 /products/cylinder-liner-kit-to-suit-om473-mp4-mp5-mercedes-actros /parts/cylinder-liner-kit-om473-mp4-mp5-actros/ 301
 /products/timing-tool-kit-to-suit-mp4-mp5-mercedes-actros /parts/timing-tool-kit-mp4-mp5-actros/ 301
 /collections/filters /filters/ 301
+# Any other old Shopify product link (one not listed above) goes to the home page instead of "page not found"
+/products/* / 301
+# Old Shopify sign-in, account, search and checkout links (bots and old bookmarks still try these)
+/customer_authentication/* / 301
+/account / 301
+/account/* / 301
+/search / 301
+/checkouts/* / 301
 /collections/* / 301
 /pages/contact /#contact 301
 /policies/* /policies.html 301
