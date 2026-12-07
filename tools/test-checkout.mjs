@@ -162,5 +162,39 @@ if (notNz) {
   check(r.status === 400 && /Australia only/.test(r.j.error), `NZ: checkout let ${notNz.id} through`);
 }
 
+// Real stock counts (products.json "stock", live count in D1 via stock.js): never sell more than are left,
+// take stock off once per paid order, and show sold out at 0. D1 is faked in memory.
+const stockMod = await import(pathToFileURL(join(dir, "stock.js")));
+const counted = data.products.find(p => Number.isInteger(p.stock) && p.available && p.price != null);
+if (counted) {
+  const rows = new Map(), moves = new Set();
+  const stmt = (sql, args = []) => ({
+    bind: (...a) => stmt(sql, a),
+    run: async () => {
+      if (/^INSERT OR IGNORE INTO stock_moves/.test(sql)) { const k = args[0] + "|" + args[1]; const had = moves.has(k); moves.add(k); return { meta: { changes: had ? 0 : 1 } }; }
+      if (/^INSERT OR IGNORE INTO stock /.test(sql)) { if (!rows.has(args[0])) rows.set(args[0], args[1]); return { meta: { changes: 1 } }; }
+      if (/^INSERT INTO stock /.test(sql)) { rows.set(args[0], args[1]); return { meta: { changes: 1 } }; }
+      return { meta: { changes: 0 } };
+    },
+    all: async () => ({ results: [...rows].map(([id, qty]) => ({ id, qty })) }),
+    first: async () => { const id = args[2]; rows.set(id, Math.max(0, rows.get(id) - args[0])); return { qty: rows.get(id) }; },
+  });
+  const DB = { prepare: sql => stmt(sql), batch: async l => Promise.all(l.map(x => x.run())) };
+  const senv = { ...env, DB };
+  const over = await call(checkout.onRequestPost, { items: [{ id: counted.id, qty: counted.stock + 1 }] }, senv);
+  check(over.status === 400 && /left/.test(over.j.error || ""), `stock: ${counted.id} sold more than ${counted.stock} in stock`);
+  const ok = await call(checkout.onRequestPost, { items: [{ id: counted.id, qty: counted.stock }] }, senv);
+  check(ok.status === 200 && lastForm.get("metadata[stock]") === `${counted.id}:${counted.stock}`, `stock: checkout for all ${counted.stock} didn't open with stock metadata`);
+  const out1 = await stockMod.takeStock(senv, "cs_test_1", `${counted.id}:${counted.stock}`, data.products);
+  check(out1.length === 1, "stock: paid order didn't report the part as now sold out");
+  await stockMod.takeStock(senv, "cs_test_1", `${counted.id}:${counted.stock}`, data.products); // Stripe retry
+  check(rows.get(counted.id) === 0, "stock: count isn't 0 after selling the last one (or a retry took it twice)");
+  const gone = await call(checkout.onRequestPost, { items: [{ id: counted.id, qty: 1 }] }, senv);
+  check(gone.status === 400 && /sold out/.test(gone.j.error || ""), `stock: ${counted.id} still sold at 0 (${JSON.stringify(gone.j)})`);
+  const pub = await call(stockMod.onRequestGet, null, senv);
+  check(pub.j.stock && pub.j.stock[counted.id] === 0, "stock: /api/stock doesn't show 0");
+  check((await call(stockMod.onRequestPost, { id: counted.id, qty: 5 }, { ...senv, STATS_KEY: "k" })).status === 401, "stock: count set without the admin key");
+}
+
 console.log(`Checkout test: ${passes} checks passed, ${fails} failed (${buyable.length} buyable parts)`);
 process.exit(fails ? 1 : 0);

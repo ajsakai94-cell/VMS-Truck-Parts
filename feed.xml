@@ -600,5 +600,22 @@
   <g:shipping><g:country>AU</g:country><g:service>Standard</g:service><g:price>11.70 AUD</g:price></g:shipping>
 
 </item>
+<item>
+  <g:id>fuel-cap</g:id>
+  <g:title>Locking Diesel Fuel Tank Cap with 2 Keys for Mercedes-Benz Actros MP4 / MP5 – OE A 000 470 04 05</g:title>
+  <g:description>Locking diesel fuel tank cap with two keys to suit the MP4 / MP5 Mercedes-Benz Actros, OE A 000 470 04 05. It fits the standard approx. 80 mm fuel tank filler neck and locks with a key, so nobody can siphon your diesel or tip something nasty into the tank. Fuel caps get left on the bowser or lost all the time, so it&#39;s worth keeping a spare. Same part as febi 46450. Want the AdBlue side locked too? We sell the matching locking AdBlue cap. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Send us your VIN and we&#39;ll check. Replaces OE A 000 470 04 05. Cross-reference: febi 46450.</g:description>
+  <g:link>https://vmstruckparts.com.au/parts/locking-diesel-fuel-cap-with-keys-mp4-mp5-actros/</g:link>
+  <g:image_link>https://vmstruckparts.com.au/images/fuel-cap-1000.webp</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>69.00 AUD</g:price>
+  <g:brand>VMS</g:brand>
+  <g:mpn>VMS-E11</g:mpn>
+  <g:identifier_exists>no</g:identifier_exists>
+  <g:condition>new</g:condition>
+  <g:google_product_category>Vehicles &amp; Parts &gt; Vehicle Parts &amp; Accessories &gt; Motor Vehicle Parts</g:google_product_category>
+  <g:product_type>Actros MP4 MP5 &gt; Engine</g:product_type>
+  <g:shipping><g:country>AU</g:country><g:service>Standard</g:service><g:price>11.70 AUD</g:price></g:shipping>
+
+</item>
 </channel>
 </rss>

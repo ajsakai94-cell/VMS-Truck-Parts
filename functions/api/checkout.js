@@ -7,6 +7,7 @@
 import { quoteShipping } from "./shipping.js";
 import { logEvents } from "./t.js";
 import { alertOwner } from "./notify.js";
+import { stockLeft } from "./stock.js";
 
 export async function onRequestPost({ request, env, waitUntil }) {
   const json = (body, status = 200) =>
@@ -22,6 +23,18 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const origin = new URL(request.url).origin;
   const data = await (await fetch(origin + "/products.json")).json();
   const byId = Object.fromEntries(data.products.map(p => [p.id, p]));
+
+  // Parts with a real stock count (products.json "stock"): never sell more than are left
+  let left = {};
+  try { left = await stockLeft(env, data.products); }
+  catch (e) { left = Object.fromEntries(data.products.filter(p => Number.isInteger(p.stock)).map(p => [p.id, p.stock])); }
+  const want = {};
+  for (const it of items) if (byId[it.id] && it.id in left) want[it.id] = (want[it.id] || 0) + Math.floor(Number(it.qty) || 0);
+  for (const [id, n] of Object.entries(want)) {
+    const p = byId[id];
+    if (left[id] <= 0) return json({ error: `Sorry, ${p.name} has just sold out` }, 400);
+    if (n > left[id]) return json({ error: `Only ${left[id]} ${p.name} left` }, 400);
+  }
 
   const form = new URLSearchParams();
   let i = 0;
@@ -56,6 +69,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
     : nz ? [{ name: ship.label, amount: ship.cents, min: 4, max: 10 }]
     : [{ name: ship.label, amount: ship.cents, min: 2, max: 7 }];
   if (postcode) form.append("metadata[quoted_postcode]", postcode);
+  const stockMeta = Object.entries(want).filter(([, n]) => n > 0).map(([id, n]) => `${id}:${n}`).join(",");
+  if (stockMeta) form.append("metadata[stock]", stockMeta.slice(0, 500)); // stripe-webhook.js takes these off the counts
   form.append("metadata[ship_country]", nz ? "NZ" : "AU");
   form.append("metadata[shipping_source]", ship.source || "quote");
   // Links the Stripe session to the visitor in the site activity log (see /admin/)
