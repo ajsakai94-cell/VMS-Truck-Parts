@@ -24,7 +24,7 @@ Every part VMS Truck Parts lists, by category. Each line: part name and link, wh
 - [Fuel Filter Kit](https://vmstruckparts.com.au/parts/fuel-filter-mp4-mp5-actros/): MP4 / MP5 Mercedes-Benz Actros, OM471 / OM473 engine. OE A 471 090 27 55, A 471 090 24 55. Cross-ref MAHLE KX 581KIT, MANN PU 12 002-2 z, Hengst E445KP D314-2. $59.00 AUD, in stock.
 - [Fuel Pre-filter / Water Separator](https://vmstruckparts.com.au/parts/diesel-water-separator-mp4-mp5-actros/): MP4 / MP5 Mercedes-Benz Actros, OM471 / OM473 engine. OE A 960 477 00 03. Cross-ref MAHLE KC 505D, MANN PL 420/7 x, Hengst H356WK. $59.00 AUD, in stock.
 - [Power Steering Filter](https://vmstruckparts.com.au/parts/power-steering-filter-mp4-mp5-actros/): MP4 / MP5 Mercedes-Benz Actros. OE A 000 184 22 25. Cross-ref MAHLE HX 15. $34.77 AUD, in stock.
-- [Service Filter Kit – 5 Filters](https://vmstruckparts.com.au/parts/service-kit-om471-om473-mp4-mp5-actros/): MP4 / MP5 Mercedes-Benz Actros, OM471 / OM473 engine. $299.00 AUD, in stock.
+- [Service Filter Kit – 5 Filters](https://vmstruckparts.com.au/parts/service-kit-om471-om473-mp4-mp5-actros/): MP4 / MP5 Mercedes-Benz Actros, OM471 / OM473 engine. $319.00 AUD, in stock.
 - [Air Dryer Cartridge](https://vmstruckparts.com.au/parts/air-dryer-cartridge-mp4-mp5-actros/): MP4 / MP5 Mercedes-Benz Actros. OE A 000 429 20 97, A 000 429 21 97, A 000 429 37 95. Cross-ref Knorr-Bremse K163455, MANN TB 1394/8 x, Mahle AL 35, febi 106249, Hengst T380W, Haldex 31005509. $59.00 AUD, sold out (ask for lead time).
 
 ## Cooling
