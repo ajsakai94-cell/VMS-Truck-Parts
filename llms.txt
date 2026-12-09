@@ -6,7 +6,7 @@ Key facts:
 - Website: https://vmstruckparts.com.au/ (online shop, prices in AUD, Stripe checkout with card, Apple Pay, Google Pay and Afterpay)
 - Specialty: parts for the Mercedes-Benz Actros MP4 and MP5 only (OM471 and OM473 engines)
 - Location: Melbourne, Victoria, Australia. Ships Australia-wide by Australia Post; free pickup in Victoria
-- Postage: charged at cost. Small parts in satchels from $11.70; bigger parts priced live to the postcode
+- Postage: Australia Post. Small parts in satchels from $14.95; bigger parts priced live to the postcode
 - Fitment check: text a VIN or rego to 0481 309 893 and the shop confirms the right part before payment
 - Returns: unused parts within 30 days
 - Contact: 0481 309 893 (call or text), vmstruckparts@gmail.com, Mon to Fri 7am to 6pm, Sat 7am to 12pm
@@ -29,6 +29,8 @@ Key facts:
 
 - [Mercedes-Benz Actros MP4 / MP5 Part Numbers: Every Part We Stock](https://vmstruckparts.com.au/guides/actros-mp4-mp5-part-numbers/): Every Mercedes-Benz Actros MP4 / MP5 part we stock in one table: OE numbers, MAHLE, MANN, WVA and other cross-references, which engine it suits, price and stock.
 - [How to Find the Right Part Number for Your Actros MP4 / MP5](https://vmstruckparts.com.au/guides/find-actros-part-number/): Where to find the OE part number, VIN and engine type on a Mercedes-Benz Actros MP4 / MP5, and how to get us to check the right part for your truck.
+- [How to Change the Oil on an Actros MP4 / MP5 (OM471 / OM473)](https://vmstruckparts.com.au/guides/actros-mp4-oil-change/): Step-by-step oil change for the Mercedes-Benz Actros MP4 / MP5 with the OM471 or OM473: how much oil, which oil spec (MB 228.51), the sump plug, the oil filter and the checks after.
+- [How to Replace the Air Filter on an Actros MP4 / MP5](https://vmstruckparts.com.au/guides/actros-mp4-air-filter-replacement/): How to check and replace the engine air filter on a Mercedes-Benz Actros MP4 / MP5 (OM471 / OM473): when to change it, step by step, the part number (A 004 094 69 04, MAHLE LX 5437) and dusty-road tips.
 - [Actros MP4 Service Intervals and Filter Checklist](https://vmstruckparts.com.au/guides/actros-mp4-service-intervals/): How service intervals work on the MP4 / MP5 Mercedes-Benz Actros with the OM471 and OM473, which filters are changed at a service, and their OE numbers.
 - [OM471 vs OM473: Which Actros MP4 / MP5 Parts Are Different?](https://vmstruckparts.com.au/guides/om471-vs-om473-parts/): Which Actros MP4 / MP5 parts are the same on the OM471 (12.8 L) and OM473 (15.6 L), which are different, and how to tell which engine your truck has.
 - [Actros MP4 vs MP5: Do the Same Parts Fit Both?](https://vmstruckparts.com.au/guides/actros-mp4-vs-mp5-parts/): Which Mercedes-Benz Actros parts fit both the MP4 and the MP5, which are MP4 only, and how to check before you order.
@@ -39,6 +41,8 @@ Key facts:
 - [Actros MP4 / MP5 Brake Pad Part Numbers: Front and Rear](https://vmstruckparts.com.au/guides/actros-mp4-brake-pad-part-numbers/): Front and rear brake pad numbers for the Mercedes-Benz Actros MP4 / MP5: OE A 006 420 14 20 (A0064201420) and A 006 420 53 20 (A0064205320), WVA numbers and calipers.
 - [Actros MP4 Engine and Cooling Part Numbers (OM471 / OM473)](https://vmstruckparts.com.au/guides/actros-mp4-engine-cooling-part-numbers/): OE numbers and aftermarket equivalents for the Actros MP4 / MP5 fan clutch, expansion tank, starter motor, oil spinner, cylinder head and battery sensor.
 - [ABS/EBS vs 7 Pin Trailer Suzi Coil: Which One Do You Need?](https://vmstruckparts.com.au/guides/ebs-vs-7-pin-suzi-coil/): The difference between an ABS/EBS (ISO 7638) suzi coil and a 7 pin trailer light suzi coil, how to tell them apart, and when to replace one.
+- [How to Change the Fuel Filter and Water Separator on an Actros MP4 / MP5](https://vmstruckparts.com.au/guides/actros-mp4-fuel-filter-change/): Step-by-step fuel filter and fuel pre-filter / water separator change for the Mercedes-Benz Actros MP4 / MP5 (OM471 / OM473), with part numbers, priming and how to drain water.
+- [How to Replace the Cabin Filter on an Actros MP4 / MP5](https://vmstruckparts.com.au/guides/actros-mp4-cabin-filter-replacement/): How to replace the cabin pollen filter (A 960 830 02 18, MAHLE LA 1006) on a Mercedes-Benz Actros MP4 / MP5: when to change it, step by step, and the carbon filter alternative.
 
 ## About and policies
 
