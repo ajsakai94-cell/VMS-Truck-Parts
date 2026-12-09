@@ -22,6 +22,11 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .price{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;margin-top:3px}
 .pill.in{background:var(--good);color:#fff}.pill.out{background:var(--warn);color:#fff}
+.pill.wait{background:#1f5fae;color:#fff}
+.wl{grid-column:2/-1;margin:2px 0 0}.wl summary{cursor:pointer;font-size:13px;color:var(--mut)}
+.wl table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 0}.wl td{padding:5px 6px 5px 0;border-top:1px solid var(--line);vertical-align:top}
+.wl button{min-height:30px;padding:3px 9px;font-size:12px}
+.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:560px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .note{background:var(--chip);border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:14px}
 </style>
 <link rel="stylesheet" href="/admin/shell.css?v=1"></head>
@@ -33,7 +38,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <main>
   <div class="tiles" id="tiles"></div>
   <div class="row" id="filters" role="group" aria-label="Show"></div>
-  <p class="note">Parts with a stock count go down by themselves when an order is paid, and show sold out at 0. After a restock, type the new count and press Save. To change a price, start counting stock on another part, or add a new part, message Claude in the project. Those changes go live after you say "merge".</p>
+  <p class="note">Parts with a stock count go down by themselves when an order is paid, and show sold out at 0. After a restock, type the new count and press Save. <b>Waiting</b> = customers who asked to be told when a sold-out part is back: they get one text and/or email with a buy link as soon as it's back in stock (a count saved above 0 here, or the part switched back on). To change a price, start counting stock on another part, or add a new part, message Claude in the project. Those changes go live after you say "merge".</p>
+  <div class="row" id="wlBar" hidden style="margin:10px 0 0"><button type="button" id="wlSend">Send due alerts now</button><span class="small mut" id="wlMsg" aria-live="polite"></span></div>
   <div id="out"><p class="mut">Loading…</p></div>
 </main>
 <script>
@@ -41,26 +47,50 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var money=function(n){return "$"+Number(n||0).toLocaleString("en-AU",{minimumFractionDigits:2,maximumFractionDigits:2})};
-var all=[], show="all", left={};
+var all=[], show="all", left={}, wl={};
 var key=function(){try{return localStorage.getItem("vms-stats-key")||""}catch(e){return ""}};
-var F=[["all","All"],["in","In stock"],["out","Sold out"]];
+var F=[["all","All"],["in","In stock"],["out","Sold out"],["wait","Waiting"]];
+var waiting=function(id){return (wl[id]||[]).filter(function(r){return !r.sent_ts&&!r.off_ts})};
+var when=function(t){return t?new Date(t).toLocaleString("en-AU",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):""};
+function wlHtml(p){
+  var rows=wl[p.id]||[];if(!rows.length)return "";
+  var w=waiting(p.id).length,sent=rows.filter(function(r){return r.sent_ts}).length;
+  return '<details class="wl"><summary>'+(w?w+' waiting':'Nobody waiting')+(sent?' · '+sent+' told it was back':'')+'</summary><table>'+rows.map(function(r){
+    var st=r.off_ts?'Removed / opted out':r.sent_ts?'Told '+when(r.sent_ts)+(r.result?' ('+esc(r.result)+')':''):'Waiting since '+when(r.ts)+(r.tries?' · last try failed: '+esc(r.result||''):'');
+    return '<tr><td>'+[r.mobile,r.email].filter(Boolean).map(esc).join('<br>')+'</td><td class="mut">'+st+'</td><td>'+(!r.sent_ts&&!r.off_ts?'<button type="button" data-rm="'+r.id+'">Remove</button>':'')+'</td></tr>'}).join("")+'</table></details>';
+}
 $("filters").innerHTML=F.map(function(f){return '<button type="button" data-f="'+f[0]+'" aria-pressed="'+(f[0]===show)+'">'+f[1]+'</button>'}).join("");
 $("filters").onclick=function(e){var b=e.target.closest("button");if(!b)return;show=b.dataset.f;[].forEach.call($("filters").children,function(x){x.setAttribute("aria-pressed",String(x===b))});render()};
 $("q").oninput=render;
 function hay(p){return [p.name,p.sku,p.mpn,p.cat].concat(p.oem||[],p.cross||[]).join(" ").toLowerCase()}
 function render(){
   var q=$("q").value.trim().toLowerCase();
-  var list=all.filter(function(p){return (show==="all"||(show==="in")===!!p.available)&&(!q||hay(p).indexOf(q)>=0)});
+  var list=all.filter(function(p){return (show==="all"||(show==="wait"?waiting(p.id).length>0:(show==="in")===!!p.available))&&(!q||hay(p).indexOf(q)>=0)});
   var cats=[];list.forEach(function(p){if(cats.indexOf(p.cat)<0)cats.push(p.cat)});
   $("out").innerHTML=list.length?cats.map(function(c){return '<h2>'+esc(c)+'</h2><div class="list">'+list.filter(function(p){return p.cat===c}).map(function(p){
     return '<div class="p">'+(p.thumb?'<img src="'+esc(p.thumb)+'" alt="" loading="lazy">':'<div class="ph"></div>')+
       '<div><b>'+esc(p.name)+'</b><span class="mut small">'+esc(p.sku)+((p.oem||[]).length?' · OE '+esc(p.oem[0]):'')+'</span><br>'+
-      '<span class="pill '+(p.available?'in">In stock':'out">Sold out')+'</span>'+
+      '<span class="pill '+(p.available?'in">In stock':'out">Sold out')+'</span>'+(waiting(p.id).length?' <span class="pill wait">'+waiting(p.id).length+' waiting</span>':'')+
       (p.id in left?' <form class="cnt" data-id="'+esc(p.id)+'" style="display:inline-flex;gap:6px;align-items:center;margin:4px 6px 0 0"><input type="number" min="0" max="9999" value="'+left[p.id]+'" aria-label="Stock count for '+esc(p.name)+'" style="width:76px;min-height:36px;padding:5px 8px"><span class="small mut">left</span><button style="min-height:36px">Save</button><span class="small mut" aria-live="polite"></span></form>':'')+
       ' <a class="small mut" href="/parts/'+esc(p.slug)+'/" target="_blank" rel="noopener">View on shop</a></div>'+
-      '<div class="price">'+money(p.price)+(p.freightQuote?'<div class="mut small">freight quoted</div>':'')+'</div></div>'}).join("")+'</div>'}).join("")
+      '<div class="price">'+money(p.price)+(p.freightQuote?'<div class="mut small">freight quoted</div>':'')+'</div>'+wlHtml(p)+'</div>'}).join("")+'</div>'}).join("")
     :'<p class="mut">No parts match.</p>';
 }
+$("out").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-rm]");if(!b)return;
+  if(!confirm("Take this customer off the waiting list? They won't be told when it's back."))return;
+  b.disabled=true;
+  fetch("/api/waitlist",{method:"POST",headers:{"X-Stats-Key":key(),"Content-Type":"application/json"},body:JSON.stringify({action:"remove",rid:Number(b.dataset.rm)})})
+    .then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);
+      Object.keys(wl).forEach(function(id){wl[id].forEach(function(r){if(r.id===Number(b.dataset.rm))r.off_ts=Date.now()})});render()})
+    .catch(function(err){b.disabled=false;b.textContent=err.message});
+});
+$("wlSend").onclick=function(){
+  var m=$("wlMsg");m.textContent="Sending…";$("wlSend").disabled=true;
+  fetch("/api/waitlist",{method:"POST",headers:{"X-Stats-Key":key(),"Content-Type":"application/json"},body:JSON.stringify({action:"send"})})
+    .then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);m.textContent=j.sent?"Sent "+j.sent+" message"+(j.sent===1?"":"s")+". Reloading…":"Nothing due right now.";if(j.sent)setTimeout(function(){location.reload()},1500);else $("wlSend").disabled=false})
+    .catch(function(err){m.textContent=err.message;$("wlSend").disabled=false});
+};
 $("out").addEventListener("submit",function(e){
   var f=e.target.closest("form.cnt");if(!f)return;e.preventDefault();
   var msg=f.querySelector("span[aria-live]"),qty=Number(f.querySelector("input").value);
@@ -68,16 +98,21 @@ $("out").addEventListener("submit",function(e){
   msg.textContent="Saving…";
   fetch("/api/stock",{method:"POST",headers:{"X-Stats-Key":key(),"Content-Type":"application/json"},body:JSON.stringify({id:f.dataset.id,qty:qty})})
     .then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);left[j.id]=j.qty;msg.textContent="Saved";
-      all.forEach(function(p){if(p.id===j.id)p.available=j.qty>0&&p.listed});setTimeout(render,900)})
+      all.forEach(function(p){if(p.id===j.id)p.available=j.qty>0&&p.listed});
+      if(j.qty>0&&waiting(j.id).length){msg.textContent="Saved. Telling the "+waiting(j.id).length+" waiting…";setTimeout(function(){location.reload()},6000)}else setTimeout(render,900)})
     .catch(function(err){msg.textContent=err.message});
 });
 Promise.all([fetch("/products.json",{cache:"no-store"}).then(function(r){return r.json()}),
-  fetch("/api/stock",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(res){
-  var d=res[0];left=(res[1]&&res[1].stock)||{};
+  fetch("/api/stock",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
+  key()?fetch("/api/waitlist",{headers:{"X-Stats-Key":key()},cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):null]).then(function(res){
+  var d=res[0];left=(res[1]&&res[1].stock)||{};wl=(res[2]&&res[2].lists)||{};
   all=d.products||[];
   all.forEach(function(p){p.listed=!!p.available;if(p.id in left&&left[p.id]<=0)p.available=false});
   var out=all.filter(function(p){return !p.available}).length;
-  $("tiles").innerHTML='<div class="tile"><b>'+all.length+'</b><span>parts listed</span></div><div class="tile"><b>'+(all.length-out)+'</b><span>in stock</span></div><div class="tile"><b>'+out+'</b><span>sold out</span></div>';
+  var nw=0;Object.keys(wl).forEach(function(id){nw+=waiting(id).length});
+  $("tiles").className="tiles four";
+  $("tiles").innerHTML='<div class="tile"><b>'+all.length+'</b><span>parts listed</span></div><div class="tile"><b>'+(all.length-out)+'</b><span>in stock</span></div><div class="tile"><b>'+out+'</b><span>sold out</span></div><div class="tile"><b>'+nw+'</b><span>customers waiting</span></div>';
+  $("wlBar").hidden=!all.some(function(p){return p.available&&waiting(p.id).length});
   render();
 }).catch(function(){$("out").innerHTML='<p class="mut">Couldn\'t load the product list. Check your connection and reopen.</p>'});
 })();
