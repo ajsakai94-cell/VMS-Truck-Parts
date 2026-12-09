@@ -3,7 +3,7 @@
 > VMS Truck Parts is an independent online parts supplier in Melbourne, Victoria that specialises in parts for the MP4 and MP5 Mercedes-Benz Actros (OM471 and OM473 engines). Every part is listed by Mercedes-Benz OE number with aftermarket cross-references, the shop checks fitment from your VIN or rego before you pay, and orders ship Australia-wide by Australia Post or can be picked up free in Victoria.
 
 Key facts:
-- Website: https://vmstruckparts.com.au/ (online shop, prices in AUD, Stripe checkout with card, Apple Pay, Google Pay and Afterpay)
+- Website: https://vmstruckparts.com.au/ (online shop, prices in AUD plus GST (added at checkout for Australian orders), Stripe checkout with card, Apple Pay, Google Pay and Afterpay)
 - Specialty: parts for the Mercedes-Benz Actros MP4 and MP5 only (OM471 and OM473 engines)
 - Location: Melbourne, Victoria, Australia. Ships Australia-wide by Australia Post; free pickup in Victoria
 - Postage: charged at cost. Small parts in satchels from $11.70; bigger parts priced live to the postcode

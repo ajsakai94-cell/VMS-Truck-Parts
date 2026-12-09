@@ -49,6 +49,13 @@ const CATS = {
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => "$" + n.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const shortMoney = n => "$" + (Number.isInteger(n) ? n.toLocaleString("en-AU") : n.toFixed(2));
+// GST (products.json "gst" block): prices in products.json are EX GST. Pages show "$X + GST" with the
+// GST-inclusive price next to it (Australian Consumer Law wants the total price shown prominently), and the
+// checkout adds GST for Australian orders. Google (schema + Shopping feed) gets the GST-inclusive price.
+// No "gst" block = prices shown and charged exactly as in products.json.
+const GST = data.gst ? data.gst.rate : 0;
+const incGst = n => Math.round(n * (1 + GST) * 100) / 100;
+const pm = n => money(n) + (GST ? " + GST" : "");
 const partUrl = p => `/parts/${p.slug}/`;
 const catUrl = cat => `/${CATS[cat].path}/`;
 // first breadcrumb on every page: gives Google the words people search for as the link text to the home page
@@ -131,8 +138,9 @@ ${body}
     <div class="ph"><h2 id="cartTitle">Your cart</h2><button class="x" type="button" data-close="drawer">Close</button></div>
     <div class="lines" id="lines"></div>
     <div class="tot">
-      <div><span>Subtotal</span><span id="sub">$0.00</span></div>
+      <div><span>Subtotal${GST ? " (ex GST)" : ""}</span><span id="sub">$0.00</span></div>
       <div><span>Shipping</span><span id="ship">—</span></div>
+      <div id="gstRow" hidden><span>GST (10%)</span><span id="gst">$0.00</span></div>
       <label class="pc" id="ctyRow" hidden>Deliver to <select id="country" autocomplete="country"><option value="AU">Australia</option><option value="NZ">New Zealand</option></select></label>
       <label class="pc" id="pcRow" hidden>Delivery postcode <input id="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="4" placeholder="e.g. 4655"></label>
       <div class="big"><span>Total</span><span id="total">$0.00</span></div>
@@ -161,7 +169,7 @@ const pic = (p, cls = "") => p.image
   : `<span class="noimg">${esc(p.cat)}</span>`;
 const picBig = p => pic(p, "big") + (p.image && p.illustration ? `<p class="illus">Illustration – actual part may vary</p>` : "");
 
-const priceHtml = p => p.price != null ? `<div class="price">${money(p.price)}</div>` : `<div class="price ask">Call for price</div>`;
+const priceHtml = p => p.price != null ? `<div class="price">${money(p.price)}${GST ? `<small class="gst"> + GST</small>` : ""}</div>${GST ? `<div class="incgst">${money(incGst(p.price))} inc GST</div>` : ""}` : `<div class="price ask">Call for price</div>`;
 const stockHtml = p => `<div class="stock ${p.available ? "" : "out"}">${p.available ? "In stock" : "Sold out, ask us"}</div>`;
 
 const card = (p, first) => `<a class="card" href="${partUrl(p)}">
@@ -187,16 +195,16 @@ function partPage(p) {
   const oe = p.oem[0] ? ` ${p.oem[0]}` : "";
   const eng = p.fits.engines.length && !/OM47\d/.test(p.name) ? ` ${p.fits.engines.join("/")}` : "";
   // Google title: plain part name, then fitment, then OE number, then price
-  const title = `${p.name}${truckPart(p) ? " for Mercedes Actros MP4/MP5" + eng : " for Truck Workshops, Actros MP4/MP5 Servicing"}${p.oem[0] ? " – OE " + p.oem[0] : ""}${p.price != null ? " | " + shortMoney(p.price) + (p.available ? " In Stock" : "") : ""} | ${SITE.name}`;
-  const desc = `${p.available && p.price != null ? "In stock, " + shortMoney(p.price) + ". " : p.available ? "In stock. " : ""}${p.name}${truckPart(p) ? " for the Mercedes-Benz Actros MP4 / MP5" + (eng ? " (" + eng.trim() + ")" : "") : WORKSHOP}.${p.oem.length ? " Replaces OE " + p.oem.slice(0, 3).join(", ") + "." : ""} ${p.freightQuote ? "Freight quoted, or free pickup in Melbourne." : `Shipped Australia-wide from ${SITE.region.split(",")[0]}.`}${truckPart(p) ? " Text your VIN and we'll check it fits." : ""}`;
+  const title = `${p.name}${truckPart(p) ? " for Mercedes Actros MP4/MP5" + eng : " for Truck Workshops, Actros MP4/MP5 Servicing"}${p.oem[0] ? " – OE " + p.oem[0] : ""}${p.price != null ? " | " + shortMoney(incGst(p.price)) + (GST ? " inc GST" : "") + (p.available ? " In Stock" : "") : ""} | ${SITE.name}`;
+  const desc = `${p.available && p.price != null ? "In stock, " + shortMoney(incGst(p.price)) + (GST ? " inc GST" : "") + ". " : p.available ? "In stock. " : ""}${p.name}${truckPart(p) ? " for the Mercedes-Benz Actros MP4 / MP5" + (eng ? " (" + eng.trim() + ")" : "") : WORKSHOP}.${p.oem.length ? " Replaces OE " + p.oem.slice(0, 3).join(", ") + "." : ""} ${p.freightQuote ? "Freight quoted, or free pickup in Melbourne." : `Shipped Australia-wide from ${SITE.region.split(",")[0]}.`}${truckPart(p) ? " Text your VIN and we'll check it fits." : ""}`;
   const canBuy = p.available && p.price != null;
   const shipNote = p.freightQuote
     ? "Freight isn't included on this part. We'll quote it after you order and call you before sending, or pick up free in Melbourne."
       : p.satchel && !p.pack
-        ? `${money(shipRate(p))} Australia-wide by Australia Post satchel${Array.isArray(p.satchel) ? "s" : ""}, or free pickup in Melbourne. Also ships to New Zealand: choose it in the cart to see the postage.`
+        ? `${pm(shipRate(p))} Australia-wide by Australia Post satchel${Array.isArray(p.satchel) ? "s" : ""}, or free pickup in Melbourne. Also ships to New Zealand: choose it in the cart to see the postage.`
       : Array.isArray(p.pack)
         ? "Australia Post to your postcode: enter it in the cart to see the cost. Or free pickup in Melbourne."
-        : `${money(shipRate(p))} Australia-wide, or free pickup in Melbourne.`;
+        : `${pm(shipRate(p))} Australia-wide, or free pickup in Melbourne.`;
   // "Often replaced with": optional pairsWith ids in products.json, shown above the category list
   const pairs = (p.pairsWith || []).map(id => products.find(x => x.id === id)).filter(Boolean);
   const related = sortParts(products.filter(x => x.cat === p.cat && x.id !== p.id && !pairs.includes(x))).slice(0, 4);
@@ -239,13 +247,13 @@ ${guidesFor(p).length ? `<section class="block"><h2 class="sec">Guides for this 
     ...(p.image ? { image: [abs(p.image)] } : {}),
     url: SITE.url + partUrl(p),
     ...(p.price != null ? { offers: {
-      "@type": "Offer", url: SITE.url + partUrl(p), priceCurrency: "AUD", price: p.price.toFixed(2),
+      "@type": "Offer", url: SITE.url + partUrl(p), priceCurrency: "AUD", price: incGst(p.price).toFixed(2),
       availability: "https://schema.org/" + (p.available ? "InStock" : "OutOfStock"),
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": ORG["@id"] },
       ...(p.freightQuote ? {} : { shippingDetails: {
         "@type": "OfferShippingDetails",
-        shippingRate: { "@type": "MonetaryAmount", value: shipRate(p), currency: "AUD" },
+        shippingRate: { "@type": "MonetaryAmount", value: incGst(shipRate(p)), currency: "AUD" },
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "AU" },
         deliveryTime: { "@type": "ShippingDeliveryTime",
           handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
@@ -280,7 +288,7 @@ function kitPdp(p, spec, shipNote) {
   const tel = C.phone.replace(/\s/g, "");
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const sats = [].concat(p.satchel || []);
-  const satText = sats.length ? sats.map(z => `one ${z === "xl" ? "extra large" : z} satchel (${money(SHIP.satchels[z].price)})`).join(" and ") : "";
+  const satText = sats.length ? sats.map(z => `one ${z === "xl" ? "extra large" : z} satchel (${pm(SHIP.satchels[z].price)})`).join(" and ") : "";
   const postNote = Array.isArray(p.pack)
     ? `${satText ? cap(satText) + " plus one" : "One"} box priced by Australia Post to your postcode. Or free pickup in Melbourne.`
     : shipNote;
@@ -298,7 +306,7 @@ function kitPdp(p, spec, shipNote) {
     <h2 class="sec">What's in the box</h2>
     <ul class="inbox">${items.map(x => `<li><a href="${partUrl(x)}">${esc(x.name)}</a><span class="mono">${x.oem[0] ? "OE " + esc(x.oem[0]) : ""}${x.cross[0] ? `<br>${esc(x.cross[0])}` : ""}</span><span class="each">${money(x.price)}</span></li>`).join("")}
       <li class="sum"><span>Bought separately</span><span class="each">${money(separate)}</span></li>
-      <li class="sum kitprice"><span>Kit price</span><span class="each">${money(p.price)}</span></li></ul>
+      <li class="sum kitprice"><span>Kit price${GST ? " (all prices + GST)" : ""}</span><span class="each">${money(p.price)}</span></li></ul>
     <ul class="why">
       <li><b>Australian seller.</b> Melbourne-based Actros MP4 and MP5 parts specialist.</li>
       <li><b>Ships fast.</b> Usually dispatched in 1 to 2 business days by Australia Post, with tracking.</li>
@@ -311,7 +319,7 @@ function kitPdp(p, spec, shipNote) {
     <details><summary>Shipping and returns</summary><p>${shipNote} Unused parts can be returned within 30 days. <a href="/policies.html#shipping">Shipping</a> · <a href="/policies.html#returns">Returns</a></p></details>
   </div>
 </article>
-<div class="stickybuy" id="stickyBuy" hidden><div><b>${money(p.price)}</b>${save > 0 ? `<span>Save ${money(save)}</span>` : ""}</div><button class="primary" type="button" id="stickyAdd">Add to cart</button></div>`;
+<div class="stickybuy" id="stickyBuy" hidden><div><b>${pm(p.price)}</b>${save > 0 ? `<span>Save ${money(save)}</span>` : ""}</div><button class="primary" type="button" id="stickyAdd">Add to cart</button></div>`;
 }
 // guides that mention a part in this category (up to 4), linked from the category page
 const catGuides = cat => GUIDES.filter(g => g.parts.some(id => byId(id)?.cat === cat)).slice(0, 4);
@@ -398,7 +406,7 @@ function partFaq(p, shipNote) {
   if (p.cross.length) qa.push([`What are the aftermarket equivalents?`,
     `Cross-references for this part: ${p.cross.join(", ")}. Match the number on your old part before you order.`]);
   qa.push([`Where can I buy the ${nm}${forTruck} in Australia?`,
-    `${SITE.name}, a Melbourne-based ${truckPart(p) ? "Actros MP4 and MP5 parts specialist" : "truck parts supplier"}, sells it online at ${SITE.url.replace("https://", "")}${p.price != null ? ` for ${money(p.price)} AUD` : ""}. ${p.available ? (p.price != null ? "It's in stock and you can order it straight from this page." : "It's in stock: call or text for a price.") : `It's sold out online right now: call or text ${C.phone} for a price and lead time.`} ${shipNote}`]);
+    `${SITE.name}, a Melbourne-based ${truckPart(p) ? "Actros MP4 and MP5 parts specialist" : "truck parts supplier"}, sells it online at ${SITE.url.replace("https://", "")}${p.price != null ? ` for ${money(p.price)} AUD${GST ? ` + GST (${money(incGst(p.price))} inc GST)` : ""}` : ""}. ${p.available ? (p.price != null ? "It's in stock and you can order it straight from this page." : "It's in stock: call or text for a price.") : `It's sold out online right now: call or text ${C.phone} for a price and lead time.`} ${shipNote}`]);
   qa.push([`Can I return it if it's the wrong part?`, `Yes. Unused parts in their original packaging can be returned within 30 days. Contact us first and we'll arrange it.`]);
   return qa;
 }
@@ -458,7 +466,7 @@ const GUIDES = [
     body: () => `<p>This is every part ${esc(SITE.name)} stocks for the MP4 and MP5 Mercedes-Benz Actros, in one table. Mercedes-Benz OE numbers start with A and are printed on the old part or its box. Cross-references are the matching aftermarket numbers. You can type any of these numbers into the <a href="/#q">search box</a>, with or without the spaces.</p>
 ${Object.keys(CATS).filter(c => products.some(p => p.cat === c && truckPart(p))).map(c => `<h2>${esc(c)}</h2>
 <div class="tablewrap"><table><thead><tr><th>Part</th><th>Suits</th><th>OE number</th><th>Cross-reference</th><th>Price</th></tr></thead><tbody>
-${sortParts(products.filter(p => p.cat === c && truckPart(p))).map(p => `<tr><td>${link(p)}</td><td>${esc(models(p) + (p.fits.engines.length ? ", " + p.fits.engines.join(" / ") : ""))}</td><td>${mono(p.oem)}</td><td>${mono(p.cross)}</td><td>${p.price != null ? money(p.price) : "Call"}${p.available ? "" : " (sold out)"}</td></tr>`).join("")}
+${sortParts(products.filter(p => p.cat === c && truckPart(p))).map(p => `<tr><td>${link(p)}</td><td>${esc(models(p) + (p.fits.engines.length ? ", " + p.fits.engines.join(" / ") : ""))}</td><td>${mono(p.oem)}</td><td>${mono(p.cross)}</td><td>${p.price != null ? pm(p.price) : "Call"}${p.available ? "" : " (sold out)"}</td></tr>`).join("")}
 </tbody></table></div>`).join("\n")}
 <p>OE numbers are for reference. ${esc(SITE.name)} is independent and not affiliated with Mercedes-Benz or Daimler Truck. Can't see your number? Text it, or your VIN, to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll find the part.</p>` },
   { path: "/guides/find-actros-part-number/", short: "How to find your part number",
@@ -474,9 +482,9 @@ ${sortParts(products.filter(p => p.cat === c && truckPart(p))).map(p => `<tr><td
 <p>What doesn't change much is <b>what</b> gets replaced. Here's the filter checklist for an OM471 or OM473 service, with the OE numbers so you can match the parts.</p>
 <h2>Filter checklist</h2>
 <div class="tablewrap"><table><thead><tr><th>Part</th><th>When</th><th>OE number</th><th>Price</th></tr></thead><tbody>
-${SERVICE.map(([id, when]) => byId(id)).map((p, i) => `<tr><td>${link(p)}</td><td>${esc(SERVICE[i][1])}</td><td>${mono(p.oem.slice(0, 2))}</td><td>${p.price != null ? money(p.price) : "Call"}</td></tr>`).join("")}
+${SERVICE.map(([id, when]) => byId(id)).map((p, i) => `<tr><td>${link(p)}</td><td>${esc(SERVICE[i][1])}</td><td>${mono(p.oem.slice(0, 2))}</td><td>${p.price != null ? pm(p.price) : "Call"}</td></tr>`).join("")}
 </tbody></table></div>
-${byId("service-kit") ? `<p>Doing a full service? The <a href="${partUrl(byId("service-kit"))}">service filter kit</a> has the oil, fuel, water separator, air and cabin filters in one box for ${money(byId("service-kit").price)}.</p>` : ""}
+${byId("service-kit") ? `<p>Doing a full service? The <a href="${partUrl(byId("service-kit"))}">service filter kit</a> has the oil, fuel, water separator, air and cabin filters in one box for ${pm(byId("service-kit").price)}.</p>` : ""}
 <h2>Tips for Australian conditions</h2>
 <ul>
 <li>Dust is the big one. On gravel or in dry country, check the air filter restriction indicator every few days rather than waiting for the service.</li>
@@ -494,7 +502,7 @@ ${byId("service-kit") ? `<p>Doing a full service? The <a href="${partUrl(byId("s
 <p>Where one part has several OE numbers, they're superseded or alternative numbers for the same filter. Cross-references are the equivalent MAHLE, MANN, Hengst and other aftermarket numbers.</p>
 <h2>Filter part numbers</h2>
 <div class="tablewrap"><table><thead><tr><th>Filter</th><th>OE numbers</th><th>Cross-reference</th><th>Price</th></tr></thead><tbody>
-${sortParts(products.filter(p => p.cat === "Filters" && !p.bundle)).map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.flatMap(n => [n, compactOe(n)]))}</td><td>${mono(p.cross)}</td><td>${p.price != null ? money(p.price) : "Call"}</td></tr>`).join("")}
+${sortParts(products.filter(p => p.cat === "Filters" && !p.bundle)).map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.flatMap(n => [n, compactOe(n)]))}</td><td>${mono(p.cross)}</td><td>${p.price != null ? pm(p.price) : "Call"}</td></tr>`).join("")}
 </tbody></table></div>
 <p>Can't find your number? Call or text <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> with the number off your old filter and we'll match it.</p>` },
   { path: "/guides/actros-mp4-filter-kit-part-numbers/", short: "MP4 filter kit part numbers",
@@ -508,7 +516,7 @@ ${sortParts(products.filter(p => p.cat === "Filters" && !p.bundle)).map(p => `<t
 <div class="tablewrap"><table><thead><tr><th>Filter</th><th>OE number</th><th>Also written as</th><th>Cross-reference</th></tr></thead><tbody>
 ${parts.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem)}</td><td>${mono(p.oem.slice(0, 2).flatMap(n => oeForms(n).slice(1, 3)))}</td><td>${mono(p.cross.slice(0, 3))}</td></tr>`).join("")}
 </tbody></table></div>
-<p>The <a href="${partUrl(kit)}">service filter kit</a> is all five in one box for ${money(kit.price)}, ${money(parts.reduce((t, p) => t + p.price, 0) - kit.price)} less than buying them one by one.</p>
+<p>The <a href="${partUrl(kit)}">service filter kit</a> is all five in one box for ${pm(kit.price)}, ${money(parts.reduce((t, p) => t + p.price, 0) - kit.price)} less than buying them one by one.</p>
 <h2>Numbers to double-check</h2>
 <ul>
 <li><b>Air filter:</b> MAHLE also lists LX 5438 (OE A 004 094 97 04) for the same trucks, which looks like a different housing size. Match the number on your old element.</li>
@@ -540,7 +548,7 @@ ${parts.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem)}</td><td>${mono(p.oem
       return `<p>These are the engine and cooling parts we stock for the MP4 and MP5 Mercedes-Benz Actros, listed by Mercedes OE number and the aftermarket numbers that match. Type any of them into the <a href="/#q">search box</a>, with or without the spaces and the leading A.</p>
 <h2>Part numbers</h2>
 <div class="tablewrap"><table><thead><tr><th>Part</th><th>OE number</th><th>Also written as</th><th>Cross-reference</th><th>Price</th></tr></thead><tbody>
-${list.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem)}</td><td>${mono(p.oem.flatMap(n => oeForms(n).slice(1, 2)))}</td><td>${mono(p.cross)}</td><td>${p.price != null ? money(p.price) : "Call"}${p.available ? "" : " (sold out)"}</td></tr>`).join("")}
+${list.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem)}</td><td>${mono(p.oem.flatMap(n => oeForms(n).slice(1, 2)))}</td><td>${mono(p.cross)}</td><td>${p.price != null ? pm(p.price) : "Call"}${p.available ? "" : " (sold out)"}</td></tr>`).join("")}
 </tbody></table></div>
 <h2>Which engine?</h2>
 <p>Some of these differ between the OM471 (12.8 litre) and the OM473 (15.6 litre). Each part page says which engine it suits. If you're not sure, the <a href="/guides/find-actros-part-number/">part number guide</a> shows where to find the engine type, or text your VIN to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll check.</p>`; } },
@@ -555,7 +563,7 @@ const MODEL_TABLE = `<div class="tablewrap"><table><thead><tr><th>Model on the c
 <tr><td>2653</td><td>530 hp</td><td>OM471 (12.8 litre)</td></tr>
 <tr><td>2658, 2663</td><td>580 to 630 hp</td><td>OM473 (15.6 litre)</td></tr>
 </tbody></table></div>`;
-const partRows = list => list.map(p => `<tr><td>${link(p)}</td><td>${esc(p.fits.engines.join(" / ") || "Any")}</td><td>${mono(p.oem.slice(0, 2))}</td><td>${p.price != null ? money(p.price) : "Call"}${p.available ? "" : " (sold out)"}</td></tr>`).join("");
+const partRows = list => list.map(p => `<tr><td>${link(p)}</td><td>${esc(p.fits.engines.join(" / ") || "Any")}</td><td>${mono(p.oem.slice(0, 2))}</td><td>${p.price != null ? pm(p.price) : "Call"}${p.available ? "" : " (sold out)"}</td></tr>`).join("");
 const MORE_GUIDES = [
   { path: "/guides/om471-vs-om473-parts/", short: "OM471 vs OM473 parts", updated: "2026-11-26",
     title: "OM471 vs OM473: Which Actros MP4 / MP5 Parts Are Different?",
@@ -602,7 +610,7 @@ ${partRows(diff)}
 <p>Of the ${truck.length} truck parts on this site, ${truck.length - mp4only.length} are listed for both the MP4 and MP5. The rest are listed for the MP4 only.</p>
 <h2>Parts listed for the MP4 only</h2>
 <div class="tablewrap"><table><thead><tr><th>Part</th><th>OE number</th><th>Price</th></tr></thead><tbody>
-${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><td>${p.price != null ? money(p.price) : "Call"}${p.available ? "" : " (sold out)"}</td></tr>`).join("")}
+${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><td>${p.price != null ? pm(p.price) : "Call"}${p.available ? "" : " (sold out)"}</td></tr>`).join("")}
 </tbody></table></div>
 <p>"MP4 only" means we've only confirmed it on the MP4. It may suit some MP5s, so text us the number off your old part if you have an MP5.</p>
 <h2>Parts that fit both</h2>
@@ -660,7 +668,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <h2>2. The AdBlue pump filter</h2>
 <p>The AdBlue pump has its own filter. When it blocks, the pump can't supply enough AdBlue to the doser, which brings up a warning. It's a cheap part, so it's worth ruling out early.</p>
 <div class="tablewrap"><table><thead><tr><th>Part</th><th>OE number</th><th>Cross-reference</th><th>Price</th></tr></thead><tbody>
-<tr><td>${link(P("adblue-filter"))}</td><td>${oe1("adblue-filter")}</td><td>${mono(P("adblue-filter").cross)}</td><td>${money(P("adblue-filter").price)}</td></tr>
+<tr><td>${link(P("adblue-filter"))}</td><td>${oe1("adblue-filter")}</td><td>${mono(P("adblue-filter").cross)}</td><td>${pm(P("adblue-filter").price)}</td></tr>
 </tbody></table></div>
 <p>Match the number on your old filter before you order. Your workshop manual shows where the pump sits on your build.</p>
 <h2>3. White crystals around the lines</h2>
@@ -686,7 +694,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <tr><td>Carries</td><td>Power and data to the trailer ABS/EBS module, including roll stability control</td><td>Trailer lights: tail, stop, indicators and auxiliary</td></tr>
 <tr><td>Plug</td><td>ISO 7638 ABS/EBS plug, both ends</td><td>7 pin trailer plug, both ends</td></tr>
 <tr><td>Replaces</td><td>${mono(P("ebs-trailer-cable").cross)}</td><td>${mono(P("trailer-light-suzi-coil").cross)}</td></tr>
-<tr><td>Price</td><td>${money(P("ebs-trailer-cable").price)}</td><td>${money(P("trailer-light-suzi-coil").price)}</td></tr>
+<tr><td>Price</td><td>${pm(P("ebs-trailer-cable").price)}</td><td>${pm(P("trailer-light-suzi-coil").price)}</td></tr>
 </tbody></table></div>
 <h2>Signs it needs replacing</h2>
 <ul>
@@ -808,7 +816,7 @@ function aboutPage() {
   <li><b>One truck, done properly.</b> We sell parts for the MP4 and MP5 Mercedes-Benz Actros only, with the OM471 (12.8 litre) and OM473 (15.6 litre) engines. That's ${truckParts.length} parts across ${cats.map(c => `<a href="${catUrl(c)}">${esc(c.toLowerCase())}</a>`).join(", ")}.</li>
   <li><b>Listed by part number.</b> Every part shows its Mercedes-Benz OE number, written the ways mechanics type it, plus MAHLE, MANN, Hengst, WVA, Nissens and other aftermarket equivalents. See <a href="/guides/actros-mp4-mp5-part-numbers/">every MP4 / MP5 part number</a> in one table.</li>
   <li><b>Fitment checked before you pay.</b> Text your VIN or rego and a photo of the old part to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll confirm the right part.</li>
-  <li><b>Postage at cost.</b> Filters and small parts go in Australia Post satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}, anywhere in Australia. Bigger parts are priced live to your postcode in the cart. Pickup in Victoria is free.</li>
+  <li><b>Postage at cost.</b> Filters and small parts go in Australia Post satchels from ${pm(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}, anywhere in Australia. Bigger parts are priced live to your postcode in the cart. Pickup in Victoria is free.</li>
   <li><b>Easy returns.</b> Unused parts can be returned within 30 days. See <a href="/policies.html#returns">returns</a>.</li>
   </ul>
   <h2>Popular parts</h2>
@@ -822,13 +830,13 @@ function aboutPage() {
 
 // ---- llms.txt / llms-full.txt: a plain-text summary of the shop for AI assistants (llmstxt.org format) ----
 // llms.txt is the short map; llms-full.txt has every part with its numbers, fitment, price and stock.
-const txtPart = p => `- [${p.name}](${SITE.url}${partUrl(p)}): ${fitsText(p)}.${p.oem.length ? ` OE ${p.oem.join(", ")}.` : ""}${p.cross.length ? ` Cross-ref ${p.cross.join(", ")}.` : ""} ${p.price != null ? money(p.price) + " AUD" : "Call for price"}, ${p.available ? "in stock" : "sold out (ask for lead time)"}.`;
+const txtPart = p => `- [${p.name}](${SITE.url}${partUrl(p)}): ${fitsText(p)}.${p.oem.length ? ` OE ${p.oem.join(", ")}.` : ""}${p.cross.length ? ` Cross-ref ${p.cross.join(", ")}.` : ""} ${p.price != null ? money(p.price) + " AUD" + (GST ? ` + GST (${money(incGst(p.price))} inc GST)` : "") : "Call for price"}, ${p.available ? "in stock" : "sold out (ask for lead time)"}.`;
 const LLMS_HEAD = `# ${SITE.name}
 
 > ${ABOUT_LINE}
 
 Key facts:
-- Website: ${SITE.url}/ (online shop, prices in AUD, Stripe checkout with card, Apple Pay, Google Pay and Afterpay)
+- Website: ${SITE.url}/ (online shop, prices in AUD${GST ? " plus GST (added at checkout for Australian orders)" : ""}, Stripe checkout with card, Apple Pay, Google Pay and Afterpay)
 - Specialty: parts for the Mercedes-Benz Actros MP4 and MP5 only (OM471 and OM473 engines)
 - Location: ${SITE.region}. Ships Australia-wide by Australia Post; free pickup in Victoria
 - Postage: charged at cost. Small parts in satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}; bigger parts priced live to the postcode
@@ -910,14 +918,14 @@ ${feedItems.map(p => `<item>
   <g:link>${SITE.url}${partUrl(p)}</g:link>
   <g:image_link>${x(abs(p.image))}</g:image_link>
   <g:availability>${p.available ? "in_stock" : "out_of_stock"}</g:availability>
-  <g:price>${p.price.toFixed(2)} AUD</g:price>
+  <g:price>${incGst(p.price).toFixed(2)} AUD</g:price>
   <g:brand>${x(p.brand)}</g:brand>
   <g:mpn>${x(p.mpn)}</g:mpn>
   <g:identifier_exists>${p.identifierExists === false ? "no" : "yes"}</g:identifier_exists>
   <g:condition>${x(p.condition || "new")}</g:condition>
   <g:google_product_category>${x(GCAT[p.cat] || "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts")}</g:google_product_category>
   <g:product_type>${x((truckPart(p) ? "Actros MP4 MP5 > " : "") + p.cat)}</g:product_type>
-${p.bundle ? "  <g:is_bundle>yes</g:is_bundle>\n" : ""}${Array.isArray(p.pack) ? "" : `  <g:shipping><g:country>AU</g:country><g:service>Standard</g:service><g:price>${shipRate(p).toFixed(2)} AUD</g:price></g:shipping>\n`}${Array.isArray(p.pack) ? `  <g:shipping_length>${p.pack[0]} cm</g:shipping_length><g:shipping_width>${p.pack[1]} cm</g:shipping_width><g:shipping_height>${p.pack[2]} cm</g:shipping_height><g:shipping_weight>${p.pack[3]} kg</g:shipping_weight>\n` : ""}
+${p.bundle ? "  <g:is_bundle>yes</g:is_bundle>\n" : ""}${Array.isArray(p.pack) ? "" : `  <g:shipping><g:country>AU</g:country><g:service>Standard</g:service><g:price>${incGst(shipRate(p)).toFixed(2)} AUD</g:price></g:shipping>\n`}${Array.isArray(p.pack) ? `  <g:shipping_length>${p.pack[0]} cm</g:shipping_length><g:shipping_width>${p.pack[1]} cm</g:shipping_width><g:shipping_height>${p.pack[2]} cm</g:shipping_height><g:shipping_weight>${p.pack[3]} kg</g:shipping_weight>\n` : ""}
 </item>`).join("\n")}
 </channel>
 </rss>

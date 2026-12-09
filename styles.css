@@ -83,6 +83,8 @@ section.block{padding-block:32px 8px}
 .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:8px;padding-top:10px}
 .price{font-family:var(--f-display);font-weight:700;font-size:26px;font-variant-numeric:tabular-nums;line-height:1}
 .price.ask{font-size:20px}
+.price small.gst{font-family:var(--f-body,inherit);font-size:13px;font-weight:600;color:var(--muted,#666);margin-left:2px}
+.incgst{font-size:13px;color:var(--muted,#666);margin:3px 0 2px}
 .stock{font-size:13px;color:var(--ok);font-weight:500}
 .stock.out{color:var(--warn)}
 .view{font-size:14px;font-weight:600;text-decoration:underline}

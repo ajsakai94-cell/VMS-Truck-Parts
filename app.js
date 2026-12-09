@@ -17,6 +17,11 @@ const cartVal=()=>Object.entries(cart).reduce((s,[k,q])=>{const {p}=parse(k);ret
 let lastCount=0, searchT=null;
 function trackSearch(how){clearTimeout(searchT);const q=st.q.trim();if(q.length<2)return;searchT=setTimeout(()=>T("search",{q:q.slice(0,100),results:lastCount,how,cat:st.cat||undefined,eng:st.eng||undefined}),how==="typed"?1200:0)}
 const money=n=>"$"+n.toFixed(2);
+// GST (products.json "gst"): prices are ex GST; GST is added for Australian orders (NZ exports are GST-free).
+// Worked out the same way Stripe does it: 10% of each cart line, rounded to the cent, plus GST on the postage.
+const gstRate=()=>DATA&&DATA.gst?DATA.gst.rate:0;
+const gstOn=()=>gstRate()>0&&cty==="AU";
+const pm=n=>money(n)+(gstRate()?" + GST":"");
 let DATA=null, P=[], st={cat:null,q:"",eng:""}, cart={}, current=null;
 let pc="", cty="AU", sq=null, sqKey="", sqBusy=false, sqFail=""; // delivery postcode and the Australia Post quote for the cart as it is now
 
@@ -57,7 +62,7 @@ function renderGrid(){
   $("grid").innerHTML=r.length?r.map(p=>`<a class="card" href="/parts/${p.slug}/">
     <div class="pic">${pic(p)}</div>
     <div class="body"><h3>${p.name}</h3><span class="pn">${p.oem&&p.oem.length?"OE "+p.oem[0]:"Part no. "+p.sku}</span>
-    <div class="foot"><div>${p.price!=null?`<div class="price">${money(p.price)}</div>`:`<div class="price ask">Call for price</div>`}
+    <div class="foot"><div>${p.price!=null?`<div class="price">${money(p.price)}${gstRate()?'<small class="gst"> + GST</small>':""}</div>${gstRate()?`<div class="incgst">${money(Math.round(p.price*(1+gstRate())*100)/100)} inc GST</div>`:""}`:`<div class="price ask">Call for price</div>`}
     <div class="stock ${p.available?"":"out"}">${p.available?"In stock":"Sold out, ask us"}</div></div><span class="view">View</span></div></div></a>`).join("")
     :`<div class="empty">No parts match that search. <a href="#ask">Send us your rego or VIN and a photo of the old part</a>, or call 0481 309 893, and we'll find it for you.</div>`;
 }
@@ -68,7 +73,8 @@ function totals(){
   const quote=cty==="AU"&&items.some(([k])=>{const {p}=parse(k);return p&&p.freightQuote}); // NZ: shipping.js refuses freight-quoted parts
   const ready=!!(sq&&sqKey===quoteKey()&&!sq.needsPostcode&&!sq.unavailable);
   const ship=n&&!quote&&ready?sq.cents/100:0;
-  return {items,n,sub,ship,quote,ready};
+  const r=gstRate(), gst=gstOn()?(items.reduce((s,[k,q])=>{const {p}=parse(k);return s+(p&&p.price?Math.round(p.price*q*100*r):0)},0)+Math.round(ship*100*r))/100:0;
+  return {items,n,sub,ship,gst,quote,ready};
 }
 const pc4=()=>cty==="AU"&&/^\d{4}$/.test(pc)?pc:"";
 const quoteKey=()=>cty+pc4()+"#"+JSON.stringify(Object.entries(cart).sort());
@@ -87,7 +93,7 @@ async function getQuote(){
   if(sqKey!==quoteKey())getQuote(); // the cart changed while we were asking
 }
 function renderCart(){
-  const {items,n,sub,ship,quote,ready}=totals();
+  const {items,n,sub,ship,gst,quote,ready}=totals();
   $("cartCount").textContent=n;
   $("lines").innerHTML=n?items.map(([k,q])=>{const {p,opt}=parse(k);if(!p)return"";return `<div class="line"><strong>${p.name}${opt?" ("+opt+")":""}</strong><span>${money(p.price*q)}</span>
     <span class="pn">${money(p.price)} each</span><span class="qty"><button type="button" data-dec="${k}" aria-label="Remove one">−</button>${q}<button type="button" data-inc="${k}" aria-label="Add one">+</button></span></div>`}).join("")
@@ -98,9 +104,10 @@ function renderCart(){
   if($("ctyRow"))$("ctyRow").hidden=!n;
   if($("country"))$("country").value=cty;
   if($("pcRow"))$("pcRow").hidden=!(n&&!nz&&!quote&&boxed);
-  $("ship").textContent=!n?"—":quote?"Freight quoted, or free pickup":noNz?"Not available":ready?money(ship)+(nz?"":" or free pickup"):needPc?"Enter your postcode":sqBusy?"Checking…":"Couldn't check, call us";
-  if($("checkoutNote"))$("checkoutNote").textContent=noNz?sq.label+" 0481 309 893":nz?"Shipped to New Zealand by Australia Post International, tracked. Prices and postage are in Australian dollars. Any NZ import charges are paid by you. No account needed.":"Shipped by Australia Post. No account needed, and you can choose free pickup at checkout instead.";
-  $("total").textContent=money(sub+ship);
+  $("ship").textContent=!n?"—":quote?"Freight quoted, or free pickup":noNz?"Not available":ready?money(ship)+(gstOn()?" + GST":"")+(nz?"":" or free pickup"):needPc?"Enter your postcode":sqBusy?"Checking…":"Couldn't check, call us";
+  if($("checkoutNote"))$("checkoutNote").textContent=noNz?sq.label+" 0481 309 893":nz?"Shipped to New Zealand by Australia Post International, tracked. Prices and postage are in Australian dollars"+(gstRate()?", with no Australian GST (exports are GST-free)":"")+". Any NZ import charges are paid by you. No account needed.":"Shipped by Australia Post. No account needed, and you can choose free pickup at checkout instead."+(gstRate()?" GST is included at checkout and your tax invoice is emailed to you.":"");
+  if($("gstRow")){$("gstRow").hidden=!(n&&gstOn());$("gst").textContent=money(gst)}
+  $("total").textContent=money(sub+ship+gst);
   if($("postcode")&&document.activeElement!==$("postcode"))$("postcode").value=pc;
   $("checkout").disabled=!n||(!quote&&!ready);
   if(n&&!quote&&!ready)getQuote();
@@ -129,7 +136,7 @@ on("postCheck","submit",async e=>{e.preventDefault();const f=$("postCheck"),out=
   pc=v;try{localStorage.setItem("vms-pc",pc)}catch(x){}renderCart();out.textContent="Checking with Australia Post…";
   try{const r=await fetch("/api/shipping",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:[{id:f.dataset.id,qty:1}],postcode:v,country:"AU"})});const j=await r.json();
     if(!r.ok||!(j.cents>0))throw new Error(j.error||"no price");
-    out.innerHTML=`<b>${money(j.cents/100)}</b> to ${v} by Australia Post, tracked. Or free pickup in Melbourne.`;T("postage_check",{postcode:v,cents:j.cents,source:j.source})}
+    out.innerHTML=`<b>${pm(j.cents/100)}</b> to ${v} by Australia Post, tracked. Or free pickup in Melbourne.`;T("postage_check",{postcode:v,cents:j.cents,source:j.source})}
   catch(x){out.textContent="Couldn't check postage just now. Add it to the cart to see it, or call 0481 309 893.";T("postage_check_failed",{postcode:v,error:String(x.message||x).slice(0,120)})}});
 try{if($("postPc"))$("postPc").value=localStorage.getItem("vms-pc")||""}catch(x){}
 on("stickyAdd","click",()=>{$("pAdd").click();$("stickyAdd").textContent=$("pAdd").textContent});

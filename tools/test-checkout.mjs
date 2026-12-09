@@ -18,7 +18,8 @@ writeFileSync(join(dir, "package.json"), '{"type":"module"}');
 const checkout = await import(pathToFileURL(join(dir, "checkout.js")));
 const shipping = await import(pathToFileURL(join(dir, "shipping.js")));
 
-let stripeMode = "ok", lastForm = null, texts = [], intlCalls = [];
+let stripeMode = "ok", lastForm = null, texts = [], intlCalls = [], taxCalls = [];
+const GST = data.gst ? data.gst.rate : 0; // products.json prices are ex GST; Australian checkouts add it
 globalThis.fetch = async (url, opts = {}) => {
   url = String(url);
   const res = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -31,6 +32,10 @@ globalThis.fetch = async (url, opts = {}) => {
   }
   if (url.startsWith("https://digitalapi.auspost.com.au/")) return stripeMode === "auspost-down" ? res({ error: "bad key" }, 403) : res({ postage_result: { total_cost: "31.50" } });
   if (url.startsWith("https://sms.example/")) { texts.push(JSON.parse(opts.body)); return res({ state: "Pending" }); }
+  if (url.startsWith("https://api.stripe.com/v1/tax_rates")) {
+    taxCalls.push(opts.method || "GET");
+    return opts.method === "POST" ? res({ id: "txr_fake_gst", percentage: 10, inclusive: false }) : res({ data: [] });
+  }
   if (url === "https://api.stripe.com/v1/checkout/sessions") {
     if (stripeMode === "down") throw new Error("network connection lost");
     if (stripeMode === "error") return res({ error: { message: "Invalid API Key provided" } }, 401);
@@ -74,7 +79,11 @@ for (const p of buyable) {
   check(opts.length >= 1, `${p.id}: no postage option`);
   if (!p.freightQuote) check(opts[0].cents > 0, `${p.id}: postage is $0 but the part isn't freight quoted (${opts[0].name})`);
   if (data.shipping.pickup) check(opts.some(o => /pickup/i.test(o.name) && o.cents === 0), `${p.id}: free pickup option missing`);
+  // GST: every Australian part line carries the GST tax rate, and paid postage says it includes GST
+  check(GST ? lastForm.get("line_items[0][tax_rates][0]") === "txr_fake_gst" : !lastForm.has("line_items[0][tax_rates][0]"), `${p.id}: GST tax rate ${GST ? "missing" : "added without a gst block"}`);
+  if (GST) check(opts.every(o => !o.cents || /\(inc GST\)$/.test(o.name)), `${p.id}: paid postage not marked inc GST`);
 }
+if (GST) check(taxCalls.filter(m => m === "POST").length === 1, `GST tax rate should be made in Stripe once, not ${taxCalls.filter(m => m === "POST").length} times`);
 
 // 2. A mixed cart: total = sum of products.json prices x qty
 const mix = buyable.filter(p => !p.freightQuote).slice(0, 3);
@@ -125,7 +134,8 @@ for (const p of buyable.filter(p => !p.freightQuote)) {
   const item = { id: p.id, qty: 1, option: p.options ? p.options[0] : undefined };
   const q = await call(shipping.onRequestPost, { items: [item], postcode: "3000" });
   await call(checkout.onRequestPost, { items: [item], postcode: "3000" });
-  check(q.status === 200 && q.j.cents === shipOptions(lastForm)[0].cents, `${p.id}: cart postage ${q.j.cents} != checkout postage ${shipOptions(lastForm)[0].cents}`);
+  const want = Math.round(q.j.cents * (1 + GST)); // the cart shows postage ex GST and adds GST on its own line
+  check(q.status === 200 && want === shipOptions(lastForm)[0].cents, `${p.id}: cart postage ${q.j.cents} (+GST ${want}) != checkout postage ${shipOptions(lastForm)[0].cents}`);
 }
 
 
@@ -143,6 +153,7 @@ if (nzPart) {
   const o = shipOptions(lastForm);
   check(o.length === 1 && o[0].cents === 2875 && !o.some(x => /pickup/i.test(x.name)), `NZ: wrong postage options ${JSON.stringify(o)}`);
   check(!lastForm.has("metadata[quoted_postcode]") && lastForm.get("metadata[ship_country]") === "NZ", "NZ: metadata wrong");
+  check(!lastForm.has("line_items[0][tax_rates][0]") && lastForm.get("metadata[gst]") === "no", "NZ: exports must be GST-free");
   // the normal Australian checkout still only takes Australian addresses
   await call(checkout.onRequestPost, { items: [{ id: nzPart.id, qty: 1 }], postcode: "3000" });
   check(lastForm.get("shipping_address_collection[allowed_countries][0]") === "AU", "AU checkout lost its AU-only address rule");

@@ -23,7 +23,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Actros MP4 parts","item":"https://vmstruckparts.com.au/"},{"@type":"ListItem","position":2,"name":"About us","item":"https://vmstruckparts.com.au/about/"}]}</script>
 <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=5cacd758">
+<link rel="stylesheet" href="/styles.css?v=86f69898">
 </head>
 <body>
 
@@ -48,7 +48,7 @@
   <li><b>One truck, done properly.</b> We sell parts for the MP4 and MP5 Mercedes-Benz Actros only, with the OM471 (12.8 litre) and OM473 (15.6 litre) engines. That's 40 parts across <a href="/filters/">filters</a>, <a href="/cooling/">cooling</a>, <a href="/clutch/">clutch</a>, <a href="/engine/">engine</a>, <a href="/brakes/">brakes</a>, <a href="/cab/">cab</a>, <a href="/workshop-equipment/">workshop</a>, <a href="/workshop-tools/">tools</a>.</li>
   <li><b>Listed by part number.</b> Every part shows its Mercedes-Benz OE number, written the ways mechanics type it, plus MAHLE, MANN, Hengst, WVA, Nissens and other aftermarket equivalents. See <a href="/guides/actros-mp4-mp5-part-numbers/">every MP4 / MP5 part number</a> in one table.</li>
   <li><b>Fitment checked before you pay.</b> Text your VIN or rego and a photo of the old part to <a href="sms:0481309893">0481 309 893</a> and we'll confirm the right part.</li>
-  <li><b>Postage at cost.</b> Filters and small parts go in Australia Post satchels from $11.70, anywhere in Australia. Bigger parts are priced live to your postcode in the cart. Pickup in Victoria is free.</li>
+  <li><b>Postage at cost.</b> Filters and small parts go in Australia Post satchels from $11.70 + GST, anywhere in Australia. Bigger parts are priced live to your postcode in the cart. Pickup in Victoria is free.</li>
   <li><b>Easy returns.</b> Unused parts can be returned within 30 days. See <a href="/policies.html#returns">returns</a>.</li>
   </ul>
   <h2>Popular parts</h2>
@@ -71,8 +71,9 @@
     <div class="ph"><h2 id="cartTitle">Your cart</h2><button class="x" type="button" data-close="drawer">Close</button></div>
     <div class="lines" id="lines"></div>
     <div class="tot">
-      <div><span>Subtotal</span><span id="sub">$0.00</span></div>
+      <div><span>Subtotal (ex GST)</span><span id="sub">$0.00</span></div>
       <div><span>Shipping</span><span id="ship">—</span></div>
+      <div id="gstRow" hidden><span>GST (10%)</span><span id="gst">$0.00</span></div>
       <label class="pc" id="ctyRow" hidden>Deliver to <select id="country" autocomplete="country"><option value="AU">Australia</option><option value="NZ">New Zealand</option></select></label>
       <label class="pc" id="pcRow" hidden>Delivery postcode <input id="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="4" placeholder="e.g. 4655"></label>
       <div class="big"><span>Total</span><span id="total">$0.00</span></div>
@@ -83,6 +84,6 @@
 </div>
 
 <script src="/track.js?v=277b9fa7"></script>
-<script src="/app.js?v=038bea80"></script>
+<script src="/app.js?v=81c1f6c3"></script>
 </body>
 </html>

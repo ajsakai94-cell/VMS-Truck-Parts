@@ -25,7 +25,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where is the VIN on an Actros MP4?","acceptedAnswer":{"@type":"Answer","text":"The VIN (Mercedes calls it the FIN) is 17 characters and starts with W. It's on your registration papers and on the vehicle data plate in the door frame."}},{"@type":"Question","name":"Can you find the right part from my rego?","acceptedAnswer":{"@type":"Answer","text":"Usually, yes. Text your rego and state, or your VIN, to 0481 309 893 with a photo of the old part and we'll reply with the right part number and a price."}}]}</script>
 <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=5cacd758">
+<link rel="stylesheet" href="/styles.css?v=86f69898">
 </head>
 <body>
 
@@ -90,8 +90,9 @@
     <div class="ph"><h2 id="cartTitle">Your cart</h2><button class="x" type="button" data-close="drawer">Close</button></div>
     <div class="lines" id="lines"></div>
     <div class="tot">
-      <div><span>Subtotal</span><span id="sub">$0.00</span></div>
+      <div><span>Subtotal (ex GST)</span><span id="sub">$0.00</span></div>
       <div><span>Shipping</span><span id="ship">—</span></div>
+      <div id="gstRow" hidden><span>GST (10%)</span><span id="gst">$0.00</span></div>
       <label class="pc" id="ctyRow" hidden>Deliver to <select id="country" autocomplete="country"><option value="AU">Australia</option><option value="NZ">New Zealand</option></select></label>
       <label class="pc" id="pcRow" hidden>Delivery postcode <input id="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="4" placeholder="e.g. 4655"></label>
       <div class="big"><span>Total</span><span id="total">$0.00</span></div>
@@ -102,6 +103,6 @@
 </div>
 
 <script src="/track.js?v=277b9fa7"></script>
-<script src="/app.js?v=038bea80"></script>
+<script src="/app.js?v=81c1f6c3"></script>
 </body>
 </html>
