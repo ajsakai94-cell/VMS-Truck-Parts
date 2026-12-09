@@ -344,7 +344,7 @@ function catPage(cat) {
 const ENGINES = [
   { key: "OM471", path: "/om471-parts/", litres: "12.8 litre", models: "2643, 2646 and 2653", alias: "Detroit DD13",
     other: "OM473", blurb: "oil, fuel and air filters, starter motor, fan clutch, oil separator, injector line seals and more", note: "The OM471 is the 12.8 litre straight six used in most MP4 and MP5 Actros prime movers, usually the 2643, 2646 and 2653." },
-  { key: "OM473", path: "/om473-parts/", litres: "15.6 litre", models: "2658 and 2663", alias: "Detroit DD16",
+  { key: "OM473", path: "/om473-parts/", litres: "15.6 litre", models: "2658 and 2663", alias: "Detroit DD15 / DD16", also: "Also fits Detroit DD15 engines, which share parts with the OM473.",
     other: "OM471", blurb: "turbocharger, cylinder head, liner kit, manifold gaskets, filters, starter motor and more", note: "The OM473 is the 15.6 litre straight six in the most powerful MP4 and MP5 Actros, usually the 2658 and 2663 heavy haulers." },
 ];
 const engUrl = key => ENGINES.find(e => e.key === key).path;
@@ -354,17 +354,17 @@ function enginePage(e) {
   const onlyMine = mine.filter(p => !p.fits.engines.includes(e.other));
   const g = GUIDES.find(x => x.path === "/guides/om471-vs-om473-parts/");
   const title = `Mercedes ${e.key} Engine Parts for Actros MP4 / MP5 (${e.litres})`;
-  const desc = `${e.key} engine parts for the Mercedes-Benz Actros MP4 / MP5 (usually the ${e.models}): ${e.blurb}, listed by OE number. Shipped Australia-wide.`;
+  const desc = `${e.key} engine parts for the Mercedes-Benz Actros MP4 / MP5 (usually the ${e.models}): ${e.blurb}, listed by OE number.${e.also ? " Also suits the Detroit DD15." : ""} Shipped Australia-wide.`;
   const faq = [
     [`Which Actros models have the ${e.key}?`, `${e.note} Check the engine plate on the block or your service records to be sure, or text your VIN to ${C.phone} and we'll check.`],
     [`Do ${e.key} and ${e.other} engines use the same parts?`, `Many service parts are shared: ${products.filter(p => p.fits.engines.includes("OM471") && p.fits.engines.includes("OM473") && !p.bundle).slice(0, 5).map(p => p.name.replace(/\s*\(.*?\)/g, "")).filter((n, i, a) => a.indexOf(n) === i).join(", ")} suit both. ${onlyMine.length ? `These suit the ${e.key} only: ${onlyMine.map(p => p.name).join(", ")}.` : `Big engine parts like the cylinder head, liners and turbo are different.`} Match the number on your old part.`],
-    [`Is the ${e.key} the same as the ${e.alias}?`, `They're the same Daimler engine family. The ${e.alias} is the North American version, and some aftermarket parts are listed for both, but always match the part number on your old part.`],
+    [`Is the ${e.key} the same as the ${e.alias}?`, `They're the same Daimler engine family. The ${e.alias} is the North American version${e.also ? ", and the DD15 shares parts with the OM473, so OM473 parts suit a DD15" : ", and some aftermarket parts are listed for both"}. Always match the part number on your old part.`],
     [`Where can I buy ${e.key} parts in Australia?`, `${SITE.name} sells ${e.key} parts for the Actros MP4 and MP5 online at ${SITE.url.replace("https://", "")}, shipped Australia-wide by Australia Post from Melbourne, or free pickup.`],
   ];
   const body = `${crumbs([[HOME, "/"], [`${e.key} parts`, ""]])}
 <section class="block catintro">
   <h1>Mercedes-Benz ${e.key} Engine Parts for the Actros MP4 &amp; MP5</h1>
-  <p>${esc(e.note)} Below is every part we stock for the ${e.key} (${esc(e.litres)}), each listed with its Mercedes-Benz OE number and aftermarket equivalents so you can match the number on your old part.</p>
+  <p>${esc(e.note)}${e.also ? " " + esc(e.also) : ""} Below is every part we stock for the ${e.key} (${esc(e.litres)}), each listed with its Mercedes-Benz OE number and aftermarket equivalents so you can match the number on your old part.</p>
   <p class="note">${mine.length} ${e.key} part${mine.length === 1 ? "" : "s"} · Australia Post to your postcode · Free pickup in Melbourne · <a href="${engUrl(e.other)}">Looking for ${e.other} parts?</a></p>
 </section>
 <section class="block"><h2 class="sec">Parts for the ${e.key}</h2><div class="grid">${mine.map((p, i) => card(p, i < 2)).join("")}</div></section>
