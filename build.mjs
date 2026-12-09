@@ -707,6 +707,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
     faq: [
       ["How much oil does an Actros MP4 take?", "Published fill figures are about 36 litres for the OM471 plus about 3 litres for the filter (about 39 litres in all), and about 39 litres for the OM473 plus about 3 litres for the filter (about 42 litres). The exact amount depends on the sump fitted to your truck, so put most of it in, run the engine, then top up to the level shown on the dash or dipstick."],
       ["What oil does the OM471 and OM473 take?", "Both engines take the same oil: a low-ash diesel engine oil approved to Mercedes-Benz sheet MB 228.51 (also printed as DTFR 15C110). 10W-40 is the common grade in Australia. Examples include Mobil Delvac XHP ESP 10W-40 and Shell Rimula R6 LM 10W-40. Check the approval on the drum and the viscosity in your owner's manual."],
+      ["Can I use MB 228.61 or 228.71 oil in an MP4?", "Only if your engine's documentation allows it. MB 228.61 (DTFR 15C130) and MB 228.71 (DTFR 15C140) are low-viscosity fuel saver oils for engines built for them, and 228.71 is not backward compatible. MB 228.51 (DTFR 15C110) is the standard choice for the OM471 and OM473. Never use a high-ash oil such as MB 228.5 or 228.3, because it blocks the DPF."],
       ["Which oil filter does the OM471 take?", "A cartridge element that sits in a plastic housing on the engine. The common one is OE A 472 184 04 25 (MAHLE OX 832D, MANN HU 12 001 z). Some later engines use a slim-base element, A 473 180 05 09 (MAHLE OX 1389D). Match the number on your old element."],
       ["How tight should the Actros sump plug be?", "The OM471 / OM473 has a plastic sump with a plastic wing-head drain plug. Do it up by hand, plus about a quarter turn, with a new O-ring. Never use a rattle gun: over-tightening cracks the plug or the sump."],
       ["How often should I change the oil on an MP4?", "When the truck's maintenance system says so. The MP4 works out the service from how the truck is used, so go by the service display on the dash and your service records. See our MP4 service intervals guide."],
@@ -747,7 +748,18 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <li><b>Mobil Delvac XHP ESP 10W-40</b> (DTFR 15C110)</li>
 <li><b>Shell Rimula R6 LM 10W-40</b> (DTFR 15C110, previously MB 228.51)</li>
 </ul>
-<p>Other brands make 228.51 oils too, in 10W-40 and in 5W-30. Look for the MB 228.51 or DTFR 15C110 approval on the drum, not just "meets" or "suitable for". Newer low-ash approvals (MB 228.52, 228.61 and 228.71) are also sold for Euro VI trucks. Check the viscosity for your truck in your owner's manual, and don't use an older high-ash oil like MB 228.5 in these engines.</p>
+<p>Other brands make 228.51 oils too, in 10W-40 and in 5W-30. Look for the MB 228.51 or DTFR 15C110 approval on the drum, not just "meets" or "suitable for". Check the viscosity for your truck in your owner's manual.</p>
+<h2>Mercedes-Benz oil specs (MB sheets) explained</h2>
+<p>Mercedes-Benz approves oils against numbered "sheets" (MB-Approval 228.xx). Daimler Truck has renamed them DTFR codes, and many drums now show both. Here's what each one means for an OM471 or OM473:</p>
+<div class="tablewrap"><table><thead><tr><th>MB sheet</th><th>What it is</th><th>OM471 / OM473?</th></tr></thead><tbody>
+<tr><td><b>MB 228.51</b><br><span class="mono">DTFR 15C110</span></td><td>Low-ash, long-drain oil for engines with a DPF. Allows extended oil change intervals. 10W-40, 10W-30 or 5W-30.</td><td><b>Yes. The standard choice.</b></td></tr>
+<tr><td>MB 228.52<br><span class="mono">DTFR 15C120</span></td><td>Like 228.51 with a tighter calcium (ash) limit, made for certain Euro VI engines. 10W-40, 10W-30 or 5W-30.</td><td>Only if your manual lists it.</td></tr>
+<tr><td>MB 228.61<br><span class="mono">DTFR 15C130</span></td><td>Low-ash, low-viscosity fuel saver oil. 5W-30.</td><td>Only if your engine's documentation allows it.</td></tr>
+<tr><td>MB 228.71<br><span class="mono">DTFR 15C140</span></td><td>Low-ash, very low viscosity fuel saver oil (0W-20 type) for the latest OM471 engines. Not backward compatible.</td><td>Only for engines that specify it.</td></tr>
+<tr><td>MB 228.31<br><span class="mono">DTFR 15C100</span></td><td>Low-ash oil, a lower grade than 228.51. 15W-40, 10W-40 or 10W-30.</td><td>Not recommended. Expect shorter oil change intervals.</td></tr>
+<tr><td>MB 228.5 / 228.3<br><span class="mono">DTFR 15B120 / 15B110</span></td><td>Older high-ash oils for engines without a DPF.</td><td><b>No.</b> High ash blocks the DPF.</td></tr>
+</tbody></table></div>
+<p>The oil grade also feeds into the MP4's maintenance system, which works out when the next service is due. A 228.51 oil is what lets it run the longest intervals. If your workshop has set the system for a different oil, ask them to check it.</p>
 <h2>How much oil?</h2>
 <div class="tablewrap"><table><thead><tr><th>Engine</th><th>Sump (about)</th><th>Filter (about)</th><th>Total (about)</th></tr></thead><tbody>
 <tr><td>OM471 (12.8 L)</td><td>36 litres</td><td>3 litres</td><td>39 litres</td></tr>
