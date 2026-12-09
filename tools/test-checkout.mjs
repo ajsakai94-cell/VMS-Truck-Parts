@@ -135,20 +135,21 @@ const notNz = buyable.find(p => p.pack || !p.satchel || p.freightQuote);
 if (nzPart) {
   intlCalls = [];
   const q = await call(shipping.onRequestPost, { items: [{ id: nzPart.id, qty: 2 }], country: "NZ" });
-  check(q.status === 200 && q.j.cents === 2875 && !q.j.unavailable, `NZ: ${nzPart.id} not priced (${JSON.stringify(q.j)})`);
+  // Australia Post says $28.75; the site adds shipping.margin (10%) and rounds up to .95 = $31.95
+  check(q.status === 200 && q.j.cents === 3195 && !q.j.unavailable, `NZ: ${nzPart.id} not priced (${JSON.stringify(q.j)})`);
   check(intlCalls.length === 1 && intlCalls[0].get("country_code") === "NZ" && Number(intlCalls[0].get("weight")) > 0, "NZ: wrong Australia Post international request");
   const r = await call(checkout.onRequestPost, { items: [{ id: nzPart.id, qty: 2 }], country: "NZ", postcode: "3000" });
   check(r.status === 200, `NZ: checkout didn't open (${JSON.stringify(r.j)})`);
   check(lastForm.get("shipping_address_collection[allowed_countries][0]") === "NZ" && !lastForm.has("shipping_address_collection[allowed_countries][1]"), "NZ: checkout must accept NZ addresses only");
   const o = shipOptions(lastForm);
-  check(o.length === 1 && o[0].cents === 2875 && !o.some(x => /pickup/i.test(x.name)), `NZ: wrong postage options ${JSON.stringify(o)}`);
+  check(o.length === 1 && o[0].cents === 3195 && !o.some(x => /pickup/i.test(x.name)), `NZ: wrong postage options ${JSON.stringify(o)}`);
   check(!lastForm.has("metadata[quoted_postcode]") && lastForm.get("metadata[ship_country]") === "NZ", "NZ: metadata wrong");
   // the normal Australian checkout still only takes Australian addresses
   await call(checkout.onRequestPost, { items: [{ id: nzPart.id, qty: 1 }], postcode: "3000" });
   check(lastForm.get("shipping_address_collection[allowed_countries][0]") === "AU", "AU checkout lost its AU-only address rule");
   stripeMode = "intl-code-gone";
   const g = await call(shipping.onRequestPost, { items: [{ id: nzPart.id, qty: 1 }], country: "NZ" });
-  check(g.j.cents === 2875 && !g.j.unavailable, `NZ: service-list fallback didn't price it (${JSON.stringify(g.j)})`);
+  check(g.j.cents === 3195 && !g.j.unavailable, `NZ: service-list fallback didn't price it (${JSON.stringify(g.j)})`);
   stripeMode = "auspost-down"; texts = [];
   const d = await call(shipping.onRequestPost, { items: [{ id: nzPart.id, qty: 1 }], country: "NZ" }, alertEnv);
   check(d.j.unavailable && texts.length === 1, "NZ: Australia Post down should block NZ checkout and text the owner");

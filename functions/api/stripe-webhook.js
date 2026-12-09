@@ -8,6 +8,7 @@
 // secrets described in notify.js, and the D1 binding DB. Anything not set up is skipped quietly.
 
 import { sendSms, sendEmail, thanksSms, confirmEmail, SHOP } from "./notify.js";
+import { estimateDelivery } from "./delivery.js";
 import { ensureMarks, logMessage } from "./orders.js";
 import { takeStock } from "./stock.js";
 
@@ -61,7 +62,11 @@ async function newOrder(env, id, origin, meta) {
   const short = order.items.map(i => `${i.qty} x ${i.name.replace(/ to suit .*$/, "")}`);
   const where = [a.city, a.state, a.country && a.country !== "AU" ? a.country : ""].filter(Boolean).join(" ");
 
-  const conf = confirmEmail(order), thanks = thanksSms(name);
+  // Estimated delivery date (Australian addresses, posted orders only); never holds up the order messages
+  if (!order.pickup && (!a.country || a.country === "AU")) {
+    try { const e = await estimateDelivery(env, a.postal_code); if (e) order.eta = e.text; } catch (e) { console.log("eta failed", e.message); }
+  }
+  const conf = confirmEmail(order), thanks = thanksSms(name, order.eta);
   const [mail, sms] = await Promise.all([
     sendEmail(env, email, conf.subject, conf.text, conf.html),
     sendSms(env, c.phone, thanks),
