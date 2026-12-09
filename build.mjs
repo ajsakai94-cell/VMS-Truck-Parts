@@ -477,6 +477,8 @@ ${sortParts(products.filter(p => p.cat === c && truckPart(p))).map(p => `<tr><td
 ${SERVICE.map(([id, when]) => byId(id)).map((p, i) => `<tr><td>${link(p)}</td><td>${esc(SERVICE[i][1])}</td><td>${mono(p.oem.slice(0, 2))}</td><td>${p.price != null ? money(p.price) : "Call"}</td></tr>`).join("")}
 </tbody></table></div>
 ${byId("service-kit") ? `<p>Doing a full service? The <a href="${partUrl(byId("service-kit"))}">service filter kit</a> has the oil, fuel, water separator, air and cabin filters in one box for ${money(byId("service-kit").price)}.</p>` : ""}
+<h2>How-to guides</h2>
+<p>Step-by-step guides for each job: <a href="/guides/actros-mp4-oil-change/">how to change the oil</a>, <a href="/guides/actros-mp4-air-filter-replacement/">how to replace the air filter</a>, <a href="/guides/actros-mp4-fuel-filter-change/">how to change the fuel filters</a> and <a href="/guides/actros-mp4-cabin-filter-replacement/">how to replace the cabin filter</a>.</p>
 <h2>Tips for Australian conditions</h2>
 <ul>
 <li>Dust is the big one. On gravel or in dry country, check the air filter restriction indicator every few days rather than waiting for the service.</li>
@@ -696,10 +698,172 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <h2>Check the plug before you order</h2>
 <p>ISO 7638 ABS/EBS plugs are a standard, so the ABS/EBS cable suits any truck and trailer with those sockets. Australian trailers use more than one style of 7 pin lighting plug, so check the plug on your truck and trailer matches the photo on the part page. Not sure? Send us a photo of the plug to <a href="sms:${PHONE}">${esc(C.phone)}</a>.</p>
 <p>Doing the brakes too? See the <a href="/guides/actros-mp4-brake-pad-part-numbers/">MP4 brake pad part numbers</a>.</p>` },
+  // ---- how-to service guides (9 Dec 2026). Specs that can't be checked against a Mercedes source are worded "about" / "check your manual". ----
+  { path: "/guides/actros-mp4-oil-change/", short: "How to change the oil", updated: "2026-12-09",
+    title: "How to Change the Oil on an Actros MP4 / MP5 (OM471 / OM473)",
+    desc: "Step-by-step oil change for the Mercedes-Benz Actros MP4 / MP5 with the OM471 or OM473: how much oil, which oil spec (MB 228.51), the sump plug, the oil filter and the checks after.",
+    blurb: "Step by step: how much oil, which spec, the sump plug, filter and checks.",
+    parts: ["oil-filter", "oil-filter-slim", "oil-sump-plug", "service-kit", "pneumatic-oil-pump"],
+    faq: [
+      ["How much oil does an Actros MP4 take?", "Published fill figures are about 36 litres for the OM471 plus about 3 litres for the filter (about 39 litres in all), and about 39 litres for the OM473 plus about 3 litres for the filter (about 42 litres). The exact amount depends on the sump fitted to your truck, so put most of it in, run the engine, then top up to the level shown on the dash or dipstick."],
+      ["What oil does an Actros MP4 use?", "A low-ash multigrade diesel oil approved to Mercedes-Benz sheet MB 228.51 (the newer Daimler number for the same sheet is DTFR 15C110). Newer approvals such as MB 228.52 or 228.61 are also sold for Euro VI trucks. The approval is printed on the drum, so check it there and in your owner's manual for the viscosity."],
+      ["Which oil filter does the OM471 take?", "A cartridge element that sits in a plastic housing on the engine. The common one is OE A 472 184 04 25 (MAHLE OX 832D, MANN HU 12 001 z). Some later engines use a slim-base element, A 473 180 05 09 (MAHLE OX 1389D). Match the number on your old element."],
+      ["How tight should the Actros sump plug be?", "The OM471 / OM473 has a plastic sump with a plastic wing-head drain plug. Do it up by hand, plus about a quarter turn, with a new O-ring. Never use a rattle gun: over-tightening cracks the plug or the sump."],
+      ["How often should I change the oil on an MP4?", "When the truck's maintenance system says so. The MP4 works out the service from how the truck is used, so go by the service display on the dash and your service records. See our MP4 service intervals guide."],
+    ],
+    body: () => { const kit = P("service-kit"), of = P("oil-filter"), plug = P("oil-sump-plug");
+      return `<p>An oil change on an MP4 or MP5 Actros is a simple job, but it's a big one: around 40 litres of oil. This guide covers the OM471 (12.8 litre) and OM473 (15.6 litre) engines. Read it through before you start, and use your workshop manual for anything specific to your build.</p>
+<p class="safety"><b>Safety first.</b> Park on level ground, chock the wheels and apply the park brake. If you tilt the cab, follow the cab tilt steps in your owner's manual and make sure it is fully over and locked before you put your hands near the engine. Hot oil burns, so let the engine cool for a while first, but drain it warm so it flows.</p>
+<h2>What you need</h2>
+<div class="tablewrap"><table><thead><tr><th>Item</th><th>Details</th></tr></thead><tbody>
+<tr><td>Engine oil</td><td>About 39 litres (OM471) or 42 litres (OM473) including the filter. Low-ash diesel oil approved to <b>MB 228.51</b> (DTFR 15C110) or a newer MB approval. Check the viscosity in your owner's manual.</td></tr>
+<tr><td>Oil filter</td><td>${link(of)}, OE ${mono([of.oem[0]])}. Newer engines may use the ${link(P("oil-filter-slim"))}. Match the number on your old element.</td></tr>
+<tr><td>Sump plug O-ring or a new plug</td><td>${link(plug)}, OE ${mono([plug.oem[0]])}. Worth having a spare, because the plastic plug cracks easily.</td></tr>
+<tr><td>Drain tray</td><td>One that holds at least 45 litres, or two smaller ones.</td></tr>
+<tr><td>Tools</td><td>A socket or spanner to suit your oil filter cap, gloves, rags, a funnel, and a torque wrench for the filter cap.</td></tr>
+</tbody></table></div>
+<p>Doing a full service at the same time? The <a href="${partUrl(kit)}">service filter kit</a> has the oil, fuel, water separator, air and cabin filters in one box for ${money(kit.price)}.</p>
+<h2>Step by step</h2>
+<ol class="steps">
+<li><b>Warm it up, then switch off.</b> A short run gets the oil warm and thin so it drains properly. Switch the engine off and take the key out.</li>
+<li><b>Open the oil filter cap first.</b> The oil filter element sits in a plastic housing with a screw cap on the engine. Undo the cap a few turns and wait a minute so the oil in the housing drains down into the sump. That way you don't spill it when you lift the element out.</li>
+<li><b>Drain the sump.</b> The drain plug is the black plastic wing-head plug in the bottom of the plastic sump. Put the tray under it, undo it by hand or with a gentle spanner, and let the oil drain completely. Keep your arm out of the way, it comes out fast.</li>
+<li><b>Check the plug.</b> Look at the O-ring and the plug itself. If the O-ring is hard, flat or cut, or the plug is cracked or the wings are chewed, replace it. A weeping sump plug is one of the most common oil leaks on these engines.</li>
+<li><b>Refit the sump plug.</b> Wipe the sump face clean and screw the plug in by hand, then about a quarter turn more. Don't use a rattle gun, and don't lean on it. Plastic plugs and sumps crack.</li>
+<li><b>Change the filter element.</b> Lift the cap and old element out. Fit the new O-rings supplied with the filter to the cap (smear them with clean oil), clip the new element onto the cap, and screw it back in. Tighten it to the torque printed on the cap or in your workshop manual. Over-tightening cracks the plastic cap.</li>
+<li><b>Fill with oil.</b> Put most of the oil in through the filler, then wait a few minutes for it to run down. Don't fill straight to the top figure: the amount varies with the sump fitted.</li>
+<li><b>Run it and check for leaks.</b> Start the engine and let it idle for a minute or two until the oil pressure warning goes out. Look at the sump plug and the filter cap for drips.</li>
+<li><b>Check the level and top up.</b> Switch off and let the oil settle with the truck on level ground, then check the level on the dash display or the dipstick and top up to the full mark. Don't overfill.</li>
+<li><b>Reset the service display</b> as your owner's manual describes, or have your workshop do it, so the maintenance system knows the oil has been changed.</li>
+</ol>
+<h2>Which oil?</h2>
+<p>Euro VI engines like the OM471 and OM473 have a diesel particulate filter, so they need a <b>low-ash</b> oil. The Mercedes sheet for these engines is <b>MB 228.51</b>, which Daimler now also numbers <b>DTFR 15C110</b>. Newer sheets (MB 228.52, 228.61, 228.71) are also sold for Euro VI trucks. The approval is printed on the drum. Check the viscosity your truck should run in your owner's manual, and match the oil grade to the drain interval your maintenance system uses.</p>
+<h2>How much oil?</h2>
+<div class="tablewrap"><table><thead><tr><th>Engine</th><th>Sump (about)</th><th>Filter (about)</th><th>Total (about)</th></tr></thead><tbody>
+<tr><td>OM471 (12.8 L)</td><td>36 litres</td><td>3 litres</td><td>39 litres</td></tr>
+<tr><td>OM473 (15.6 L)</td><td>39 litres</td><td>3 litres</td><td>42 litres</td></tr>
+</tbody></table></div>
+<p>These are published approximate figures. The exact amount depends on the sump fitted, so always finish by checking the level, not by tipping in a set amount. Buying oil in a drum? Our ${link(P("pneumatic-oil-pump"))} pumps straight from a 205 litre drum with a metered gun.</p>
+<h2>Getting rid of the old oil</h2>
+<p>Most council tips and many service stations take used engine oil for free. <a href="https://recyclingnearyou.com.au/" rel="noopener">Recycling Near You</a> shows the nearest drop-off. Put the old filter in a bag and take it too.</p>
+<p>Not sure which filter suits your engine? Text your VIN or a photo of the old filter to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll check before you pay.</p>`; } },
+
+  { path: "/guides/actros-mp4-air-filter-replacement/", short: "How to replace the air filter", updated: "2026-12-09",
+    title: "How to Replace the Air Filter on an Actros MP4 / MP5",
+    desc: "How to check and replace the engine air filter on a Mercedes-Benz Actros MP4 / MP5 (OM471 / OM473): when to change it, step by step, the part number (A 004 094 69 04, MAHLE LX 5437) and dusty-road tips.",
+    blurb: "When it's due, how to swap it, and the right part number.",
+    parts: ["air-filter", "service-kit", "cabin-filter"],
+    faq: [
+      ["What is the air filter part number for an Actros MP4?", `OE ${P("air-filter").oem.join(" or ")}. Aftermarket equivalents are ${P("air-filter").cross.join(", ")}. MAHLE also lists LX 5438 (A 004 094 97 04) for some trucks, so match the number on your old element.`],
+      ["How often should the air filter be changed on an MP4?", "When the restriction indicator shows it's blocked, when the maintenance system asks for it, or at least once a year. On dusty or gravel roads check it every few days and expect to change it much more often."],
+      ["Can I blow out the air filter and reuse it?", "It's not a good idea. Compressed air can split the paper and let dust straight into the engine, and a cleaned filter never flows like a new one. Replace it."],
+      ["Do I need to reset anything after changing the air filter?", "Reset the restriction indicator if your truck has a mechanical one (press the button on top). If the warning is on the dash, it should clear once the new filter is in and the engine is running."],
+    ],
+    body: () => { const af = P("air-filter"), kit = P("service-kit");
+      return `<p>The engine air filter on the MP4 and MP5 Actros is a large paper element, about 491 mm long, in a housing outside the engine bay. Changing it is a 15 minute job with basic tools. In dusty Australian conditions it's the filter that needs the most attention.</p>
+<h2>When to change it</h2>
+<ul>
+<li>When the <b>restriction indicator</b> on the housing or intake shows red, or a filter warning comes up on the dash.</li>
+<li>When the truck's <b>maintenance system</b> asks for it at a service.</li>
+<li>At least <b>once a year</b>, and much more often on gravel or in dry country.</li>
+<li>If the engine feels flat, smokes more than usual or fuel use goes up, check the filter first.</li>
+</ul>
+<h2>What you need</h2>
+<ul>
+<li>A new ${link(af)} (OE ${mono([af.oem[0]])}, same size as MAHLE LX 5437 and MANN C 50 004/1), ${money(af.price)}.</li>
+<li>A clean damp rag, a torch, and whatever tool your housing lid needs (most are clips or wing nuts).</li>
+</ul>
+<h2>Step by step</h2>
+<ol class="steps">
+<li><b>Engine off, key out.</b> Never open the air filter housing with the engine running. It can pull dirt or a rag straight into the turbo.</li>
+<li><b>Find the housing.</b> Follow the big intake pipe from the turbo back to the air filter housing. Your owner's manual shows where it is on your build.</li>
+<li><b>Clean around the lid.</b> Brush or wipe off the dust around the lid before you open it, so it doesn't fall into the clean side.</li>
+<li><b>Open the lid</b> by releasing the clips or nuts, and pull the old element straight out. Do it slowly to keep dust in the element.</li>
+<li><b>Check the old element.</b> Look for dust on the clean (inside) side. Dust there means air has been getting past the seal, so check the housing, seal face and intake pipes for cracks or loose clamps.</li>
+<li><b>Wipe out the housing</b> with a damp rag. Don't use compressed air inside it, and don't let anything fall into the outlet towards the turbo.</li>
+<li><b>Match the number.</b> Compare the old element's number with the new one before you fit it.</li>
+<li><b>Fit the new element.</b> Push it squarely home so the seal seats all the way round, then refit the lid and make sure every clip or nut is done up. A lid that isn't sealed lets dirty air in.</li>
+<li><b>Reset the indicator.</b> If there's a mechanical restriction indicator, press its button to reset it. Start the engine and check the dash warning has cleared.</li>
+</ol>
+<h2>Don't clean and reuse it</h2>
+<p>Blowing out a paper element with an air gun splits the paper and lets fine dust straight through to the turbo and engine. Dust is the quickest way to wear out an engine, and a new filter is ${money(af.price)}. Replace it rather than clean it.</p>
+<h2>Tips for dusty roads</h2>
+<ul>
+<li>Check the restriction indicator every few days when you're on dirt.</li>
+<li>Keep a spare element in the shed. Our air filter ships in its own box, so allow for postage time if you're remote.</li>
+<li>If the filter keeps blocking fast, check the pre-cleaner or intake on the cab is clear and the intake hoses aren't split.</li>
+</ul>
+<p>Doing a full service? The <a href="${partUrl(kit)}">service filter kit</a> includes the air filter with the oil, fuel, water separator and cabin filters for ${money(kit.price)}. See also <a href="/guides/actros-mp4-oil-change/">how to change the oil</a>.</p>`; } },
+
+  { path: "/guides/actros-mp4-fuel-filter-change/", short: "How to change the fuel filters", updated: "2026-12-09",
+    title: "How to Change the Fuel Filter and Water Separator on an Actros MP4 / MP5",
+    desc: "Step-by-step fuel filter and fuel pre-filter / water separator change for the Mercedes-Benz Actros MP4 / MP5 (OM471 / OM473), with part numbers, priming and how to drain water.",
+    blurb: "Main fuel filter and water separator: swap, prime, and drain water.",
+    parts: ["fuel-filter", "diesel-water-separator", "service-kit"],
+    faq: [
+      ["What fuel filters does an Actros MP4 have?", `Two at a service: the main fuel filter element (OE ${P("fuel-filter").oem[0]}, MAHLE KX 581KIT) and the spin-on fuel pre-filter / water separator (OE ${P("diesel-water-separator").oem[0]}, MAHLE KC 505D). Both suit the OM471 and OM473.`],
+      ["How do I drain water from the MP4 water separator?", "With the engine off, put a container under the separator, open the drain screw or valve at the bottom of the bowl and let it run until clean diesel comes out, then close it. If the water warning keeps coming on, change the pre-filter and check your fuel supply."],
+      ["Do I need to bleed the fuel system after changing the filters?", "Yes, prime it before you start. Fill the new pre-filter with clean diesel if it's a spin-on can, then use the hand primer on the filter module if your truck has one, or follow the priming steps in your workshop manual. Don't crank the starter for long periods to do it."],
+    ],
+    body: () => { const ff = P("fuel-filter"), ws = P("diesel-water-separator"), kit = P("service-kit");
+      return `<p>The MP4 and MP5 Actros have two fuel filters that are changed at a service: the <b>fuel pre-filter / water separator</b>, a spin-on can that catches water and coarse dirt, and the <b>main fuel filter</b>, an element in a housing that protects the injection system. Dirty fuel is expensive on a common-rail engine, so don't stretch these.</p>
+<p class="safety"><b>Safety first.</b> Engine off and cool. No smoking or naked flames. Diesel on hot exhaust parts can catch fire, so mop up every spill and keep rags away from the exhaust.</p>
+<h2>Parts</h2>
+<div class="tablewrap"><table><thead><tr><th>Filter</th><th>OE number</th><th>Cross-reference</th><th>Price</th></tr></thead><tbody>
+<tr><td>${link(ws)}</td><td>${mono(ws.oem)}</td><td>${mono(ws.cross)}</td><td>${money(ws.price)}</td></tr>
+<tr><td>${link(ff)}</td><td>${mono(ff.oem)}</td><td>${mono(ff.cross)}</td><td>${money(ff.price)}</td></tr>
+</tbody></table></div>
+<p>Some catalogues list A 471 090 08 55 for the main filter as well. Match the number on your old filter.</p>
+<h2>Step by step</h2>
+<ol class="steps">
+<li><b>Engine off, key out,</b> and a tray under the filter module. Clean around both filters so no dirt falls in when they come off.</li>
+<li><b>Drain the water separator.</b> Open the drain at the bottom of the separator and let the water and diesel run into the tray. Note how much water comes out: a lot means your fuel supply needs a look.</li>
+<li><b>Remove the pre-filter can.</b> Unscrew the spin-on can (a filter wrench helps). Make sure the old O-ring came off with it and isn't stuck to the head.</li>
+<li><b>Fit the new pre-filter.</b> Smear the new O-ring with clean diesel, fill the can with clean diesel if you can, and screw it on by hand until the seal touches, then tighten as the instructions on the can say. Hand tight is usually right for a spin-on can.</li>
+<li><b>Open the main filter housing.</b> Undo the cap and lift the old element out. Wait for the housing to drain down first if it has a drain-back.</li>
+<li><b>Fit the new main filter.</b> The kit comes with new O-rings and a small mesh pre-strainer. Fit the new O-rings (wet them with clean diesel), replace the strainer, fit the element and screw the cap back on. Tighten it to the torque on the cap or in your workshop manual.</li>
+<li><b>Prime the system.</b> Use the hand primer pump on the filter module if your truck has one, pumping until it goes firm. Otherwise prime as your workshop manual describes.</li>
+<li><b>Start and check.</b> It may take a few seconds to fire. Let it idle, check both filters for leaks, and check there are no fuel warnings on the dash.</li>
+</ol>
+<h2>Water in the fuel</h2>
+<p>A water-in-fuel warning means the separator bowl is full. Drain it as in step 2. If it comes back quickly, change the pre-filter, and check where you're filling up and whether water is getting in through the fuel cap. A locking ${link(P("fuel-cap"))} keeps dirt and water out and stops fuel theft.</p>
+<p>Doing a full service? The <a href="${partUrl(kit)}">service filter kit</a> includes both fuel filters plus the oil, air and cabin filters for ${money(kit.price)}.</p>`; } },
+
+  { path: "/guides/actros-mp4-cabin-filter-replacement/", short: "How to replace the cabin filter", updated: "2026-12-09",
+    title: "How to Replace the Cabin Filter on an Actros MP4 / MP5",
+    desc: "How to replace the cabin pollen filter (A 960 830 02 18, MAHLE LA 1006) on a Mercedes-Benz Actros MP4 / MP5: when to change it, step by step, and the carbon filter alternative.",
+    blurb: "Weak air con or a musty smell? Swap the cabin filter in minutes.",
+    parts: ["cabin-filter", "service-kit"],
+    faq: [
+      ["What is the cabin filter part number for an Actros MP4?", `The pollen filter is OE ${P("cabin-filter").oem[0]} (MAHLE LA 1006). Some MP4 / MP5 cabs have a carbon filter instead, OE A 960 830 01 18 (MAHLE LAK 863). Match the number on your old filter.`],
+      ["How often should the cabin filter be changed?", "At least once a year, or when the airflow from the vents drops, the windows fog up, or the cab smells musty. Change it more often on dusty roads."],
+      ["Why is my Actros air con weak?", "A blocked cabin filter is the cheapest thing to check first. If a new filter doesn't fix it, the problem is more likely the gas charge, the blower or a blocked condenser, which is a job for an air con workshop."],
+    ],
+    body: () => { const cf = P("cabin-filter"), kit = P("service-kit");
+      return `<p>The cabin filter cleans the air that comes into the cab through the heater and air conditioning. When it blocks up, airflow drops, the windscreen fogs, and the cab can smell musty. It's a cheap part and a quick job.</p>
+<h2>When to change it</h2>
+<ul>
+<li>At least once a year, or at the service when the maintenance system asks.</li>
+<li>When airflow from the vents drops on the fan's higher settings.</li>
+<li>When the windows fog up more than they used to, or there's a musty smell.</li>
+<li>More often on dusty roads or in harvest season.</li>
+</ul>
+<h2>What you need</h2>
+<p>A new ${link(cf)} (OE ${mono([cf.oem[0]])}, MAHLE LA 1006), ${money(cf.price)}. Some cabs use the carbon version, A 960 830 01 18, so check your old filter's number first. A screwdriver or trim tool may be needed for the cover.</p>
+<h2>Step by step</h2>
+<ol class="steps">
+<li><b>Turn the fan and air con off</b> and switch the ignition off.</li>
+<li><b>Find the filter housing.</b> On the Actros the cabin air intake is at the front of the cab below the windscreen, usually reached by opening the front flap (the maintenance flap). Your owner's manual shows the exact spot for your cab.</li>
+<li><b>Remove the cover</b> over the filter and slide the old filter out. Note which way the airflow arrow points.</li>
+<li><b>Clean out the housing.</b> Remove leaves, bugs and dust from the housing and the intake, so they don't get sucked into the new filter or the blower.</li>
+<li><b>Check the number,</b> then slide the new filter in with the airflow arrow pointing the same way as the old one.</li>
+<li><b>Refit the cover,</b> close the flap, and run the fan on high to check the airflow.</li>
+</ol>
+<p>Doing a full service? The <a href="${partUrl(kit)}">service filter kit</a> includes the cabin filter with the oil, fuel, water separator and air filters for ${money(kit.price)}.</p>`; } },
 ];
 GUIDES.push(...MORE_GUIDES);
 // footer and home page show these first; every guide is on /guides/
-const GUIDE_ORDER = ["actros-mp4-mp5-part-numbers", "find-actros-part-number", "actros-mp4-service-intervals", "om471-vs-om473-parts", "actros-mp4-vs-mp5-parts", "actros-mp4-losing-coolant", "actros-mp4-adblue-warning"];
+const GUIDE_ORDER = ["actros-mp4-mp5-part-numbers", "find-actros-part-number", "actros-mp4-oil-change", "actros-mp4-air-filter-replacement", "actros-mp4-service-intervals", "om471-vs-om473-parts", "actros-mp4-vs-mp5-parts", "actros-mp4-losing-coolant", "actros-mp4-adblue-warning"];
 GUIDES.sort((a, b) => { const i = s => { const n = GUIDE_ORDER.indexOf(s.path.split("/")[2]); return n < 0 ? 99 : n; }; return i(a) - i(b); });
 // FAQs and linked parts for the original guides
 const EXTRA = {
