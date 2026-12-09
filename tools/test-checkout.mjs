@@ -208,5 +208,26 @@ if (counted) {
   check((await call(stockMod.onRequestPost, { id: counted.id, qty: 5 }, { ...senv, STATS_KEY: "k" })).status === 401, "stock: count set without the admin key");
 }
 
+// Kits with a part choice (service kit oil filter): the choice is in the Stripe line name and
+// the stock taken is the picked part, not the kit's default one
+for (const kit of data.products.filter(p => p.optionParts && p.available && p.price != null)) {
+  const ids = [...new Set(Object.values(kit.optionParts))];
+  const saved = ids.map(id => data.products.find(p => p.id === id).stock);
+  ids.forEach(id => { data.products.find(p => p.id === id).stock = 5; });
+  for (const o of kit.options) {
+    const r = await call(checkout.onRequestPost, { items: [{ id: kit.id, qty: 2, option: o }] });
+    check(r.status === 200 && lastForm.get("line_items[0][price_data][product_data][name]").includes(`(${o})`), `${kit.id}: option "${o}" not in the Stripe line`);
+    check((lastForm.get("metadata[stock]") || "").split(",").includes(`${kit.optionParts[o]}:2`), `${kit.id}: option "${o}" didn't take ${kit.optionParts[o]} off stock (${lastForm.get("metadata[stock]")})`);
+    check(ids.filter(id => id !== kit.optionParts[o]).every(id => !(lastForm.get("metadata[stock]") || "").includes(id + ":")), `${kit.id}: option "${o}" also took the other part`);
+  }
+  const noPick = await call(checkout.onRequestPost, { items: [{ id: kit.id, qty: 1 }] });
+  check(noPick.status === 400, `${kit.id}: checkout opened without a ${kit.optionLabel} picked`);
+  const last = kit.options[kit.options.length - 1];
+  data.products.find(p => p.id === kit.optionParts[last]).stock = 0;
+  const gone = await call(checkout.onRequestPost, { items: [{ id: kit.id, qty: 1, option: last }] });
+  check(gone.status === 400 && /sold out/.test(gone.j.error || ""), `${kit.id}: sold with "${last}" at 0 stock`);
+  ids.forEach((id, n) => { const p = data.products.find(x => x.id === id); if (saved[n] === undefined) delete p.stock; else p.stock = saved[n]; });
+}
+
 console.log(`Checkout test: ${passes} checks passed, ${fails} failed (${buyable.length} buyable parts)`);
 process.exit(fails ? 1 : 0);

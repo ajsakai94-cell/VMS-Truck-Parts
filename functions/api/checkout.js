@@ -50,10 +50,19 @@ export async function onRequestPost({ request, env, waitUntil }) {
   try { left = await stockLeft(env, data.products); }
   catch (e) { left = Object.fromEntries(data.products.filter(p => Number.isInteger(p.stock)).map(p => [p.id, p.stock])); }
   const want = {};
-  for (const it of items) if (byId[it.id] && it.id in left) want[it.id] = (want[it.id] || 0) + Math.floor(Number(it.qty) || 0);
+  // A kit counts as its parts (bundle), with the part its option picks swapped in
+  // (service kit: standard or slim base oil filter, products.json "optionParts")
+  const partsOf = it => {
+    const p = byId[it.id];
+    if (!p || !p.bundle) return [it.id];
+    const pick = p.optionParts && p.optionParts[it.option];
+    const swap = new Set(Object.values(p.optionParts || {}));
+    return p.bundle.map(id => (pick && swap.has(id) ? pick : id));
+  };
+  for (const it of items) for (const id of partsOf(it)) if (byId[id] && id in left) want[id] = (want[id] || 0) + Math.floor(Number(it.qty) || 0);
   for (const [id, n] of Object.entries(want)) {
     const p = byId[id];
-    if (left[id] <= 0) return json({ error: `Sorry, ${p.name} has just sold out` }, 400);
+    if (left[id] <= 0) return json({ error: `Sorry, ${p.name} has just sold out${items.some(it => it.id !== id && byId[it.id] && byId[it.id].bundle) ? " (it's in the kit in your cart)" : ""}` }, 400);
     if (n > left[id]) return json({ error: `Only ${left[id]} ${p.name} left` }, 400);
   }
 
@@ -75,7 +84,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (!p || !p.available || p.price == null || !(qty >= 1 && qty <= 50)) {
       return json({ error: `${p ? p.name : "A part"} can't be ordered online right now` }, 400);
     }
-    if (p.options && !p.options.includes(it.option)) return json({ error: `Pick a ${(p.optionLabel || "side").toLowerCase()} for ${p.name}` }, 400);
+    if (p.options && !p.options.includes(it.option)) return json({ error: `Pick your ${(p.optionLabel || "side").toLowerCase()} for ${p.name}: take it out of the cart and add it again from its page` }, 400);
     if (p.maxQty && qty > p.maxQty) return json({ error: `Only ${p.maxQty} ${p.name} available` }, 400);
     const name = p.name + (it.option ? ` (${it.option})` : "") + ` to suit ${data.truck}`;
     const cents = Math.round(p.price * 100);
@@ -103,6 +112,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (gst) options.forEach(o => { if (o.amount) { o.amount = Math.round(o.amount * (1 + gst)); o.name += " (inc GST)"; } });
   form.append("metadata[gst]", gst ? "yes" : "no");
   if (postcode) form.append("metadata[quoted_postcode]", postcode);
+  const picks = items.filter(it => byId[it.id] && byId[it.id].optionParts && it.option).map(it => `${byId[it.id].sku}: ${it.option}`).join("; ");
+  if (picks) form.append("metadata[kit_options]", picks.slice(0, 500));
   const stockMeta = Object.entries(want).filter(([, n]) => n > 0).map(([id, n]) => `${id}:${n}`).join(",");
   if (stockMeta) form.append("metadata[stock]", stockMeta.slice(0, 500)); // stripe-webhook.js takes these off the counts
   form.append("metadata[ship_country]", nz ? "NZ" : "AU");
