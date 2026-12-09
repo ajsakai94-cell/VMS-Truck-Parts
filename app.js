@@ -18,6 +18,9 @@ let lastCount=0, searchT=null;
 function trackSearch(how){clearTimeout(searchT);const q=st.q.trim();if(q.length<2)return;searchT=setTimeout(()=>T("search",{q:q.slice(0,100),results:lastCount,how,cat:st.cat||undefined,eng:st.eng||undefined}),how==="typed"?1200:0)}
 const money=n=>"$"+n.toFixed(2);
 let DATA=null, P=[], st={cat:null,q:"",eng:""}, cart={}, current=null;
+// Estimated delivery date to a postcode (functions/api/delivery.js)
+const getEta=v=>fetch("/api/delivery?postcode="+v).then(r=>r.ok?r.json():null).catch(()=>null);
+const etaHtml=(e,v)=>e?`Arrives in ${v} about <b>${e.text}</b>. ${e.shipNote}${e.xmas?" "+e.xmas:""}`:"";
 let pc="", cty="AU", sq=null, sqKey="", sqBusy=false, sqFail=""; // delivery postcode and the Australia Post quote for the cart as it is now
 
 function load(){try{cart=JSON.parse(localStorage.getItem("vms-cart")||"{}");pc=localStorage.getItem("vms-pc")||"";cty=localStorage.getItem("vms-cty")==="NZ"?"NZ":"AU"}catch(e){cart={}}}
@@ -94,17 +97,23 @@ function renderCart(){
     :`<p class="note" style="padding:20px 0">Your cart is empty.</p>`;
   $("sub").textContent=money(sub);
   const cur=sq&&sqKey===quoteKey(), needPc=cur&&sq.needsPostcode, nz=cty==="NZ", noNz=cur&&sq.unavailable;
-  const boxed=items.some(([k])=>{const {p}=parse(k);return p&&(p.pack||!p.satchel)}); // boxed parts are priced to the postcode
   if($("ctyRow"))$("ctyRow").hidden=!n;
   if($("country"))$("country").value=cty;
-  if($("pcRow"))$("pcRow").hidden=!(n&&!nz&&!quote&&boxed);
+  if($("pcRow"))$("pcRow").hidden=!(n&&!nz&&!quote); // satchel postage doesn't need it, but the delivery date does
   $("ship").textContent=!n?"—":quote?"Freight quoted, or free pickup":noNz?"Not available":ready?money(ship)+(nz?"":" or free pickup"):needPc?"Enter your postcode":sqBusy?"Checking…":"Couldn't check, call us";
   if($("checkoutNote"))$("checkoutNote").textContent=noNz?sq.label+" 0481 309 893":nz?"Shipped to New Zealand by Australia Post International, tracked. Prices and postage are in Australian dollars. Any NZ import charges are paid by you. No account needed.":"Shipped by Australia Post. No account needed, and you can choose free pickup at checkout instead.";
   $("total").textContent=money(sub+ship);
   if($("postcode")&&document.activeElement!==$("postcode"))$("postcode").value=pc;
   $("checkout").disabled=!n||(!quote&&!ready);
+  cartEta(n&&!nz&&!quote);
   if(n&&!quote&&!ready)getQuote();
 }
+// Cart: "Arrives in 2795 about Tue 15 to Fri 18 Dec" under the postage, once there's a postcode
+let etaPc="",etaVal=null;
+function cartEta(show){const el=$("eta");if(!el)return;const v=pc4();
+  if(!show||!v){el.hidden=true;return}
+  if(etaPc===v){el.hidden=!etaVal;if(etaVal)el.innerHTML=etaHtml(etaVal,v);return}
+  etaPc=v;etaVal=null;el.hidden=true;getEta(v).then(e=>{if(etaPc!==v)return;etaVal=e;renderCart()})}
 const HOME=!!$("grid"); // home page has the search grid; every page has the cart
 const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
 function closeAll(){if(!$("drawer").hidden)T("cart_close",{items:Object.keys(cart).length,value:cartVal()});$("drawer").hidden=true}
@@ -124,14 +133,19 @@ on("pAdd","click",()=>{if(!current)return;const k=key(current.id,current.options
   T("add_to_cart",{id:current.id,name:current.name,opt:current.options?$("pOpt").value:undefined,price:current.price,qty:cart[k],value:cartVal(),cart:cartSnap()})});
 // Kit page: postage checked live to a postcode (same /api/shipping the cart and checkout use, so the
 // number matches), and an Add to cart bar pinned to the bottom of a phone once the main button scrolls away.
-on("postCheck","submit",async e=>{e.preventDefault();const f=$("postCheck"),out=$("postOut"),v=$("postPc").value.replace(/\D/g,"").slice(0,4);
-  if(v.length!==4){out.textContent="Enter a 4 digit Australian postcode.";return}
+// Every part page: postage AND an estimated delivery date to a postcode. Postage comes from the same
+// /api/shipping the cart and checkout use (so the number matches); the date from /api/delivery
+// (ships today if ordered before 12pm on a weekday, plus Australia Post's delivery time to that postcode).
+async function checkPost(v,auto){const f=$("postCheck"),out=$("postOut");if(!f)return;
   pc=v;try{localStorage.setItem("vms-pc",pc)}catch(x){}renderCart();out.textContent="Checking with Australia Post…";
-  try{const r=await fetch("/api/shipping",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:[{id:f.dataset.id,qty:1}],postcode:v,country:"AU"})});const j=await r.json();
-    if(!r.ok||!(j.cents>0))throw new Error(j.error||"no price");
-    out.innerHTML=`<b>${money(j.cents/100)}</b> to ${v} by Australia Post, tracked. Or free pickup in Melbourne.`;T("postage_check",{postcode:v,cents:j.cents,source:j.source})}
-  catch(x){out.textContent="Couldn't check postage just now. Add it to the cart to see it, or call 0481 309 893.";T("postage_check_failed",{postcode:v,error:String(x.message||x).slice(0,120)})}});
-try{if($("postPc"))$("postPc").value=localStorage.getItem("vms-pc")||""}catch(x){}
+  const [ship,eta]=await Promise.all([fetch("/api/shipping",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:[{id:f.dataset.id,qty:1}],postcode:v,country:"AU"})}).then(async r=>{const j=await r.json();if(!r.ok||!(j.cents>0))throw new Error(j.error||"no price");return j}).catch(x=>({fail:String(x.message||x)})),getEta(v)]);
+  const when=etaHtml(eta,v);
+  if(ship.fail){out.innerHTML=(when?when+"<br>":"")+"Couldn't check postage just now. Add it to the cart to see it, or call 0481 309 893.";T("postage_check_failed",{postcode:v,error:ship.fail.slice(0,120)});return}
+  out.innerHTML=`<b>${money(ship.cents/100)}</b> to ${v} by Australia Post, tracked. Or free pickup in Melbourne.${when?"<br>"+when:""}`;
+  if(!auto)T("postage_check",{postcode:v,cents:ship.cents,source:ship.source,eta:eta?eta.text:undefined})}
+on("postCheck","submit",e=>{e.preventDefault();const v=$("postPc").value.replace(/\D/g,"").slice(0,4);
+  if(v.length!==4){$("postOut").textContent="Enter a 4 digit Australian postcode.";return}checkPost(v)});
+try{const saved=localStorage.getItem("vms-pc")||"";if($("postPc")&&/^\d{4}$/.test(saved)){$("postPc").value=saved;checkPost(saved,true)}}catch(x){}
 on("stickyAdd","click",()=>{$("pAdd").click();$("stickyAdd").textContent=$("pAdd").textContent});
 if($("stickyBuy")&&$("pAdd")&&"IntersectionObserver" in window)new IntersectionObserver(([en])=>{$("stickyBuy").hidden=en.isIntersecting||en.boundingClientRect.top>0}).observe($("pAdd"));
 on("searchForm","submit",e=>{e.preventDefault();st.q=$("q").value;st.cat=null;all();trackSearch("submitted");$("parts").scrollIntoView({behavior:"smooth"})});
@@ -177,7 +191,7 @@ Promise.all([fetch("/products.json").then(r=>r.json()),fetch("/api/stock",{cache
   P.forEach(p=>{if(p.id in left){p.maxQty=left[p.id];if(left[p.id]<=0){p.available=false;document.querySelectorAll(`a[href="/parts/${p.slug}/"] .stock`).forEach(e=>{e.className="stock out";e.textContent="Sold out, ask us"})}}});
   const pid=document.body.dataset.part,sp=pid&&P.find(x=>x.id===pid),sEl=document.querySelector(".info .stock");
   if(sp&&sEl&&sp.id in left){
-    if(!sp.available){sEl.className="stock out";sEl.textContent="Sold out, ask us";const b=$("pAdd");if(b){const n=document.createElement("p");n.className="note";n.innerHTML='This part is sold out online. Call or text <b><a href="tel:0481309893">0481 309 893</a></b> for a lead time.';b.replaceWith(n)}if($("stickyBuy"))$("stickyBuy").style.display="none"}
+    if(!sp.available){sEl.className="stock out";sEl.textContent="Sold out, ask us";const b=$("pAdd");if(b){const n=document.createElement("p");n.className="note";n.innerHTML='This part is sold out online. Call or text <b><a href="tel:0481309893">0481 309 893</a></b> for a lead time.';b.replaceWith(n)}if($("stickyBuy"))$("stickyBuy").style.display="none";if($("postCheck"))$("postCheck").remove()}
     else if(left[sp.id]<=3)sEl.textContent=left[sp.id]===1?"In stock, last one":`In stock, only ${left[sp.id]} left`;
   }
   Object.keys(cart).forEach(k=>{const {p}=parse(k);if(p&&p.maxQty&&cart[k]>p.maxQty)cart[k]=p.maxQty});
