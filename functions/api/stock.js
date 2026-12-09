@@ -7,6 +7,10 @@
 // /admin/products/ after a restock. At 0 the part shows sold out and checkout refuses it.
 // GET  -> { stock: { "<part id>": <count left> } }   (public: counts only, nothing about orders)
 // POST { id, qty } with header X-Stats-Key = STATS_KEY -> sets that part's count (admin only)
+// Back-in-stock alerts (waitlist.js): a count saved above 0 sends that part's alerts straight away, and page
+// views check now and then for alerts due because a part went back to "available": true in products.json.
+
+import { sendDue, maybeSendDue } from "./waitlist.js";
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
@@ -58,22 +62,28 @@ function same(a, b) { // constant-time compare
 
 const products = async request => (await (await fetch(new URL("/products.json", request.url))).json()).products;
 
-export async function onRequestGet({ request, env }) {
-  try { return json({ stock: await stockLeft(env, await products(request)) }); }
+export async function onRequestGet({ request, env, waitUntil }) {
+  try {
+    const list = await products(request);
+    if (waitUntil) waitUntil(maybeSendDue(env, new URL(request.url).origin, list).catch(e => console.log("back-in-stock check failed", e.message)));
+    return json({ stock: await stockLeft(env, list) });
+  }
   catch (e) { return json({ error: "Couldn't read stock" }, 500); }
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.STATS_KEY) return json({ error: "Not set up" }, 503);
   if (!same(request.headers.get("X-Stats-Key") || "", env.STATS_KEY)) return json({ error: "Wrong key" }, 401);
   if (!env.DB) return json({ error: "Database not connected" }, 503);
   let b; try { b = await request.json(); } catch { return json({ error: "Bad request" }, 400); }
   const qty = Math.floor(Number(b.qty));
-  const p = (await products(request)).find(x => x.id === b.id);
+  const list = await products(request), p = list.find(x => x.id === b.id);
   if (!p || !Number.isInteger(p.stock)) return json({ error: "That part doesn't have a stock count" }, 400);
   if (!(qty >= 0 && qty <= 9999)) return json({ error: "Enter a number from 0 up" }, 400);
   await ensure(env.DB);
   await env.DB.prepare("INSERT INTO stock (id, qty, updated_ts) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET qty = excluded.qty, updated_ts = excluded.updated_ts")
     .bind(p.id, qty, Date.now()).run();
+  // Back in stock: text/email everyone waiting for this part now
+  if (qty > 0 && waitUntil) waitUntil(sendDue(env, new URL(request.url).origin, list, p.id).catch(e => console.log("back-in-stock alerts failed", e.message)));
   return json({ ok: true, id: p.id, qty });
 }

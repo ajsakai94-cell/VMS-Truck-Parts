@@ -27,6 +27,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /track.js
   Cache-Control: public, max-age=31536000, immutable
+/notify-me.js
+  Cache-Control: public, max-age=31536000, immutable
 # Private stats page: never indexed or cached
 /admin/*
   X-Robots-Tag: noindex, nofollow

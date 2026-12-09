@@ -19,6 +19,7 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 // and browsers fetch the new copy instead of mixing new pages with an old cached stylesheet.
 const ver = f => createHash("sha1").update(readFileSync(join(ROOT, f))).digest("hex").slice(0, 8);
 const CSS = `/styles.css?v=${ver("styles.css")}`, JS = `/app.js?v=${ver("app.js")}`, TRACK = `/track.js?v=${ver("track.js")}`;
+const NOTIFY = `/notify-me.js?v=${ver("notify-me.js")}`; // back-in-stock box, part pages only
 const versionAssets = html => html.replace(/(href=")\/?styles\.css(\?v=[0-9a-f]+)?"/g, `$1${CSS}"`).replace(/(src=")\/?app\.js(\?v=[0-9a-f]+)?"/g, `$1${JS}"`).replace(/(src=")\/?track\.js(\?v=[0-9a-f]+)?"/g, `$1${TRACK}"`);
 const data = JSON.parse(readFileSync(join(ROOT, "products.json"), "utf8"));
 
@@ -145,7 +146,7 @@ ${body}
 
 <script src="${TRACK}"></script>
 <script src="${JS}"></script>
-</body>
+${part ? `<script src="${NOTIFY}"></script>\n` : ""}</body>
 </html>
 `;
 }
