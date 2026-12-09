@@ -184,6 +184,9 @@ a.card{text-decoration:none}
 .article h1{font-family:var(--f-display);font-weight:700;font-size:clamp(32px,5vw,46px);text-transform:uppercase;line-height:1.05;margin:6px 0 12px}
 .article h2{font-family:var(--f-display);font-weight:700;font-size:26px;text-transform:uppercase;margin:28px 0 8px}
 .article p,.article li{max-width:70ch}
+.article .safety{background:var(--surface);border-left:4px solid var(--accent);border-radius:6px;padding:12px 14px}
+.article ol.steps{padding-left:22px}
+.article ol.steps li{margin:0 0 10px;padding-left:4px}
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 .tablewrap table{border-collapse:collapse;width:100%;font-size:14px}
 .tablewrap th,.tablewrap td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -246,6 +249,9 @@ a.card{text-decoration:none}
 .postcheck button{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:6px;padding:8px 16px;font-weight:600}
 .postcheck .note{font-size:14px}
 .postcheck .note b{color:var(--ink)}
+.info .postcheck{margin:12px 0}
+#eta{margin:4px 0 0;font-size:14px}
+#eta b{color:var(--ink)}
 .kitpdp h2.sec{margin:0}
 .inbox{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:8px}
 .inbox li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 14px;border-bottom:1px solid var(--line)}

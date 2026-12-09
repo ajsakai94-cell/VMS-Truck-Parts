@@ -4,11 +4,12 @@
  "shipping": {
   "from": "3167",
   "handling": 0,
+  "margin": 0.1,
   "satchels": {
-   "small": { "fits": 1, "price": 11.70 },
-   "medium": { "fits": 2, "price": 16.00 },
-   "large": { "fits": 4, "price": 20.25 },
-   "xl": { "fits": 8, "price": 24.45 }
+   "small": { "fits": 1, "price": 14.95, "cost": 11.70 },
+   "medium": { "fits": 2, "price": 19.95, "cost": 16.00 },
+   "large": { "fits": 4, "price": 24.95, "cost": 20.25 },
+   "xl": { "fits": 8, "price": 29.95, "cost": 24.45 }
   },
   "flatRate": 24.95,
   "rates": {
@@ -30,7 +31,7 @@
    "slug": "service-kit-om471-om473-mp4-mp5-actros",
    "name": "Service Filter Kit – 5 Filters",
    "cat": "Filters",
-   "price": 299,
+   "price": 319,
    "available": true,
    "sku": "VMS-KIT01",
    "image": "/images/service-kit-1000.webp",
@@ -263,7 +264,7 @@
    "slug": "air-filter-mp4-mp5-actros",
    "name": "Engine Air Filter",
    "cat": "Filters",
-   "price": 119,
+   "price": 140,
    "available": true,
    "image": "/images/air-filter-1000.webp",
    "thumb": "/images/air-filter-400.webp",
