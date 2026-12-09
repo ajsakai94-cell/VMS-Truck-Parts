@@ -24,7 +24,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will the Fuel Pre-filter / Water Separator fit my Actros?","acceptedAnswer":{"@type":"Answer","text":"This part suits the MP4 / MP5 Mercedes-Benz Actros with the OM471 or OM473 engine. It replaces Mercedes-Benz OE A 960 477 00 03, so the easiest check is the number on your old part. If you're not sure, text your VIN or rego to 0481 309 893 and we'll confirm it fits before you pay."}},{"@type":"Question","name":"What is the Mercedes-Benz part number for the Fuel Pre-filter / Water Separator for an Actros MP4 or MP5?","acceptedAnswer":{"@type":"Answer","text":"OE A 960 477 00 03. It's also written as A9604770003, 9604770003."}},{"@type":"Question","name":"What are the aftermarket equivalents?","acceptedAnswer":{"@type":"Answer","text":"Cross-references for this part: MAHLE KC 505D, MANN PL 420/7 x, Hengst H356WK. Match the number on your old part before you order."}},{"@type":"Question","name":"Where can I buy the Fuel Pre-filter / Water Separator for an Actros MP4 or MP5 in Australia?","acceptedAnswer":{"@type":"Answer","text":"VMS Truck Parts, a Melbourne-based Actros MP4 and MP5 parts specialist, sells it online at vmstruckparts.com.au for $59.00 AUD. It's in stock and you can order it straight from this page. $19.95 Australia-wide by Australia Post satchel, or free pickup in Melbourne. Also ships to New Zealand: choose it in the cart to see the postage."}},{"@type":"Question","name":"Can I return it if it's the wrong part?","acceptedAnswer":{"@type":"Answer","text":"Yes. Unused parts in their original packaging can be returned within 30 days. Contact us first and we'll arrange it."}}]}</script>
 <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=4cf0cea4">
+<link rel="stylesheet" href="/styles.css?v=fc338872">
 </head>
 <body data-part="diesel-water-separator">
 
@@ -50,11 +50,13 @@
     <div class="stock ">In stock</div>
     <p class="desc">Spin-on fuel pre-filter / water separator can for the OM471 / OM473, supplied with a new O-ring. Traps water and coarse dirt before the main fuel filter. Change at every service and drain water as needed.</p>
     <button class="primary" type="button" id="pAdd">Add to cart</button>
+    <form class="postcheck" id="postCheck" data-id="diesel-water-separator"><label for="postPc"><b>Postage and delivery</b> to your postcode</label><span><input id="postPc" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="e.g. 4655" autocomplete="postal-code"><button type="submit">Check</button></span><p class="note" id="postOut">$19.95 anywhere in Australia by Australia Post satchel, tracked. Enter your postcode to see when it should arrive.</p></form>
     <p class="note">Not sure it fits? Text your VIN to <a href="sms:0481309893">0481 309 893</a> and we'll check before you pay.</p>
     <dl><dt>Fits</dt><dd>MP4 / MP5 Mercedes-Benz Actros, OM471 / OM473 engine</dd><dt>Replaces OE</dt><dd><span class="mono">A 960 477 00 03</span></dd><dt>Cross-reference</dt><dd><span class="mono">MAHLE KC 505D<br>MANN PL 420/7 x<br>Hengst H356WK</span></dd><dt>Also written as</dt><dd><span class="mono">A9604770003 · 9604770003 · 960 477 00 03 · MAHLE KC505D · KC505D · MANN PL420/7x · PL420/7x</span></dd><dt>Brand</dt><dd>Hydwell</dd><dt>Our part no.</dt><dd><span class="mono">VMS-F06</span></dd><dt>Condition</dt><dd>New</dd><dt>Also called</dt><dd>water separator, fuel pre-filter, water trap, spin-on fuel filter, diesel water separator, primary fuel filter, fuel water separator</dd></dl>
     <details><summary>Shipping and returns</summary><p>$19.95 Australia-wide by Australia Post satchel, or free pickup in Melbourne. Also ships to New Zealand: choose it in the cart to see the postage. Unused parts can be returned within 30 days. <a href="/policies.html#shipping">Shipping</a> · <a href="/policies.html#returns">Returns</a></p></details>
   </div>
 </article>
+<div class="stickybuy" id="stickyBuy" hidden><div><b>$59.00</b><span>In stock</span></div><button class="primary" type="button" id="stickyAdd">Add to cart</button></div>
 <section class="block"><h2 class="sec">Quick answers</h2>
 <div class="faq">
 <details><summary>Will the Fuel Pre-filter / Water Separator fit my Actros?</summary><p>This part suits the MP4 / MP5 Mercedes-Benz Actros with the OM471 or OM473 engine. It replaces Mercedes-Benz OE A 960 477 00 03, so the easiest check is the number on your old part. If you&#39;re not sure, text your VIN or rego to 0481 309 893 and we&#39;ll confirm it fits before you pay.</p></details>
@@ -96,6 +98,7 @@
       <div><span>Shipping</span><span id="ship">—</span></div>
       <label class="pc" id="ctyRow" hidden>Deliver to <select id="country" autocomplete="country"><option value="AU">Australia</option><option value="NZ">New Zealand</option></select></label>
       <label class="pc" id="pcRow" hidden>Delivery postcode <input id="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="4" placeholder="e.g. 4655"></label>
+      <p class="note eta" id="eta" hidden></p>
       <div class="big"><span>Total</span><span id="total">$0.00</span></div>
     </div>
     <button class="primary" id="checkout" type="button">Checkout</button>
@@ -104,6 +107,6 @@
 </div>
 
 <script src="/track.js?v=277b9fa7"></script>
-<script src="/app.js?v=17f840b5"></script>
+<script src="/app.js?v=8b0f17d4"></script>
 </body>
 </html>

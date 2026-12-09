@@ -249,6 +249,9 @@ a.card{text-decoration:none}
 .postcheck button{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:6px;padding:8px 16px;font-weight:600}
 .postcheck .note{font-size:14px}
 .postcheck .note b{color:var(--ink)}
+.info .postcheck{margin:12px 0}
+#eta{margin:4px 0 0;font-size:14px}
+#eta b{color:var(--ink)}
 .kitpdp h2.sec{margin:0}
 .inbox{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:8px}
 .inbox li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 14px;border-bottom:1px solid var(--line)}
