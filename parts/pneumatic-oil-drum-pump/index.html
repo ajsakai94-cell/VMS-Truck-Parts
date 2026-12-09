@@ -24,7 +24,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where can I buy the Pneumatic Oil Drum Pump with Hose and Metered Gun in Australia?","acceptedAnswer":{"@type":"Answer","text":"VMS Truck Parts, a Melbourne-based truck parts supplier, sells it online at vmstruckparts.com.au for $900.00 AUD + GST ($990.00 inc GST). It's in stock and you can order it straight from this page. Australia Post to your postcode: enter it in the cart to see the cost. Or free pickup in Melbourne."}},{"@type":"Question","name":"Can I return it if it's the wrong part?","acceptedAnswer":{"@type":"Answer","text":"Yes. Unused parts in their original packaging can be returned within 30 days. Contact us first and we'll arrange it."}}]}</script>
 <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=0206e374">
+<link rel="stylesheet" href="/styles.css?v=dec7fd9f">
 </head>
 <body data-part="pneumatic-oil-pump">
 
@@ -51,11 +51,13 @@
     <p class="desc">Air-operated pump for dispensing engine oil from a drum, supplied with a 5 m delivery hose and a metered dispensing gun that shows how much oil has been pumped. Runs off workshop compressed air. Suits any truck or workshop.</p>
     <p><b>At a glance:</b></p><ul class="kit"><li><b>Oil viscosity:</b> Handles thick oils up to 1200 SAE (maker&#39;s rating)</li><li><b>Pressure ratio:</b> 5:1</li><li><b>Operating temperature:</b> -10°C to 50°C</li><li><b>Max flow:</b> 8 to 10 L/min</li><li><b>Hose length:</b> 5 m</li></ul>
     <button class="primary" type="button" id="pAdd">Add to cart</button>
+    <form class="postcheck" id="postCheck" data-id="pneumatic-oil-pump"><label for="postPc"><b>Postage and delivery</b> to your postcode</label><span><input id="postPc" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="e.g. 4655" autocomplete="postal-code"><button type="submit">Check</button></span><p class="note" id="postOut">Priced by Australia Post to your postcode, tracked. Or free pickup in Melbourne.</p></form>
     
     <dl><dt>Fits</dt><dd>Any workshop (not vehicle-specific)</dd><dt>Brand</dt><dd>VMS</dd><dt>Our part no.</dt><dd><span class="mono">VMS-W01</span></dd><dt>Condition</dt><dd>New</dd><dt>Also called</dt><dd>oil drum pump, air oil pump, oil dispensing pump, oil transfer pump, oil gun, metered oil gun, oil meter, oil flow meter, pneumatic drum pump, pneumatic oil pump, air operated oil pump, air operated drum pump, 5:1 oil pump</dd></dl>
     <details><summary>Shipping and returns</summary><p>Australia Post to your postcode: enter it in the cart to see the cost. Or free pickup in Melbourne. Unused parts can be returned within 30 days. <a href="/policies.html#shipping">Shipping</a> · <a href="/policies.html#returns">Returns</a></p></details>
   </div>
 </article>
+<div class="stickybuy" id="stickyBuy" hidden><div><b>$900.00 + GST</b><span>In stock</span></div><button class="primary" type="button" id="stickyAdd">Add to cart</button></div>
 <section class="block"><h2 class="sec">Quick answers</h2>
 <div class="faq">
 <details><summary>Where can I buy the Pneumatic Oil Drum Pump with Hose and Metered Gun in Australia?</summary><p>VMS Truck Parts, a Melbourne-based truck parts supplier, sells it online at vmstruckparts.com.au for $900.00 AUD + GST ($990.00 inc GST). It&#39;s in stock and you can order it straight from this page. Australia Post to your postcode: enter it in the cart to see the cost. Or free pickup in Melbourne.</p></details>
@@ -83,6 +85,7 @@
       <div id="gstRow" hidden><span>GST (10%)</span><span id="gst">$0.00</span></div>
       <label class="pc" id="ctyRow" hidden>Deliver to <select id="country" autocomplete="country"><option value="AU">Australia</option><option value="NZ">New Zealand</option></select></label>
       <label class="pc" id="pcRow" hidden>Delivery postcode <input id="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="4" placeholder="e.g. 4655"></label>
+      <p class="note eta" id="eta" hidden></p>
       <div class="big"><span>Total</span><span id="total">$0.00</span></div>
     </div>
     <button class="primary" id="checkout" type="button">Checkout</button>
@@ -91,6 +94,7 @@
 </div>
 
 <script src="/track.js?v=277b9fa7"></script>
-<script src="/app.js?v=e3a9e0f7"></script>
+<script src="/app.js?v=72827ad9"></script>
+<script src="/notify-me.js?v=ce2b852a"></script>
 </body>
 </html>

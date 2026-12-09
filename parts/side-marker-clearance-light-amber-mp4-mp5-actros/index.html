@@ -24,7 +24,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will the Side Marker Light (Amber Clearance Lamp) fit my Actros?","acceptedAnswer":{"@type":"Answer","text":"This part suits the MP4 / MP5 Mercedes-Benz Actros. If you're not sure, text your VIN or rego to 0481 309 893 and we'll confirm it fits before you pay."}},{"@type":"Question","name":"Where can I buy the Side Marker Light (Amber Clearance Lamp) for an Actros MP4 or MP5 in Australia?","acceptedAnswer":{"@type":"Answer","text":"VMS Truck Parts, a Melbourne-based Actros MP4 and MP5 parts specialist, sells it online at vmstruckparts.com.au for $24.77 AUD + GST ($27.25 inc GST). It's in stock and you can order it straight from this page. $14.95 + GST Australia-wide by Australia Post satchel, or free pickup in Melbourne. Also ships to New Zealand: choose it in the cart to see the postage."}},{"@type":"Question","name":"Can I return it if it's the wrong part?","acceptedAnswer":{"@type":"Answer","text":"Yes. Unused parts in their original packaging can be returned within 30 days. Contact us first and we'll arrange it."}}]}</script>
 <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=0206e374">
+<link rel="stylesheet" href="/styles.css?v=dec7fd9f">
 </head>
 <body data-part="side-marker-light">
 
@@ -51,11 +51,13 @@
     <p class="desc">Amber side marker (side clearance) light with a built-in reflector for the Mercedes-Benz Actros MP4 and MP5. Clips in on two studs with a right-angle bulb holder at the back, and fits either side. Replace a cracked, faded or water-filled lens and stay roadworthy. Sold each, so order as many as you need.</p>
     <p><b>At a glance:</b></p><ul class="kit"><li><b>Colour:</b> Amber lens with built-in reflector</li><li><b>Voltage:</b> 24 volt</li><li><b>Fitting:</b> Two mounting studs, right-angle bulb holder at the back</li><li><b>Side:</b> Fits left or right</li><li><b>Sold as:</b> Each (one light)</li></ul>
     <button class="primary" type="button" id="pAdd">Add to cart</button>
+    <form class="postcheck" id="postCheck" data-id="side-marker-light"><label for="postPc"><b>Postage and delivery</b> to your postcode</label><span><input id="postPc" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="e.g. 4655" autocomplete="postal-code"><button type="submit">Check</button></span><p class="note" id="postOut">$14.95 anywhere in Australia by Australia Post satchel, tracked. Enter your postcode to see when it should arrive.</p></form>
     <p class="note">Not sure it fits? Text your VIN to <a href="sms:0481309893">0481 309 893</a> and we'll check before you pay.</p>
     <dl><dt>Fits</dt><dd>MP4 / MP5 Mercedes-Benz Actros</dd><dt>Brand</dt><dd>VMS</dd><dt>Our part no.</dt><dd><span class="mono">VMS-C04</span></dd><dt>Condition</dt><dd>New</dd><dt>Also called</dt><dd>side marker light, side marker lamp, side clearance light, clearance lamp, amber marker light, side repeater lamp, side position light, outline marker lamp, amber reflector lamp, Seitenmarkierungsleuchte</dd></dl>
     <details><summary>Shipping and returns</summary><p>$14.95 + GST Australia-wide by Australia Post satchel, or free pickup in Melbourne. Also ships to New Zealand: choose it in the cart to see the postage. Unused parts can be returned within 30 days. <a href="/policies.html#shipping">Shipping</a> · <a href="/policies.html#returns">Returns</a></p></details>
   </div>
 </article>
+<div class="stickybuy" id="stickyBuy" hidden><div><b>$24.77 + GST</b><span>In stock</span></div><button class="primary" type="button" id="stickyAdd">Add to cart</button></div>
 <section class="block"><h2 class="sec">Quick answers</h2>
 <div class="faq">
 <details><summary>Will the Side Marker Light (Amber Clearance Lamp) fit my Actros?</summary><p>This part suits the MP4 / MP5 Mercedes-Benz Actros. If you&#39;re not sure, text your VIN or rego to 0481 309 893 and we&#39;ll confirm it fits before you pay.</p></details>
@@ -95,6 +97,7 @@
       <div id="gstRow" hidden><span>GST (10%)</span><span id="gst">$0.00</span></div>
       <label class="pc" id="ctyRow" hidden>Deliver to <select id="country" autocomplete="country"><option value="AU">Australia</option><option value="NZ">New Zealand</option></select></label>
       <label class="pc" id="pcRow" hidden>Delivery postcode <input id="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="4" placeholder="e.g. 4655"></label>
+      <p class="note eta" id="eta" hidden></p>
       <div class="big"><span>Total</span><span id="total">$0.00</span></div>
     </div>
     <button class="primary" id="checkout" type="button">Checkout</button>
@@ -103,6 +106,7 @@
 </div>
 
 <script src="/track.js?v=277b9fa7"></script>
-<script src="/app.js?v=e3a9e0f7"></script>
+<script src="/app.js?v=72827ad9"></script>
+<script src="/notify-me.js?v=ce2b852a"></script>
 </body>
 </html>

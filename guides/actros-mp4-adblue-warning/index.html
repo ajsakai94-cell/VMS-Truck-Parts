@@ -25,7 +25,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the AdBlue filter part number for the Actros MP4?","acceptedAnswer":{"@type":"Answer","text":"OE A 000 142 05 89. MAHLE lists MAHLE UX 13KIT for MP4 / MP5 trucks. Check the number on your old filter, or send us your VIN."}},{"@type":"Question","name":"Can a blocked AdBlue filter cause derate?","acceptedAnswer":{"@type":"Answer","text":"Yes. A blocked filter starves the AdBlue dosing pump, which can bring up an emissions warning and put the truck into derate (limp mode). It's a cheap part, so it's a sensible thing to rule out early."}},{"@type":"Question","name":"How often should the AdBlue filter be changed?","acceptedAnswer":{"@type":"Answer","text":"As the truck's maintenance system shows, with the AdBlue system service, or sooner if you get an AdBlue or emissions warning."}},{"@type":"Question","name":"What if water or diesel got into the AdBlue tank?","acceptedAnswer":{"@type":"Answer","text":"Don't keep running it. Contaminated AdBlue can damage the pump and the SCR system, so have the tank drained and flushed by a workshop. A locking AdBlue cap stops it happening again."}}]}</script>
 <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=0206e374">
+<link rel="stylesheet" href="/styles.css?v=dec7fd9f">
 </head>
 <body>
 
@@ -96,6 +96,7 @@
       <div id="gstRow" hidden><span>GST (10%)</span><span id="gst">$0.00</span></div>
       <label class="pc" id="ctyRow" hidden>Deliver to <select id="country" autocomplete="country"><option value="AU">Australia</option><option value="NZ">New Zealand</option></select></label>
       <label class="pc" id="pcRow" hidden>Delivery postcode <input id="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="4" placeholder="e.g. 4655"></label>
+      <p class="note eta" id="eta" hidden></p>
       <div class="big"><span>Total</span><span id="total">$0.00</span></div>
     </div>
     <button class="primary" id="checkout" type="button">Checkout</button>
@@ -104,6 +105,6 @@
 </div>
 
 <script src="/track.js?v=277b9fa7"></script>
-<script src="/app.js?v=e3a9e0f7"></script>
+<script src="/app.js?v=72827ad9"></script>
 </body>
 </html>

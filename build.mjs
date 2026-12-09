@@ -19,6 +19,7 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 // and browsers fetch the new copy instead of mixing new pages with an old cached stylesheet.
 const ver = f => createHash("sha1").update(readFileSync(join(ROOT, f))).digest("hex").slice(0, 8);
 const CSS = `/styles.css?v=${ver("styles.css")}`, JS = `/app.js?v=${ver("app.js")}`, TRACK = `/track.js?v=${ver("track.js")}`;
+const NOTIFY = `/notify-me.js?v=${ver("notify-me.js")}`; // back-in-stock box, part pages only
 const versionAssets = html => html.replace(/(href=")\/?styles\.css(\?v=[0-9a-f]+)?"/g, `$1${CSS}"`).replace(/(src=")\/?app\.js(\?v=[0-9a-f]+)?"/g, `$1${JS}"`).replace(/(src=")\/?track\.js(\?v=[0-9a-f]+)?"/g, `$1${TRACK}"`);
 const data = JSON.parse(readFileSync(join(ROOT, "products.json"), "utf8"));
 
@@ -143,6 +144,7 @@ ${body}
       <div id="gstRow" hidden><span>GST (10%)</span><span id="gst">$0.00</span></div>
       <label class="pc" id="ctyRow" hidden>Deliver to <select id="country" autocomplete="country"><option value="AU">Australia</option><option value="NZ">New Zealand</option></select></label>
       <label class="pc" id="pcRow" hidden>Delivery postcode <input id="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="4" placeholder="e.g. 4655"></label>
+      <p class="note eta" id="eta" hidden></p>
       <div class="big"><span>Total</span><span id="total">$0.00</span></div>
     </div>
     <button class="primary" id="checkout" type="button">Checkout</button>
@@ -152,7 +154,7 @@ ${body}
 
 <script src="${TRACK}"></script>
 <script src="${JS}"></script>
-</body>
+${part ? `<script src="${NOTIFY}"></script>\n` : ""}</body>
 </html>
 `;
 }
@@ -228,13 +230,13 @@ ${p.bundle && canBuy ? kitPdp(p, spec, shipNote) : `<article class="pdp">
     ${stockHtml(p)}
     <p class="desc">${esc(p.desc)}</p>
 ${p.specs ? `    <p><b>At a glance:</b></p><ul class="kit">${p.specs.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join("")}</ul>\n` : ""}${p.bundle ? `    <p><b>In this kit:</b></p><ul class="kit">${p.bundle.map(id => products.find(x => x.id === id)).map(x => `<li><a href="${partUrl(x)}">${esc(x.name)}</a>${x.oem[0] ? ` <span class="mono">${esc(x.oem[0])}</span>` : ""}</li>`).join("")}</ul>\n` : ""}${p.options ? `    <label>${esc(p.optionLabel || "Side")} <select id="pOpt">${p.options.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>\n` : ""}    ${canBuy
-      ? `<button class="primary" type="button" id="pAdd">Add to cart</button>`
+      ? `<button class="primary" type="button" id="pAdd">Add to cart</button>${p.freightQuote ? "" : "\n    " + postCheckHtml(p, postNoteFor(p, shipNote))}`
       : `<p class="note">${p.available ? "Call for a price" : "This part is sold out online"}. Call or text <b><a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a></b> or email <b>${esc(C.email)}</b> for a price and lead time.</p>`}
     ${truckPart(p) ? `<p class="note">Not sure it fits? Text your VIN to <a href="sms:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll check before you pay.</p>` : ""}
     <dl>${spec}</dl>
     <details><summary>Shipping and returns</summary><p>${shipNote} Unused parts can be returned within 30 days. <a href="/policies.html#shipping">Shipping</a> · <a href="/policies.html#returns">Returns</a></p></details>
   </div>
-</article>`}
+</article>${canBuy ? `\n<div class="stickybuy" id="stickyBuy" hidden><div><b>${pm(p.price)}</b>${p.available ? "<span>In stock</span>" : ""}</div><button class="primary" type="button" id="stickyAdd">Add to cart</button></div>` : ""}`}
 ${partFaqHtml(p, shipNote)}
 ${guidesFor(p).length ? `<section class="block"><h2 class="sec">Guides for this part</h2><div class="guides">${guidesFor(p).map(guideCard).join("")}</div></section>\n` : ""}${pairs.length ? `<section class="block"><h2 class="sec">Often replaced with</h2><div class="grid">${pairs.map(card).join("")}</div></section>\n` : ""}${related.length ? `<section class="block"><h2 class="sec">More ${esc(p.cat.toLowerCase())}</h2><div class="grid">${related.map(card).join("")}</div></section>` : ""}`;
   const crumbItems = [[HOME, "/"], [p.cat, catUrl(p.cat)], [p.name, partUrl(p)]];
@@ -278,6 +280,15 @@ ${guidesFor(p).length ? `<section class="block"><h2 class="sec">Guides for this 
   return layout({ title: numTitle, desc: numLead + desc, path: partUrl(p), body, part: p.id, image: p.image, type: "product", jsonld: [product, crumbLd(crumbItems), faqLd(body)] });
 }
 
+// Postage and delivery check on a part page: the price and an estimated delivery date to a postcode,
+// from the same /api/shipping the cart uses plus /api/delivery (app.js fills in #postOut).
+function postCheckHtml(p, note) {
+  return `<form class="postcheck" id="postCheck" data-id="${esc(p.id)}"><label for="postPc"><b>Postage and delivery</b> to your postcode</label><span><input id="postPc" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="e.g. 4655" autocomplete="postal-code"><button type="submit">Check</button></span><p class="note" id="postOut">${esc(note)}</p></form>`;
+}
+const postNoteFor = (p, shipNote) => p.satchel && !p.pack
+  ? `${money(shipRate(p))} anywhere in Australia by Australia Post satchel, tracked. Enter your postcode to see when it should arrive.`
+  : Array.isArray(p.pack) ? "Priced by Australia Post to your postcode, tracked. Or free pickup in Melbourne." : shipNote;
+
 // Kit pages (a part with "bundle" ids): built to sell on a phone. Name, price, saving and Add to cart
 // come first, then the photo, then each filter in the box with its OE number and price on its own,
 // postage checked live to a postcode, and the reasons to buy here. Every number comes from products.json.
@@ -299,7 +310,7 @@ function kitPdp(p, spec, shipNote) {
     <div class="pricerow">${priceHtml(p).replace("price", "price big")}${save > 0 ? `<div class="saving"><span>Bought separately <s>${money(separate)}</s></span><b>You save ${money(save)}</b></div>` : ""}</div>
     ${stockHtml(p)}
     <button class="primary" type="button" id="pAdd">Add to cart</button>
-    <form class="postcheck" id="postCheck" data-id="${esc(p.id)}"><label for="postPc"><b>Postage</b> to your postcode</label><span><input id="postPc" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="e.g. 4655" autocomplete="postal-code"><button type="submit">Check</button></span><p class="note" id="postOut">${esc(postNote)}</p></form>
+    ${postCheckHtml(p, postNote)}
   </div>
   <div class="pic big">${picBig(p)}</div>
   <div class="info">
@@ -309,7 +320,7 @@ function kitPdp(p, spec, shipNote) {
       <li class="sum kitprice"><span>Kit price${GST ? " (all prices + GST)" : ""}</span><span class="each">${money(p.price)}</span></li></ul>
     <ul class="why">
       <li><b>Australian seller.</b> Melbourne-based Actros MP4 and MP5 parts specialist.</li>
-      <li><b>Ships fast.</b> Usually dispatched in 1 to 2 business days by Australia Post, with tracking.</li>
+      <li><b>Ships fast.</b> Order before 12pm on a weekday and it usually goes out the same day, by Australia Post with tracking.</li>
       <li><b>Not sure it fits?</b> Text your part number, rego or VIN to <a href="sms:${tel}">${esc(C.phone)}</a> and we'll check before you pay.</li>
       <li><b>Easy returns.</b> Unused parts within 30 days.</li>
       <li><b>Secure checkout.</b> Card, Apple Pay or Google Pay. No account needed.</li>

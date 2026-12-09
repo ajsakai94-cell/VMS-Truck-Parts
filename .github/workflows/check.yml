@@ -10,15 +10,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Check products.json
         run: node tools/check-products.mjs
       - name: JavaScript syntax
         run: |
           node --check app.js
           node --check track.js
+          node --check notify-me.js
           for f in functions/api/*.js; do cp "$f" /tmp/fn.mjs && node --check /tmp/fn.mjs || exit 1; done
       - name: Checkout works for every part (Stripe and Australia Post faked)
         run: node tools/test-checkout.mjs
+      - name: Back-in-stock alerts (texts and emails faked)
+        run: node tools/test-waitlist.mjs
       - name: Generated pages are up to date
         run: node build.mjs --check

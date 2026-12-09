@@ -25,7 +25,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much oil does an Actros MP4 take?","acceptedAnswer":{"@type":"Answer","text":"Published fill figures are about 36 litres for the OM471 plus about 3 litres for the filter (about 39 litres in all), and about 39 litres for the OM473 plus about 3 litres for the filter (about 42 litres). The exact amount depends on the sump fitted to your truck, so put most of it in, run the engine, then top up to the level shown on the dash or dipstick."}},{"@type":"Question","name":"What oil does the OM471 and OM473 take?","acceptedAnswer":{"@type":"Answer","text":"Both engines take the same oil: a low-ash diesel engine oil approved to Mercedes-Benz sheet MB 228.51 (also printed as DTFR 15C110). 10W-40 is the common grade in Australia. Examples include Mobil Delvac XHP ESP 10W-40 and Shell Rimula R6 LM 10W-40. Check the approval on the drum and the viscosity in your owner's manual."}},{"@type":"Question","name":"Can I use MB 228.61 or 228.71 oil in an MP4?","acceptedAnswer":{"@type":"Answer","text":"Only if your engine's documentation allows it. MB 228.61 (DTFR 15C130) and MB 228.71 (DTFR 15C140) are low-viscosity fuel saver oils for engines built for them, and 228.71 is not backward compatible. MB 228.51 (DTFR 15C110) is the standard choice for the OM471 and OM473. Never use a high-ash oil such as MB 228.5 or 228.3, because it blocks the DPF."}},{"@type":"Question","name":"Which oil filter does the OM471 take?","acceptedAnswer":{"@type":"Answer","text":"A cartridge element that sits in a plastic housing on the engine. The common one is OE A 472 184 04 25 (MAHLE OX 832D, MANN HU 12 001 z). Some later engines use a slim-base element, A 473 180 05 09 (MAHLE OX 1389D). Match the number on your old element."}},{"@type":"Question","name":"How tight should the Actros sump plug be?","acceptedAnswer":{"@type":"Answer","text":"The OM471 / OM473 has a plastic sump with a plastic wing-head drain plug. Do it up by hand, plus about a quarter turn, with a new O-ring. Never use a rattle gun: over-tightening cracks the plug or the sump."}},{"@type":"Question","name":"How often should I change the oil on an MP4?","acceptedAnswer":{"@type":"Answer","text":"When the truck's maintenance system says so. The MP4 works out the service from how the truck is used, so go by the service display on the dash and your service records. See our MP4 service intervals guide."}}]}</script>
 <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=0206e374">
+<link rel="stylesheet" href="/styles.css?v=dec7fd9f">
 </head>
 <body>
 
@@ -148,6 +148,7 @@
       <div id="gstRow" hidden><span>GST (10%)</span><span id="gst">$0.00</span></div>
       <label class="pc" id="ctyRow" hidden>Deliver to <select id="country" autocomplete="country"><option value="AU">Australia</option><option value="NZ">New Zealand</option></select></label>
       <label class="pc" id="pcRow" hidden>Delivery postcode <input id="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="4" placeholder="e.g. 4655"></label>
+      <p class="note eta" id="eta" hidden></p>
       <div class="big"><span>Total</span><span id="total">$0.00</span></div>
     </div>
     <button class="primary" id="checkout" type="button">Checkout</button>
@@ -156,6 +157,6 @@
 </div>
 
 <script src="/track.js?v=277b9fa7"></script>
-<script src="/app.js?v=e3a9e0f7"></script>
+<script src="/app.js?v=72827ad9"></script>
 </body>
 </html>

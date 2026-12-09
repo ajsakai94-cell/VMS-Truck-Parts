@@ -109,8 +109,9 @@ export async function sendEmail(env, to, subject, text, html) {
   return { ok: true };
 }
 
-export const thanksSms = name =>
-  `Hi ${firstName(name)}, thank you for your order with ${SHOP.name}! We'll text you when it's shipped (or ready for pickup). Questions? Call or text ${SHOP.phone}.`;
+// eta: optional estimated delivery text from delivery.js, e.g. "Tue 15 to Fri 18 Dec"
+export const thanksSms = (name, eta) =>
+  `Hi ${firstName(name)}, thank you for your order with ${SHOP.name}! We'll text you when it's shipped (or ready for pickup).${eta ? ` Estimated delivery: ${eta}.` : ""} Questions? Call or text ${SHOP.phone}.`;
 
 export function trackingSms(name, tracking) {
   const list = trackingList(tracking);
@@ -162,7 +163,7 @@ ${inv ? `  GST   ${money(o.gst)}\n  Total paid (inc GST)   ${money(o.total)}` : 
 
 ${dest}
 
-${o.pickup ? "We'll be in touch soon." : "We'll email and text you the Australia Post tracking number as soon as it's shipped."}
+${o.pickup ? "We'll be in touch soon." : "We'll email and text you the Australia Post tracking number as soon as it's shipped."}${o.eta && !o.pickup ? `\nEstimated delivery: ${o.eta} (an estimate from Australia Post delivery times).` : ""}
 
 If anything isn't right, reply to this email or call or text ${SHOP.phone}.
 
@@ -180,7 +181,8 @@ ${row(inv ? "Total paid (inc GST)" : "Total paid", money(o.total), true)}
 </table>
 <p style="margin:16px 0 4px;font-weight:700">${o.pickup ? "Pickup" : "Delivering to"}</p>
 <p style="margin:0;background:#f4f4f2;border-radius:8px;padding:10px 12px">${o.pickup ? "Pickup in Victoria. We'll message you to arrange a time." : o.address.map(esc).join("<br>")}</p>
-<p style="margin:16px 0 0">${o.pickup ? "We'll be in touch soon." : "We'll email and text you the Australia Post tracking number as soon as it's shipped."}</p>`);
+<p style="margin:16px 0 0">${o.pickup ? "We'll be in touch soon." : "We'll email and text you the Australia Post tracking number as soon as it's shipped."}</p>${o.eta && !o.pickup ? `
+<p style="margin:10px 0 0"><b>Estimated delivery: ${esc(o.eta)}</b><br><span style="color:#777;font-size:13px">An estimate from Australia Post delivery times.</span></p>` : ""}`);
   return { subject: `${inv ? "Tax invoice and thank you" : "Thank you for your order"} (${SHOP.name}, order ${o.ref})`, text, html };
 }
 
