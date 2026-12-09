@@ -60,6 +60,15 @@
     "air-filter",
     "cabin-filter"
    ],
+   "options": [
+    "Standard oil filter A 472 184 04 25",
+    "Slim base oil filter A 473 180 05 09"
+   ],
+   "optionLabel": "Oil filter",
+   "optionParts": {
+    "Standard oil filter A 472 184 04 25": "oil-filter",
+    "Slim base oil filter A 473 180 05 09": "oil-filter-slim"
+   },
    "tags": [
     "service kit",
     "filter kit",

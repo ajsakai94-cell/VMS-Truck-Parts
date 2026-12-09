@@ -62,6 +62,10 @@ const fitsText = p => !truckPart(p) ? "Any workshop (not vehicle-specific)" : mo
 const products = data.products;
 
 for (const p of products) if (!CATS[p.cat]) throw new Error(`No category page set up for "${p.cat}" (part ${p.id}). Add it to CATS in build.mjs.`);
+for (const p of products) if (p.optionParts) for (const o of p.options || []) {
+  const id = p.optionParts[o];
+  if (!id || !products.some(x => x.id === id)) throw new Error(`${p.id}: option "${o}" needs a real part id in optionParts`);
+}
 
 const abs = u => u && (u.startsWith("http") ? u : SITE.url + u);
 const ld = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>\n`;
@@ -284,6 +288,20 @@ const postNoteFor = (p, shipNote) => p.satchel && !p.pack
 // Kit pages (a part with "bundle" ids): built to sell on a phone. Name, price, saving and Add to cart
 // come first, then the photo, then each filter in the box with its OE number and price on its own,
 // postage checked live to a postcode, and the reasons to buy here. Every number comes from products.json.
+// Kit options that swap one part in the box (products.json "optionParts": option -> part id),
+// e.g. the service kit's oil filter: standard A 472 184 04 25 or slim base A 473 180 05 09
+const swapIds = p => p.optionParts ? [...new Set(Object.values(p.optionParts))] : [];
+function kitOptions(p) {
+  const tel = C.phone.replace(/\s/g, "");
+  return `    <div class="kitopt"><label for="pOpt"><b>${esc(p.optionLabel || "Option")}</b></label><select id="pOpt">${p.options.map(o => `<option>${esc(o)}</option>`).join("")}</select>
+    <details class="whichone"><summary>Which oil filter do I have?</summary>
+      <p><b>Actros MP4:</b> standard, A 472 184 04 25 (MAHLE OX 832D, MANN HU 12 001 z).</p>
+      <p><b>Actros MP5 (2019-20 on):</b> can have either, depending on the oil filter housing fitted at the factory. Check before you order.</p>
+      <p><b>How to check:</b> the number is printed on the old filter element. Slim base is A 473 180 05 09 or 08 09 (MAHLE OX 1389D, MANN HU 12 021 z) and narrows at the bottom; standard is the same width all the way down. The two don't swap.</p>
+      <p>Still not sure? Text a photo of your old filter or your VIN to <a href="sms:${tel}">${esc(C.phone)}</a> and we'll tell you which one.</p>
+    </details></div>
+`;
+}
 function kitPdp(p, spec, shipNote) {
   const items = p.bundle.map(id => products.find(x => x.id === id));
   const separate = Math.round(items.reduce((t, x) => t + x.price, 0) * 100) / 100;
@@ -301,13 +319,13 @@ function kitPdp(p, spec, shipNote) {
     <p class="fitline"><b>Fits:</b> ${esc(fitsText(p))}</p>
     <div class="pricerow">${priceHtml(p).replace("price", "price big")}${save > 0 ? `<div class="saving"><span>Bought separately <s>${money(separate)}</s></span><b>You save ${money(save)}</b></div>` : ""}</div>
     ${stockHtml(p)}
-    <button class="primary" type="button" id="pAdd">Add to cart</button>
+${p.options ? kitOptions(p) : ""}    <button class="primary" type="button" id="pAdd">Add to cart</button>
     ${postCheckHtml(p, postNote)}
   </div>
   <div class="pic big">${picBig(p)}</div>
   <div class="info">
     <h2 class="sec">What's in the box</h2>
-    <ul class="inbox">${items.map(x => `<li><a href="${partUrl(x)}">${esc(x.name)}</a><span class="mono">${x.oem[0] ? "OE " + esc(x.oem[0]) : ""}${x.cross[0] ? `<br>${esc(x.cross[0])}` : ""}</span><span class="each">${money(x.price)}</span></li>`).join("")}
+    <ul class="inbox">${items.map(x => swapIds(p).includes(x.id) ? `<li><span><a href="${partUrl(x)}">${esc(x.name)}</a> or <a href="${partUrl(byId(swapIds(p).find(i => i !== x.id)))}">slim base</a><small class="pickhint">your choice, picked above</small></span><span class="mono">${swapIds(p).map(i => byId(i)).map(o => "OE " + esc(o.oem[0])).join("<br>")}</span><span class="each">${money(x.price)}</span></li>` : `<li><a href="${partUrl(x)}">${esc(x.name)}</a><span class="mono">${x.oem[0] ? "OE " + esc(x.oem[0]) : ""}${x.cross[0] ? `<br>${esc(x.cross[0])}` : ""}</span><span class="each">${money(x.price)}</span></li>`).join("")}
       <li class="sum"><span>Bought separately</span><span class="each">${money(separate)}</span></li>
       <li class="sum kitprice"><span>Kit price</span><span class="each">${money(p.price)}</span></li></ul>
     <ul class="why">
