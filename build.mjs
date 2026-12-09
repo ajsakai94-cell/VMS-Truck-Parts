@@ -808,7 +808,7 @@ function aboutPage() {
   <li><b>One truck, done properly.</b> We sell parts for the MP4 and MP5 Mercedes-Benz Actros only, with the OM471 (12.8 litre) and OM473 (15.6 litre) engines. That's ${truckParts.length} parts across ${cats.map(c => `<a href="${catUrl(c)}">${esc(c.toLowerCase())}</a>`).join(", ")}.</li>
   <li><b>Listed by part number.</b> Every part shows its Mercedes-Benz OE number, written the ways mechanics type it, plus MAHLE, MANN, Hengst, WVA, Nissens and other aftermarket equivalents. See <a href="/guides/actros-mp4-mp5-part-numbers/">every MP4 / MP5 part number</a> in one table.</li>
   <li><b>Fitment checked before you pay.</b> Text your VIN or rego and a photo of the old part to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll confirm the right part.</li>
-  <li><b>Postage at cost.</b> Filters and small parts go in Australia Post satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}, anywhere in Australia. Bigger parts are priced live to your postcode in the cart. Pickup in Victoria is free.</li>
+  <li><b>Simple postage.</b> Filters and small parts go in Australia Post satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}, anywhere in Australia. Bigger parts are priced live to your postcode in the cart. Pickup in Victoria is free.</li>
   <li><b>Easy returns.</b> Unused parts can be returned within 30 days. See <a href="/policies.html#returns">returns</a>.</li>
   </ul>
   <h2>Popular parts</h2>
@@ -831,7 +831,7 @@ Key facts:
 - Website: ${SITE.url}/ (online shop, prices in AUD, Stripe checkout with card, Apple Pay, Google Pay and Afterpay)
 - Specialty: parts for the Mercedes-Benz Actros MP4 and MP5 only (OM471 and OM473 engines)
 - Location: ${SITE.region}. Ships Australia-wide by Australia Post; free pickup in Victoria
-- Postage: charged at cost. Small parts in satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}; bigger parts priced live to the postcode
+- Postage: Australia Post. Small parts in satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}; bigger parts priced live to the postcode
 - Fitment check: text a VIN or rego to ${C.phone} and the shop confirms the right part before payment
 - Returns: unused parts within 30 days
 - Contact: ${C.phone} (call or text), ${C.email}${C.hours ? `, ${C.hours}` : ""}
