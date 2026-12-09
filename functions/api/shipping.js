@@ -67,9 +67,14 @@ function packSatchels(sizes, units) {
 // if Australia Post can't price it, the cart says to call us rather than guess (AJ: charge what postage costs).
 export const COUNTRIES = { AU: "Australia", NZ: "New Zealand" };
 export const nzOk = p => !!(p && p.satchel && !p.pack && !p.freightQuote);
+// Margin on live Australia Post prices (AJ, 9 Dec 2026: "make sure there's margin on the postage").
+// shipping.margin (0.1 = 10%) is added and the result rounded UP to the next .95 (e.g. $34.65 -> $38.95).
+// Satchel prices in products.json already include their margin ("cost" there is the MyPost Business price).
+export const withMargin = (dollars, margin = 0) => dollars > 0 ? Math.ceil(dollars * (1 + (Number(margin) || 0)) + 0.05 - 1e-9) - 0.05 : dollars;
+
 const NZ_PACKING_KG = 0.15, INTL_MAX_KG = 20;
 
-async function quoteNZ(env, lines) {
+async function quoteNZ(env, lines, margin) {
   const no = lines.filter(l => !nzOk(l.p));
   if (no.length) return { cents: 0, unavailable: true, label: `${no.map(l => l.p.name).join(", ")} ${no.length > 1 ? "ship" : "ships"} within Australia only. Remove ${no.length > 1 ? "them" : "it"} to order to New Zealand, or call us.` };
   const kg = Math.round((lines.reduce((t, l) => t + (Number(l.p.kg) || 0.5) * l.qty, 0) + NZ_PACKING_KG) * 100) / 100;
@@ -94,7 +99,7 @@ async function quoteNZ(env, lines) {
       cost = Number(std && std.price);
       if (!(cost > 0)) throw e;
     }
-    return { cents: Math.round(cost * 100), label: "Australia Post International Standard to New Zealand (tracked)", source: "auspost-intl", country: "NZ", kg };
+    return { cents: Math.round(withMargin(cost, margin) * 100), label: "Australia Post International Standard to New Zealand (tracked)", source: "auspost-intl", country: "NZ", kg };
   } catch (e) {
     return { cents: 0, unavailable: true, label: "Couldn't price postage to New Zealand. Call us.", error: String(e.message || e) };
   }
@@ -104,7 +109,7 @@ async function quoteNZ(env, lines) {
 export async function quoteShipping(env, data, items, postcode, country = "AU") {
   const s = data.shipping, byId = Object.fromEntries(data.products.map(p => [p.id, p]));
   const lines = items.map(it => ({ p: byId[it.id], qty: Math.floor(Number(it.qty)) })).filter(l => l.p && l.qty >= 1);
-  if (country === "NZ") return quoteNZ(env, lines);
+  if (country === "NZ") return quoteNZ(env, lines, s.margin);
   if (lines.some(l => l.p.freightQuote)) return { cents: 0, quote: true, label: "Freight quoted separately (we'll call you before sending)" };
   const each = (l, f) => Array.from({ length: l.qty }, f).flat();
 
@@ -137,7 +142,7 @@ export async function quoteShipping(env, data, items, postcode, country = "AU") 
     const parcels = packParcels(boxes);
     const prices = await Promise.all(parcels.map(p => pacPrice(env, s.from, postcode, p)));
     const handling = (s.handling || 0) * parcels.length;
-    const cents = satCents + Math.round((prices.reduce((a, b) => a + b, 0) + handling) * 100) + (other.length ? flatFor(other) : 0);
+    const cents = satCents + Math.round(withMargin(prices.reduce((a, b) => a + b, 0) + handling, s.margin) * 100) + (other.length ? flatFor(other) : 0);
     const n = parcels.length;
     return { cents, label: [...parts, `Australia Post Parcel Post to ${postcode}` + (n > 1 ? ` (${n} parcels)` : "")].join(" + "), source: "auspost", bags, parcels };
   } catch (e) {

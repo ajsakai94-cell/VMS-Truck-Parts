@@ -336,7 +336,7 @@ function catPage(cat) {
 const ENGINES = [
   { key: "OM471", path: "/om471-parts/", litres: "12.8 litre", models: "2643, 2646 and 2653", alias: "Detroit DD13",
     other: "OM473", blurb: "oil, fuel and air filters, starter motor, fan clutch, oil separator, injector line seals and more", note: "The OM471 is the 12.8 litre straight six used in most MP4 and MP5 Actros prime movers, usually the 2643, 2646 and 2653." },
-  { key: "OM473", path: "/om473-parts/", litres: "15.6 litre", models: "2658 and 2663", alias: "Detroit DD16",
+  { key: "OM473", path: "/om473-parts/", litres: "15.6 litre", models: "2658 and 2663", alias: "Detroit DD15 / DD16", also: "Also fits Detroit DD15 engines, which share parts with the OM473.",
     other: "OM471", blurb: "turbocharger, cylinder head, liner kit, manifold gaskets, filters, starter motor and more", note: "The OM473 is the 15.6 litre straight six in the most powerful MP4 and MP5 Actros, usually the 2658 and 2663 heavy haulers." },
 ];
 const engUrl = key => ENGINES.find(e => e.key === key).path;
@@ -346,17 +346,17 @@ function enginePage(e) {
   const onlyMine = mine.filter(p => !p.fits.engines.includes(e.other));
   const g = GUIDES.find(x => x.path === "/guides/om471-vs-om473-parts/");
   const title = `Mercedes ${e.key} Engine Parts for Actros MP4 / MP5 (${e.litres})`;
-  const desc = `${e.key} engine parts for the Mercedes-Benz Actros MP4 / MP5 (usually the ${e.models}): ${e.blurb}, listed by OE number. Shipped Australia-wide.`;
+  const desc = `${e.key} engine parts for the Mercedes-Benz Actros MP4 / MP5 (usually the ${e.models}): ${e.blurb}, listed by OE number.${e.also ? " Also suits the Detroit DD15." : ""} Shipped Australia-wide.`;
   const faq = [
     [`Which Actros models have the ${e.key}?`, `${e.note} Check the engine plate on the block or your service records to be sure, or text your VIN to ${C.phone} and we'll check.`],
     [`Do ${e.key} and ${e.other} engines use the same parts?`, `Many service parts are shared: ${products.filter(p => p.fits.engines.includes("OM471") && p.fits.engines.includes("OM473") && !p.bundle).slice(0, 5).map(p => p.name.replace(/\s*\(.*?\)/g, "")).filter((n, i, a) => a.indexOf(n) === i).join(", ")} suit both. ${onlyMine.length ? `These suit the ${e.key} only: ${onlyMine.map(p => p.name).join(", ")}.` : `Big engine parts like the cylinder head, liners and turbo are different.`} Match the number on your old part.`],
-    [`Is the ${e.key} the same as the ${e.alias}?`, `They're the same Daimler engine family. The ${e.alias} is the North American version, and some aftermarket parts are listed for both, but always match the part number on your old part.`],
+    [`Is the ${e.key} the same as the ${e.alias}?`, `They're the same Daimler engine family. The ${e.alias} is the North American version${e.also ? ", and the DD15 shares parts with the OM473, so OM473 parts suit a DD15" : ", and some aftermarket parts are listed for both"}. Always match the part number on your old part.`],
     [`Where can I buy ${e.key} parts in Australia?`, `${SITE.name} sells ${e.key} parts for the Actros MP4 and MP5 online at ${SITE.url.replace("https://", "")}, shipped Australia-wide by Australia Post from Melbourne, or free pickup.`],
   ];
   const body = `${crumbs([[HOME, "/"], [`${e.key} parts`, ""]])}
 <section class="block catintro">
   <h1>Mercedes-Benz ${e.key} Engine Parts for the Actros MP4 &amp; MP5</h1>
-  <p>${esc(e.note)} Below is every part we stock for the ${e.key} (${esc(e.litres)}), each listed with its Mercedes-Benz OE number and aftermarket equivalents so you can match the number on your old part.</p>
+  <p>${esc(e.note)}${e.also ? " " + esc(e.also) : ""} Below is every part we stock for the ${e.key} (${esc(e.litres)}), each listed with its Mercedes-Benz OE number and aftermarket equivalents so you can match the number on your old part.</p>
   <p class="note">${mine.length} ${e.key} part${mine.length === 1 ? "" : "s"} · Australia Post to your postcode · Free pickup in Melbourne · <a href="${engUrl(e.other)}">Looking for ${e.other} parts?</a></p>
 </section>
 <section class="block"><h2 class="sec">Parts for the ${e.key}</h2><div class="grid">${mine.map((p, i) => card(p, i < 2)).join("")}</div></section>
@@ -994,7 +994,7 @@ function aboutPage() {
   <li><b>One truck, done properly.</b> We sell parts for the MP4 and MP5 Mercedes-Benz Actros only, with the OM471 (12.8 litre) and OM473 (15.6 litre) engines. That's ${truckParts.length} parts across ${cats.map(c => `<a href="${catUrl(c)}">${esc(c.toLowerCase())}</a>`).join(", ")}.</li>
   <li><b>Listed by part number.</b> Every part shows its Mercedes-Benz OE number, written the ways mechanics type it, plus MAHLE, MANN, Hengst, WVA, Nissens and other aftermarket equivalents. See <a href="/guides/actros-mp4-mp5-part-numbers/">every MP4 / MP5 part number</a> in one table.</li>
   <li><b>Fitment checked before you pay.</b> Text your VIN or rego and a photo of the old part to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll confirm the right part.</li>
-  <li><b>Postage at cost.</b> Filters and small parts go in Australia Post satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}, anywhere in Australia. Bigger parts are priced live to your postcode in the cart. Pickup in Victoria is free.</li>
+  <li><b>Simple postage.</b> Filters and small parts go in Australia Post satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}, anywhere in Australia. Bigger parts are priced live to your postcode in the cart. Pickup in Victoria is free.</li>
   <li><b>Easy returns.</b> Unused parts can be returned within 30 days. See <a href="/policies.html#returns">returns</a>.</li>
   </ul>
   <h2>Popular parts</h2>
@@ -1017,7 +1017,7 @@ Key facts:
 - Website: ${SITE.url}/ (online shop, prices in AUD, Stripe checkout with card, Apple Pay, Google Pay and Afterpay)
 - Specialty: parts for the Mercedes-Benz Actros MP4 and MP5 only (OM471 and OM473 engines)
 - Location: ${SITE.region}. Ships Australia-wide by Australia Post; free pickup in Victoria
-- Postage: charged at cost. Small parts in satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}; bigger parts priced live to the postcode
+- Postage: Australia Post. Small parts in satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}; bigger parts priced live to the postcode
 - Fitment check: text a VIN or rego to ${C.phone} and the shop confirms the right part before payment
 - Returns: unused parts within 30 days
 - Contact: ${C.phone} (call or text), ${C.email}${C.hours ? `, ${C.hours}` : ""}
