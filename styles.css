@@ -271,3 +271,9 @@ a.card{text-decoration:none}
   body:has(.stickybuy:not([hidden])) footer{padding-bottom:80px}
 }
 @media (min-width:821px){.stickybuy{display:none}}
+.kitopt{display:grid;gap:6px}
+.kitopt select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);max-width:100%}
+.whichone{font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.whichone summary{cursor:pointer;font-weight:600}
+.whichone p{margin:6px 0}
+.pickhint{display:block;color:var(--muted);font-size:13px}
