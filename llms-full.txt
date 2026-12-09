@@ -6,7 +6,7 @@ Key facts:
 - Website: https://vmstruckparts.com.au/ (online shop, prices in AUD plus GST (added at checkout for Australian orders), Stripe checkout with card, Apple Pay, Google Pay and Afterpay)
 - Specialty: parts for the Mercedes-Benz Actros MP4 and MP5 only (OM471 and OM473 engines)
 - Location: Melbourne, Victoria, Australia. Ships Australia-wide by Australia Post; free pickup in Victoria
-- Postage: charged at cost. Small parts in satchels from $11.70; bigger parts priced live to the postcode
+- Postage: Australia Post. Small parts in satchels from $14.95 + GST; bigger parts priced live to the postcode
 - Fitment check: text a VIN or rego to 0481 309 893 and the shop confirms the right part before payment
 - Returns: unused parts within 30 days
 - Contact: 0481 309 893 (call or text), vmstruckparts@gmail.com, Mon to Fri 7am to 6pm, Sat 7am to 12pm
