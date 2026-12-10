@@ -5,7 +5,7 @@ async function desc(html){const d=[...document.querySelectorAll('iframe')].find(
 async function attr(a,vals){const key='search-box-attributes'+a.replace(/[^A-Za-z]/g,'');const out=[];
  for(const v of vals){let inp=document.querySelector(`[name="${key}"]`);
   for(let t=0;t<3&&!(inp&&inp.offsetParent);t++){document.querySelector(`button[name="attributes.${a}"]`).click();await sleep(900);inp=document.querySelector(`[name="${key}"]`);}
-  inp.focus();setv(inp,v);await sleep(1500);
+  inp.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(inp,v);inp.dispatchEvent(new Event('input',{bubbles:true}));await sleep(1500);
   let m=inp;for(let i=0;i<8;i++){m=m.parentElement;if(m.innerText.includes('Search results'))break;}
   const it=[...m.querySelectorAll('[role^=menuitem],[role=option],button')].find(e=>e.innerText.trim()===v);
   if(!it){out.push('nf:'+v);continue;}
