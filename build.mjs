@@ -997,7 +997,7 @@ function homePage() {
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta property="og:locale" content="en_AU">
-<meta property="og:title" content="Actros MP4 Parts Specialists | ${esc(SITE.name)}">
+<meta property="og:title" content="Mercedes Actros MP4 &amp; MP5 Truck Parts Australia | ${esc(SITE.name)}">
 <meta property="og:description" content="Parts for the MP4 and MP5 Mercedes-Benz Actros, listed by OE number and shipped Australia-wide.">
 <meta property="og:url" content="${SITE.url}/">
 <meta property="og:image" content="${SITE.url}${DEFAULT_IMG}">
