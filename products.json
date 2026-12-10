@@ -2206,7 +2206,8 @@
    "price": 2450.0,
    "available": true,
    "sku": "VMS-E06",
-   "image": "",
+   "image": "/images/turbocharger-om473-1000.webp",
+   "thumb": "/images/turbocharger-om473-400.webp",
    "oldHandle": "",
    "oem": [
     "A 473 096 10 99",
