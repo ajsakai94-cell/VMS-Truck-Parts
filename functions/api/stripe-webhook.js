@@ -51,13 +51,23 @@ async function newOrder(env, id, origin, meta) {
   const order = {
     ref: id.slice(-8).toUpperCase(),
     name, email,
-    items: ((s.line_items || {}).data || []).map(l => ({ qty: l.quantity, name: String(l.description), total: l.amount_total / 100 })),
+    // GST orders (metadata gst=yes, see checkout.js): part lines are ex GST (Stripe adds its GST tax rate on top)
+    // and postage was charged with GST included, so the tax invoice shows everything ex GST plus one GST line.
+    items: ((s.line_items || {}).data || []).map(l => ({ qty: l.quantity, name: String(l.description), total: (meta && meta.gst === "yes" ? l.amount_subtotal : l.amount_total) / 100 })),
     shippingName: rate && typeof rate === "object" ? rate.display_name : "Postage",
     shipping: ((s.total_details || {}).amount_shipping || 0) / 100,
     total: s.amount_total / 100,
     address: [sh.name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(" "), a.country && a.country !== "AU" ? (a.country === "NZ" ? "NEW ZEALAND" : a.country) : ""].filter(Boolean),
   };
   order.pickup = /pickup/i.test(order.shippingName || "");
+  if (meta && meta.gst === "yes") {
+    const shipCents = Math.round(order.shipping * 100), shipGst = Math.round(shipCents / 11);
+    order.gst = (((s.total_details || {}).amount_tax || 0) + shipGst) / 100;
+    order.shipping = (shipCents - shipGst) / 100;
+    order.shippingName = String(order.shippingName || "Postage").replace(/ \(inc GST\)$/, "");
+    order.abn = SHOP.abn;
+    order.date = new Date((s.created || Date.now() / 1000) * 1000).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne", day: "numeric", month: "long", year: "numeric" });
+  }
   const money = n => "$" + n.toFixed(2);
   const short = order.items.map(i => `${i.qty} x ${i.name.replace(/ to suit .*$/, "")}`);
   const where = [a.city, a.state, a.country && a.country !== "AU" ? a.country : ""].filter(Boolean).join(" ");
@@ -86,8 +96,8 @@ ${order.pickup ? "PICKUP: message them to arrange\n" + (name || "") : order.addr
 ${c.phone || ""}  ${email || ""}
 
 ${short.join("\n")}
-${order.shippingName}: ${money(order.shipping)}
-Total: ${money(order.total)}
+${order.shippingName}: ${money(order.shipping)}${order.gst ? "\nGST: " + money(order.gst) : ""}
+Total: ${money(order.total)}${order.gst ? " inc GST (tax invoice emailed to the customer)" : ""}
 
 ${soldOut.length ? "Now SOLD OUT on the site (set a new count on /admin/products/ when you restock): " + soldOut.join(", ") + "\n\n" : ""}Order confirmation email: ${mail.ok ? "sent" : mail.skipped || mail.error}
 Thank-you text: ${sms.ok ? "sent" : sms.skipped || sms.error}

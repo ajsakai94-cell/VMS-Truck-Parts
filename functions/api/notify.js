@@ -10,7 +10,7 @@
 //   Email (Resend):                 RESEND_API_KEY, with vmstruckparts.com.au verified in Resend
 // Replies always go to the shop's own phone and Gmail, never to the sending service.
 
-export const SHOP = { name: "VMS Truck Parts", phone: "0481 309 893", email: "vmstruckparts@gmail.com", from: "VMS Truck Parts <orders@vmstruckparts.com.au>" };
+export const SHOP = { name: "VMS Truck Parts", phone: "0481 309 893", email: "vmstruckparts@gmail.com", from: "VMS Truck Parts <orders@vmstruckparts.com.au>", abn: "26 558 545 470" };
 
 const gatewayReady = env => !!(env.SMS_GATEWAY_URL && env.SMS_GATEWAY_USER && env.SMS_GATEWAY_PASS);
 export const smsReady = env => gatewayReady(env) || !!(env.CLICKSEND_USERNAME && env.CLICKSEND_API_KEY);
@@ -138,18 +138,28 @@ ${inner}
 </table></td></tr></table></body></html>`;
 }
 
-// Order confirmation, sent when an order is paid. Not a tax invoice (the shop isn't GST registered yet).
+// Order confirmation, sent when an order is paid. When the order carries GST (o.gst, set by stripe-webhook.js for
+// Australian orders once products.json has its "gst" block) it is also the TAX INVOICE: the words "Tax invoice",
+// seller name and ABN, date, each item ex GST, the GST amount and the total including GST, and the buyer's name.
+// Orders without GST (New Zealand exports, or before GST registration) stay a plain receipt.
 export function confirmEmail(o) {
   const lines = o.items.map(i => `  ${i.qty} x ${i.name}   ${money(i.total)}`).join("\n");
+  const inv = o.gst != null;
+  const invHead = inv ? `TAX INVOICE ${o.ref}
+${SHOP.name}, ABN ${o.abn}
+Date: ${o.date}
+To: ${o.name || ""}
+
+` : "";
   const dest = o.pickup ? "Pickup in Victoria: we'll message you to arrange a time." : "Delivering to:\n" + o.address.join("\n");
   const text = `Hi ${firstName(o.name)},
 
 Thank you for your order! We've received your payment and we'll get your parts packed.
 
-Order ${o.ref}
+${invHead}Order ${o.ref}${inv ? " (prices ex GST)" : ""}
 ${lines}
   ${o.shippingName}   ${money(o.shipping)}
-  Total paid   ${money(o.total)}
+${inv ? `  GST   ${money(o.gst)}\n  Total paid (inc GST)   ${money(o.total)}` : `  Total paid   ${money(o.total)}`}
 
 ${dest}
 
@@ -161,17 +171,19 @@ ${SHOP.name}
 vmstruckparts.com.au`;
   const html = layout("Thank you for your order", `
 <p style="margin:0 0 14px">Hi ${esc(firstName(o.name))}, thank you for your order! We've received your payment and we'll get your parts packed.</p>
-<p style="margin:0 0 6px;color:#777;font-size:13px">Order ${esc(o.ref)}</p>
+${inv ? `<p style="margin:0 0 10px;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;line-height:1.6"><b style="font-size:15px">Tax invoice ${esc(o.ref)}</b><br>${SHOP.name} &middot; ABN ${esc(o.abn)}<br>Date: ${esc(o.date)}<br>To: ${esc(o.name || "")}</p>` : ""}
+<p style="margin:0 0 6px;color:#777;font-size:13px">Order ${esc(o.ref)}${inv ? " &middot; prices ex GST" : ""}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px">
 ${o.items.map(i => row(`${esc(i.qty)} &times; ${esc(i.name)}`, money(i.total))).join("")}
 ${row(esc(o.shippingName), money(o.shipping))}
-${row("Total paid", money(o.total), true)}
+${inv ? row("GST", money(o.gst)) : ""}
+${row(inv ? "Total paid (inc GST)" : "Total paid", money(o.total), true)}
 </table>
 <p style="margin:16px 0 4px;font-weight:700">${o.pickup ? "Pickup" : "Delivering to"}</p>
 <p style="margin:0;background:#f4f4f2;border-radius:8px;padding:10px 12px">${o.pickup ? "Pickup in Victoria. We'll message you to arrange a time." : o.address.map(esc).join("<br>")}</p>
 <p style="margin:16px 0 0">${o.pickup ? "We'll be in touch soon." : "We'll email and text you the Australia Post tracking number as soon as it's shipped."}</p>${o.eta && !o.pickup ? `
 <p style="margin:10px 0 0"><b>Estimated delivery: ${esc(o.eta)}</b><br><span style="color:#777;font-size:13px">An estimate from Australia Post delivery times.</span></p>` : ""}`);
-  return { subject: `Thank you for your order (${SHOP.name}, order ${o.ref})`, text, html };
+  return { subject: `${inv ? "Tax invoice and thank you" : "Thank you for your order"} (${SHOP.name}, order ${o.ref})`, text, html };
 }
 
 // "Your order has been shipped", with the tracking number(s). Sent from the Send tracking button on /admin/orders/.
