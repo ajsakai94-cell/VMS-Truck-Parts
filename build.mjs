@@ -83,7 +83,7 @@ const ORG_FULL = { ...ORG, alternateName: ["VMS", "vmstruckparts.com.au"], descr
   knowsAbout: ["Mercedes-Benz Actros MP4", "Mercedes-Benz Actros MP5", "OM471 engine", "OM473 engine", "Actros truck filters", "Actros brake pads", "Actros cooling parts", "Mercedes-Benz OE part numbers"],
   contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: TEL, email: C.email, areaServed: "AU", availableLanguage: "en",
     ...(C.hours ? { hoursAvailable: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "07:00", closes: "18:00" }, { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "07:00", closes: "12:00" }] } : {}) },
-  hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "AU", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30, returnMethod: "https://schema.org/ReturnByMail", url: SITE.url + "/policies.html#returns" } };
+  hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "AU", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30, returnMethod: "https://schema.org/ReturnByMail", url: SITE.url + "/policies#returns" } };
 
 function layout({ title, desc, path, body, part = "", image = "", type = "website", jsonld = [] }) {
   const og = path ? `<meta property="og:type" content="${type}">
@@ -127,7 +127,7 @@ ${body}
   <div><b>${esc(SITE.name)}</b><span>${esc(SITE.region)}</span><span>${esc(C.phone)}</span><span>${esc(C.email)}</span></div>
   <div><b>Shop</b><a href="/">All Actros MP4 &amp; MP5 parts</a>${Object.entries(CATS).filter(([k]) => products.some(p => p.cat === k)).map(([k, v]) => `<a href="/${v.path}/">${esc(k)}</a>`).join("")}<a href="/om471-parts/">OM471 parts</a><a href="/om473-parts/">OM473 parts</a></div>
   <div><b>Guides</b>${GUIDES.slice(0, 6).map(g => `<a href="${g.path}">${esc(g.short)}</a>`).join("")}<a href="/guides/">All guides</a></div>
-  <div><b>Help</b><a href="/about/">About us</a><a href="/#faq">FAQ</a><a href="/policies.html#shipping">Shipping</a><a href="/policies.html#returns">Returns and refunds</a><a href="/policies.html#privacy">Privacy</a><a href="/policies.html#terms">Terms</a></div>
+  <div><b>Help</b><a href="/about/">About us</a><a href="/#faq">FAQ</a><a href="/policies#shipping">Shipping</a><a href="/policies#returns">Returns and refunds</a><a href="/policies#privacy">Privacy</a><a href="/policies#terms">Terms</a></div>
   <p class="legal">VMS Truck Parts is an independent parts supplier, not affiliated with Mercedes-Benz or Daimler Truck. Mercedes-Benz and Actros are their owners' trademarks, used only to show which trucks our parts suit. OE numbers are for reference.</p>
 </div></footer>
 
@@ -230,7 +230,7 @@ ${p.specs ? `    <p><b>At a glance:</b></p><ul class="kit">${p.specs.map(([k, v]
       : `<p class="note">${p.available ? "Call for a price" : "This part is sold out online"}. Call or text <b><a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a></b> or email <b>${esc(C.email)}</b> for a price and lead time.</p>`}
     ${truckPart(p) ? `<p class="note">Not sure it fits? Text your VIN to <a href="sms:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll check before you pay.</p>` : ""}
     <dl>${spec}</dl>
-    <details><summary>Shipping and returns</summary><p>${shipNote} Unused parts can be returned within 30 days. <a href="/policies.html#shipping">Shipping</a> · <a href="/policies.html#returns">Returns</a></p></details>
+    <details><summary>Shipping and returns</summary><p>${shipNote} Unused parts can be returned within 30 days. <a href="/policies#shipping">Shipping</a> · <a href="/policies#returns">Returns</a></p></details>
   </div>
 </article>${canBuy ? `\n<div class="stickybuy" id="stickyBuy" hidden><div><b>${money(p.price)}</b>${p.available ? "<span>In stock</span>" : ""}</div><button class="primary" type="button" id="stickyAdd">Add to cart</button></div>` : ""}`}
 ${partFaqHtml(p, shipNote)}
@@ -337,7 +337,7 @@ ${p.options ? kitOptions(p) : ""}    <button class="primary" type="button" id="p
     </ul>
     <p class="desc">${esc(p.desc)}</p>
     <dl>${spec}</dl>
-    <details><summary>Shipping and returns</summary><p>${shipNote} Unused parts can be returned within 30 days. <a href="/policies.html#shipping">Shipping</a> · <a href="/policies.html#returns">Returns</a></p></details>
+    <details><summary>Shipping and returns</summary><p>${shipNote} Unused parts can be returned within 30 days. <a href="/policies#shipping">Shipping</a> · <a href="/policies#returns">Returns</a></p></details>
   </div>
 </article>
 <div class="stickybuy" id="stickyBuy" hidden><div><b>${money(p.price)}</b>${save > 0 ? `<span>Save ${money(save)}</span>` : ""}</div><button class="primary" type="button" id="stickyAdd">Add to cart</button></div>`;
@@ -1024,7 +1024,7 @@ function aboutPage() {
   <li><b>Listed by part number.</b> Every part shows its Mercedes-Benz OE number, written the ways mechanics type it, plus MAHLE, MANN, Hengst, WVA, Nissens and other aftermarket equivalents. See <a href="/guides/actros-mp4-mp5-part-numbers/">every MP4 / MP5 part number</a> in one table.</li>
   <li><b>Fitment checked before you pay.</b> Text your VIN or rego and a photo of the old part to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll confirm the right part.</li>
   <li><b>Simple postage.</b> Filters and small parts go in Australia Post satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}, anywhere in Australia. Bigger parts are priced live to your postcode in the cart. Pickup in Victoria is free.</li>
-  <li><b>Easy returns.</b> Unused parts can be returned within 30 days. See <a href="/policies.html#returns">returns</a>.</li>
+  <li><b>Easy returns.</b> Unused parts can be returned within 30 days. See <a href="/policies#returns">returns</a>.</li>
   </ul>
   <h2>Popular parts</h2>
   <p>Service filters for the OM471 and OM473 (oil, fuel, water separator, air, cabin, AdBlue), the <a href="${partUrl(byId("service-kit"))}">5-filter service kit</a>, brake pads, the viscous fan clutch, starter motor, oil spinner, battery terminal sensor, mirror covers and trailer suzi coils. ${inStock.length} of our ${products.length} listings are in stock right now.</p>
@@ -1068,7 +1068,7 @@ ${GUIDES.map(g => `- [${g.title}](${SITE.url}${g.path}): ${g.desc}`).join("\n")}
 ## About and policies
 
 - [About ${SITE.name}](${SITE.url}/about/): who we are and how we check fitment
-- [Shipping, returns, privacy and terms](${SITE.url}/policies.html)
+- [Shipping, returns, privacy and terms](${SITE.url}/policies)
 
 ## Optional
 
@@ -1100,7 +1100,7 @@ out.set("llms-full.txt", llmsFullTxt());
 for (const f of ["policies.html", "success.html"]) out.set(f, versionAssets(readFileSync(join(ROOT, f), "utf8")));
 
 // sitemap.xml: home, categories, parts, policies (no lastmod, so --check stays stable)
-const urls = ["/", ...Object.keys(CATS).filter(cat => products.some(p => p.cat === cat)).map(catUrl), ...ENGINES.map(e => e.path), ...products.map(partUrl), "/guides/", ...GUIDES.map(g => g.path), "/about/", "/policies.html"];
+const urls = ["/", ...Object.keys(CATS).filter(cat => products.some(p => p.cat === cat)).map(catUrl), ...ENGINES.map(e => e.path), ...products.map(partUrl), "/guides/", ...GUIDES.map(g => g.path), "/about/", "/policies"];
 out.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join("\n")}
