@@ -440,15 +440,27 @@ ${partFaq(p, shipNote).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>
 const byId = id => products.find(p => p.id === id);
 const link = p => `<a href="${partUrl(p)}">${esc(p.name)}</a>`;
 const mono = list => list.length ? `<span class="mono">${list.map(esc).join("<br>")}</span>` : "–";
-const SERVICE = [
-  ["oil-filter", "Every oil service, with the engine oil."],
-  ["fuel-filter", "Commonly changed with the oil. Follow the maintenance display."],
-  ["diesel-water-separator", "Commonly changed with the oil. Drain water from the bowl whenever the warning shows."],
-  ["air-filter", "When the restriction indicator shows. Check it more often on dusty roads."],
-  ["cabin-filter", "Yearly, or sooner if airflow from the vents drops."],
-  ["adblue-filter", "As the maintenance system shows, or if you get an AdBlue / emissions warning."],
-  ["power-steering-filter", "Whenever the power steering fluid is changed."],
-  ["air-dryer-cartridge", "Every 1 to 2 years, or sooner if you're draining water from the air tanks."],
+// Service intervals guide: [label, product ids, typical interval, source key]. Keep every number sourced (see INTERVAL_SOURCES).
+const INTERVALS = [
+  ["Engine oil + oil filter", ["oil-filter"], "Around 80,000 km on Australian highway work. Less on heavy or stop-start work (see the next table). Mercedes quotes up to 150,000 km as its best case in Europe.", "When the dash says so. Needs MB 228.51 oil to get the long intervals."],
+  ["Fuel filter + fuel pre-filter / water separator", ["fuel-filter", "diesel-water-separator"], "Shown on the maintenance display. Most workshops change both with the oil.", "Change the pre-filter early if you're draining water from the bowl often."],
+  ["Engine air filter", ["air-filter"], "Up to 300,000 km on long-distance work (Mercedes).", "On gravel and in dry country, change it when the restriction indicator says, which can be a lot sooner."],
+  ["Cabin filter", ["cabin-filter"], "Every 120,000 km or once a year, whichever comes first (Bosch truck guidance).", "Sooner on dirt roads, or when the vents go weak or smell musty."],
+  ["Air dryer cartridge", ["air-dryer-cartridge"], "Once a year or every 100,000 km (DT Spare Parts; Bosch says yearly).", "Sooner if you're draining water or oil from the air tanks."],
+  ["AdBlue pump filter", ["adblue-filter"], "About every 100,000 km (Dinex), or as the maintenance display shows.", "Try it first if you get an AdBlue warning with power loss."],
+  ["Coolant", [], "Every 3 years for MB 325.0 / 326.0 coolant, 5 years for MB 325.3 / 326.3 (Mercedes sheet 310.1, commercial vehicles).", "Check which coolant is in your truck before topping up. Don't mix types."],
+  ["Diesel particulate filter (DPF)", [], "Swap or clean at 450,000 km, then every 300,000 km (Mercedes, Euro VI long-distance).", "Heavy idling and short runs fill it faster."],
+  ["Power steering filter", ["power-steering-filter"], "Whenever the power steering fluid is changed.", "Mercedes doesn't publish a separate km figure we could find."],
+];
+const INTERVAL_SOURCES = [
+  ["Mercedes-Benz press kit, new Actros engines (via automotivedesignguide)", "http://automotivedesignguide.blogspot.com/2011/07/new-mercedes-benz-actros-engines-and.html", "Service up to 150,000 km depending on vehicle and use; air filter 300,000 km; DPF 450,000 km then every 300,000 km."],
+  ["Mercedes-Benz Roadstars, Actros economy (2015)", "https://roadstars.mercedes-benz-trucks.com/en_GB/magazine/2015/september/mercedes-benz-actros-economical-and-environmentally-friendly.html", "Maintenance intervals of up to 150,000 km; DPF 450,000 km then every 300,000 km."],
+  ["trucksales.com.au, Actros 13-litre review", "https://www.trucksales.com.au/editorial/details/review-mercedes-benz-actros-13-litre-58374/", "Australian trucks: service intervals nominally out to 80,000 km, worked out from fuel burn, torque demand and weight."],
+  ["Chevron Delo OEM drain interval guide", "https://latinamerica.chevronlubricants.com/content/dam/external/delo/common/marketing-support/web-images/delo-reliability/24985%20-%20OEM%20Drain%20Intervals%20Bro%20042718.pdf", "Detroit DD13 (Daimler's sister engine to the OM471): 35,000 to 65,000 miles depending on duty."],
+  ["Bosch truck filter change guide", "https://www.boschaftermarket.com/xrm/media/images/country_specific/de/services_6/news_downloads/23_4_filter/bosch_truck-filterprogramm_filterwechsel.pdf", "Cabin filter 120,000 km or yearly; air dryer cartridge yearly."],
+  ["DT Spare Parts air dryer cartridge instructions", "https://ppdocs.dieseltechnic.com/pim/DO/DB5088_assembly_instruction.pdf", "Air dryer cartridge every year or 100,000 km under normal conditions."],
+  ["Dinex AdBlue filters", "https://www.dinex.eu/mechatronics/adblue-pumps-filters/", "Change the AdBlue / DEF filter every 100,000 km."],
+  ["Mercedes-Benz sheet 310.1 coolant table (reprint)", "https://mercedesbenzfluids.blogspot.com/2016/02/3101-coolant-specifications.html", "Commercial vehicles: MB 325.0 / 326.0 coolant 3 years, 325.3 / 326.3 5 years."],
 ];
 
 // ---- "find my part" help: engine picker (home page) and the text/email request form (home page + guide) ----
@@ -495,28 +507,44 @@ ${sortParts(products.filter(p => p.cat === c && truckPart(p))).map(p => `<tr><td
     desc: "Where to find the OE part number, VIN and engine type on a Mercedes-Benz Actros MP4 / MP5, and how to get us to check the right part for your truck.",
     blurb: "Where the numbers are on the part and the truck, and how we check it for you.",
     body: () => FINDGUIDE },
-  { path: "/guides/actros-mp4-service-intervals/", short: "MP4 service intervals",
-    title: "Actros MP4 Service Intervals and Filter Checklist",
-    desc: "How service intervals work on the MP4 / MP5 Mercedes-Benz Actros with the OM471 and OM473, which filters are changed at a service, and their OE numbers.",
-    blurb: "How the MP4 works out when it's due, and which filters to change.",
-    body: () => `<p>The MP4 Actros doesn't run on one fixed service interval. Its maintenance system works out when each service is due from how the truck is used: the load, the kilometres, idle time, the fuel and the oil specification. It shows the result on the instrument cluster. Two MP4s doing different work can be due at very different kilometres, so always go by your truck's maintenance display and service records rather than a number from the internet.</p>
-<p>What doesn't change much is <b>what</b> gets replaced. Here's the filter checklist for an OM471 or OM473 service, with the OE numbers so you can match the parts.</p>
-<h2>Filter checklist</h2>
-<div class="tablewrap"><table><thead><tr><th>Part</th><th>When</th><th>OE number</th><th>Price</th></tr></thead><tbody>
-${SERVICE.map(([id, when]) => byId(id)).map((p, i) => `<tr><td>${link(p)}</td><td>${esc(SERVICE[i][1])}</td><td>${mono(p.oem.slice(0, 2))}</td><td>${p.price != null ? money(p.price) : "Call"}</td></tr>`).join("")}
+  { path: "/guides/actros-mp4-service-intervals/", short: "MP4 service intervals", updated: "2026-12-12",
+    title: "Actros MP4 / MP5 Service Intervals: Oil, Filters, Air Dryer, Coolant",
+    desc: "Typical service intervals in km for the Mercedes-Benz Actros MP4 / MP5 (OM471, OM473): oil and oil filter, fuel filters, air filter, cabin filter, air dryer, AdBlue filter, coolant and DPF.",
+    blurb: "Typical km for oil, filters, air dryer, AdBlue and coolant.",
+    body: () => `<p><b>Short answer:</b> on Australian highway work an MP4 or MP5 Actros usually comes up for an oil and filter service at <b>around 80,000 km</b>. Heavy, hilly or stop-start work brings that down to something like 55,000 to 65,000 km. The dash has the final say, because the truck works out each service itself.</p>
+<p>That's why there's no single number in the owner's manual. The maintenance system watches how much fuel the engine burns, how hard it's worked and how heavy the truck is, and counts down to the next service on the instrument cluster. Two trucks the same age can be due 30,000 km apart. The figures below are typical numbers from Mercedes and the big filter makers, so you can plan parts and workshop time. Each one has its source at the bottom of the page.</p>
+<h2>Typical intervals, part by part</h2>
+<div class="tablewrap"><table><thead><tr><th>Item</th><th>Typical interval</th><th>Worth knowing</th></tr></thead><tbody>
+${INTERVALS.map(([label, ids, when, note]) => { const ps = ids.map(byId).filter(Boolean);
+  return `<tr><td><b>${esc(label)}</b>${ps.length ? "<br>" + ps.map(p => `${link(p)}${p.price != null ? ", " + money(p.price) : ""}`).join("<br>") : ""}</td><td>${esc(when)}</td><td>${esc(note)}</td></tr>`; }).join("")}
 </tbody></table></div>
-${byId("service-kit") ? `<p>Doing a full service? The <a href="${partUrl(byId("service-kit"))}">service filter kit</a> has the oil, fuel, water separator, air and cabin filters in one box for ${money(byId("service-kit").price)}.</p>` : ""}
-<h2>How-to guides</h2>
-<p>Step-by-step guides for each job: <a href="/guides/actros-mp4-oil-change/">how to change the oil</a>, <a href="/guides/actros-mp4-air-filter-replacement/">how to replace the air filter</a>, <a href="/guides/actros-mp4-fuel-filter-change/">how to change the fuel filters</a> and <a href="/guides/actros-mp4-cabin-filter-replacement/">how to replace the cabin filter</a>.</p>
-<h2>Tips for Australian conditions</h2>
+${byId("service-kit") ? `<p>Doing the oil service? The <a href="${partUrl(byId("service-kit"))}">service filter kit</a> has the oil filter, fuel filter, water separator, air filter and cabin filter in one box for ${money(byId("service-kit").price)}, which is cheaper than buying them one at a time.</p>` : ""}
+<h2>Oil change interval by type of work</h2>
+<p>The oil is the one that moves around the most. As a rough guide:</p>
+<div class="tablewrap"><table><thead><tr><th>Type of work</th><th>Typical oil + filter interval</th></tr></thead><tbody>
+<tr><td>Linehaul, steady highway running, light to average loads</td><td>About 80,000 km. Mercedes quotes up to 150,000 km as its best case in Europe.</td></tr>
+<tr><td>Regional work, heavier loads, hills</td><td>About 60,000 to 65,000 km</td></tr>
+<tr><td>Stop-start, tipper, road train, lots of idling or PTO work</td><td>About 55,000 km or less</td></tr>
+</tbody></table></div>
+<p>The Australian figure comes from a local road test of the 13 litre Actros. The lower bands come from the published intervals for the Detroit DD13, which is Daimler's sister engine to the OM471 in the US (35,000 to 55,000 miles depending on duty, or about 56,000 to 89,000 km). Treat them as a planning guide, not a promise.</p>
+<h2>What about engine hours?</h2>
+<p>The maintenance system counts fuel burned, not hours. A truck that idles a lot or runs a PTO burns fuel standing still, so the display brings the service forward on its own. Mercedes doesn't publish a fixed hours figure for the on-road Actros that we could find. If your truck lives on hours rather than kilometres, go by the display, and our advice is not to leave the oil in for more than a year however few kilometres it's done.</p>
+<h2>Things that shorten the intervals</h2>
 <ul>
-<li>Dust is the big one. On gravel or in dry country, check the air filter restriction indicator every few days rather than waiting for the service.</li>
-<li>Water in the fuel shows up fast on the MP4's water separator. If the warning comes on, drain the bowl, and change the pre-filter if it keeps happening.</li>
-<li>An AdBlue warning with power loss is often a blocked AdBlue pump filter, which is a cheap part to try first.</li>
-<li>Keep the old filter until the new one is fitted, so you can compare the number printed on it.</li>
+<li><b>The wrong oil.</b> The long intervals assume a low-ash oil approved to MB 228.51 (also printed as DTFR 15C110). A lower grade means shorter intervals, and the system needs to know what oil is in it. Our <a href="/guides/actros-mp4-oil-change/">oil change guide</a> has the oil specs and examples sold in Australia.</li>
+<li><b>Dust.</b> Gravel roads chew through air filters and cabin filters. Check the air filter restriction indicator every few days out west rather than waiting for the service.</li>
+<li><b>Bad fuel.</b> Water in the fuel loads up the pre-filter. If the water warning keeps coming on, drain the bowl and change the pre-filter early.</li>
+<li><b>Short trips and idling.</b> They fill the DPF faster and put water through the air system, which wears out the air dryer cartridge sooner.</li>
 </ul>
-<h2>Not sure which part suits your truck?</h2>
-<p>Text your VIN to <a href="sms:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll confirm the right parts for your build before you pay.</p>` },
+<h2>Keep a record</h2>
+<p>Write the date, kilometres and part numbers on the service sticker or in the logbook every time, and keep the old filter until the new one is in so you can compare numbers. The OE numbers for every filter are in our <a href="/guides/om471-om473-filter-part-numbers/">OM471 / OM473 filter numbers</a> table. Step-by-step jobs: <a href="/guides/actros-mp4-oil-change/">oil change</a>, <a href="/guides/actros-mp4-air-filter-replacement/">air filter</a>, <a href="/guides/actros-mp4-fuel-filter-change/">fuel filters</a> and <a href="/guides/actros-mp4-cabin-filter-replacement/">cabin filter</a>.</p>
+<h2>Not sure which parts suit your truck?</h2>
+<p>Text your VIN or rego to <a href="sms:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll confirm the right filters for your build before you pay.</p>
+<h2>Where these numbers come from</h2>
+<ul>
+${INTERVAL_SOURCES.map(([name, url, what]) => `<li><a href="${esc(url)}" rel="nofollow noopener" target="_blank">${esc(name)}</a>: ${esc(what)}</li>`).join("\n")}
+</ul>
+<p class="note">Intervals vary with your truck's build, engine software and the work it does. Your truck's maintenance display and your workshop's service schedule come first.</p>` },
   { path: "/guides/om471-om473-filter-part-numbers/", short: "OM471 / OM473 filter numbers",
     title: "OM471 / OM473 Filter Part Numbers for the Actros MP4 / MP5",
     desc: "Mercedes-Benz OE numbers and MAHLE, MANN and Hengst cross-references for every OM471 / OM473 filter on the MP4 / MP5 Actros.",
@@ -739,7 +767,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
       ["Can I use MB 228.61 or 228.71 oil in an MP4?", "Only if your engine's documentation allows it. MB 228.61 (DTFR 15C130) and MB 228.71 (DTFR 15C140) are low-viscosity fuel saver oils for engines built for them, and 228.71 is not backward compatible. MB 228.51 (DTFR 15C110) is the standard choice for the OM471 and OM473. Never use a high-ash oil such as MB 228.5 or 228.3, because it blocks the DPF."],
       ["Which oil filter does the OM471 take?", "A cartridge element that sits in a plastic housing on the engine. The common one is OE A 472 184 04 25 (MAHLE OX 832D, MANN HU 12 001 z). Some later engines use a slim-base element, A 473 180 05 09 (MAHLE OX 1389D). Match the number on your old element."],
       ["How tight should the Actros sump plug be?", "The OM471 / OM473 has a plastic sump with a plastic wing-head drain plug. Do it up by hand, plus about a quarter turn, with a new O-ring. Never use a rattle gun: over-tightening cracks the plug or the sump."],
-      ["How often should I change the oil on an MP4?", "When the truck's maintenance system says so. The MP4 works out the service from how the truck is used, so go by the service display on the dash and your service records. See our MP4 service intervals guide."],
+      ["How often should I change the oil on an MP4?", "Typically around 80,000 km on highway work, and roughly 55,000 to 65,000 km on heavy or stop-start work, with MB 228.51 oil. The truck's maintenance system sets the exact point and shows it on the dash. See our MP4 service intervals guide for the full table."],
     ],
     body: () => { const kit = P("service-kit"), of = P("oil-filter"), plug = P("oil-sump-plug");
       return `<p>An oil change on an MP4 or MP5 Actros is a simple job, but it's a big one: around 40 litres of oil. This guide covers the OM471 (12.8 litre) and OM473 (15.6 litre) engines. Read it through before you start, and use your workshop manual for anything specific to your build.</p>
@@ -924,10 +952,12 @@ const EXTRA = {
   "/guides/find-actros-part-number/": { parts: [], faq: [
     ["Where is the VIN on an Actros MP4?", "The VIN (Mercedes calls it the FIN) is 17 characters and starts with W. It's on your registration papers and on the vehicle data plate in the door frame."],
     ["Can you find the right part from my rego?", "Usually, yes. Text your rego and state, or your VIN, to " + C.phone + " with a photo of the old part and we'll reply with the right part number and a price."]] },
-  "/guides/actros-mp4-service-intervals/": { parts: ["service-kit", "oil-filter", "air-filter", "adblue-filter", "air-dryer-cartridge"], faq: [
-    ["How often does an Actros MP4 need a service?", "There's no single fixed interval. The MP4's maintenance system works out when each service is due from how the truck is used (load, kilometres, idle time, fuel and oil spec) and shows it on the instrument cluster. Go by that display and your service records."],
-    ["Which filters are changed at an MP4 service?", "A standard oil service uses five filters: engine oil, the main fuel filter, the fuel pre-filter / water separator, the engine air filter and the cabin filter. The AdBlue filter, power steering filter and air dryer cartridge are changed on their own schedules."],
-    ["How often should the air dryer cartridge be changed?", "Every 1 to 2 years, or sooner if you're draining water from the air tanks."]] },
+  "/guides/actros-mp4-service-intervals/": { parts: ["service-kit", "oil-filter", "fuel-filter", "air-filter", "cabin-filter", "adblue-filter", "air-dryer-cartridge"], faq: [
+    ["How often does an Actros MP4 need a service?", "On Australian highway work an MP4 usually comes up for an oil and filter service at around 80,000 km. Heavy, hilly or stop-start work brings it down to roughly 55,000 to 65,000 km. Mercedes quotes up to 150,000 km as a best case in Europe. The truck's maintenance system works out the exact point from fuel burned, load and engine work, and shows it on the dash."],
+    ["How often should the air filter be changed on an Actros?", "Mercedes quotes up to 300,000 km on long-distance work, but on dusty Australian roads change it when the restriction indicator says, which can be much sooner."],
+    ["How often should the air dryer cartridge be changed?", "Once a year or every 100,000 km under normal conditions, and sooner if you're draining water or oil from the air tanks."],
+    ["How often should the coolant be changed on an Actros MP4?", "Mercedes sheet 310.1 lists 3 years for MB 325.0 / 326.0 coolant and 5 years for MB 325.3 / 326.3 in commercial vehicles. Check which coolant is in your truck and don't mix types."],
+    ["Which filters are changed at an MP4 service?", "A standard oil service uses five filters: engine oil, the main fuel filter, the fuel pre-filter / water separator, the engine air filter and the cabin filter. The AdBlue filter, power steering filter and air dryer cartridge are changed on their own schedules."]] },
   "/guides/om471-om473-filter-part-numbers/": { parts: ["oil-filter", "fuel-filter", "air-filter", "diesel-water-separator"], faq: [
     ["Are OM471 and OM473 filters the same?", "Per the MAHLE MP4 / MP5 catalogue, the oil, fuel, pre-filter and air filters are the same parts on the OM471 and the OM473. Match the number on your old filter to be sure."]] },
   "/guides/actros-mp4-filter-kit-part-numbers/": { parts: ["service-kit"], faq: [
