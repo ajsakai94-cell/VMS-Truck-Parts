@@ -735,8 +735,59 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <p>What usually wears a suzi out is being dragged, pinched or left hanging in the weather. When the trailer's dropped, plug the ends into the park sockets on the back of the cab rather than leaving them swinging. Check the coils aren't catching on the turntable when you turn tight, and keep the dust caps on. A shot of contact cleaner on the pins at service time doesn't hurt either.</p>
 <h2>Check the plug before you order</h2>
 <p>ISO 7638 is a standard, so our ABS/EBS cable suits any 24 volt truck and trailer with those sockets, whatever brake system the trailer has (Wabco, Knorr-Bremse or Haldex). Lighting plugs aren't as tidy: Australian trailers use more than one style of 7 pin plug, so check yours against the photo on the part page. If in doubt, text a photo of the plug to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll tell you.</p>
-<p>Doing the brakes while you're at it? See the <a href="/guides/actros-mp4-brake-pad-part-numbers/">MP4 brake pad part numbers</a>.</p>
+<p>Wiring a plug? The <a href="/guides/truck-trailer-plug-wiring-diagram/">trailer plug pin-outs</a> guide has every pin and wire colour for both plugs. Doing the brakes while you're at it? See the <a href="/guides/actros-mp4-brake-pad-part-numbers/">MP4 brake pad part numbers</a>.</p>
 <p class="note">Source for the ISO 7638 voltage and pin details: Erich Jaeger, ISO 7638-1 and -2 scope and application; Hella Australia ABS/EBS cables and connectors catalogue.</p>` },
+  { path: "/guides/truck-trailer-plug-wiring-diagram/", short: "Trailer plug pin-outs", updated: "2026-12-12",
+    title: "Truck Trailer Plug Wiring: 7 Pin Heavy Duty and ABS/EBS (ISO 7638) Pin-Outs",
+    desc: "Pin-out and wire colours for Australian truck trailer plugs: the 7 pin heavy duty round (AS 4735) lighting plug, the 7 pin ABS/EBS plug (ISO 7638) and the light-duty 7 pin flat and round.",
+    blurb: "Pin by pin: the heavy duty 7 pin light plug and the ABS/EBS plug.",
+    parts: ["trailer-light-suzi-coil", "ebs-trailer-cable"],
+    faq: [
+      ["What is the pin-out of a heavy duty 7 pin truck trailer plug in Australia?", "On the AS 4735 heavy duty 7 pin round: 1 earth (white), 2 left tail and clearance (black), 3 left indicator (yellow), 4 stop (red), 5 right indicator (green), 6 right tail and clearance (brown), 7 centre pin reverse or auxiliary (blue)."],
+      ["What is the ISO 7638 ABS/EBS plug pin-out?", "1 permanent positive for the brake valves (red, 4 mm2), 2 positive via the ignition for the electronics (black, 1.5 mm2), 3 earth for the electronics (yellow), 4 earth for the valves (brown, 4 mm2), 5 warning lamp (white), 6 CAN high (white/green), 7 CAN low (white/brown). A 5 pin ABS-only plug has no pins 6 and 7."],
+      ["Is the truck 7 pin plug the same as a caravan 7 pin plug?", "No. The heavy duty truck plug (AS 4735) has a different pin layout and pin-out to the light-duty 7 pin flat and small round plugs used on cars, caravans and box trailers. Earth is pin 1 on the truck plug and pin 3 on the light-duty plugs."],
+    ],
+    body: () => `<p>Here are the pin-outs for the two electrical plugs between a prime mover and its trailer: the 7 pin heavy duty lighting plug and the 7 pin ABS/EBS plug. Both tables come from Narva's Australian wiring guide, and the EBS one matches the published ISO 7638 pin assignment. The pin numbers are moulded into the face of the plug and socket, next to each pin, so check those rather than counting round.</p>
+<p class="safety"><b>Before you start:</b> disconnect the battery or isolate it before you open up a socket, and test with a multimeter or a socket tester rather than by sparking wires. The EBS plug carries the trailer's brake power, so a wiring mistake there is a brakes problem, not just a lights problem.</p>
+<h2>7 pin heavy duty round: trailer lights (AS 4735)</h2>
+<p>This is the lighting plug on Australian trucks and trailers over 3.5 tonnes. It's based on the American SAE J560 plug, with the earth on pin 1 and a centre pin. Pin 1 takes a heavier wire than the rest.</p>
+<div class="tablewrap"><table><thead><tr><th>Pin</th><th>Circuit</th><th>Wire colour</th></tr></thead><tbody>
+<tr><td><b>1</b></td><td>Earth (return)</td><td>White</td></tr>
+<tr><td><b>2</b></td><td>Left tail, clearance and marker lamps</td><td>Black</td></tr>
+<tr><td><b>3</b></td><td>Left indicator</td><td>Yellow</td></tr>
+<tr><td><b>4</b></td><td>Stop lamps</td><td>Red</td></tr>
+<tr><td><b>5</b></td><td>Right indicator</td><td>Green</td></tr>
+<tr><td><b>6</b></td><td>Right tail, clearance and marker lamps</td><td>Brown</td></tr>
+<tr><td><b>7</b> (centre)</td><td>Reversing lamps or auxiliary</td><td>Blue</td></tr>
+</tbody></table></div>
+<p>The suzi for this plug is our ${link(P("trailer-light-suzi-coil"))} (${money(P("trailer-light-suzi-coil").price)}). It replaces Narva 7 core coils like the 82524 and 82529. Check the plug on your truck matches the photo on the part page before you order.</p>
+<h2>7 pin ABS/EBS plug: trailer brakes (ISO 7638)</h2>
+<p>This plug powers the trailer's ABS/EBS brake module and carries its data, including roll stability control. Under ADR 38/04, new trailers have needed it since 1 January 2015 (with some exceptions). Pins 1 and 4 carry the heavy current for the brake valves, so they use thicker wire.</p>
+<div class="tablewrap"><table><thead><tr><th>Pin</th><th>Circuit</th><th>Wire size</th><th>Wire colour</th></tr></thead><tbody>
+<tr><td><b>1</b></td><td>Positive, brake control valves (permanent)</td><td>4.0 mm&sup2;</td><td>Red</td></tr>
+<tr><td><b>2</b></td><td>Positive, electronics (via ignition)</td><td>1.5 mm&sup2;</td><td>Black</td></tr>
+<tr><td><b>3</b></td><td>Earth, electronics</td><td>1.5 mm&sup2;</td><td>Yellow</td></tr>
+<tr><td><b>4</b></td><td>Earth, brake control valves</td><td>4.0 mm&sup2;</td><td>Brown</td></tr>
+<tr><td><b>5</b></td><td>Warning lamp signal</td><td>1.5 mm&sup2;</td><td>White</td></tr>
+<tr><td><b>6</b></td><td>CAN bus high (EBS data)</td><td>1.5 mm&sup2;</td><td>White / green</td></tr>
+<tr><td><b>7</b></td><td>CAN bus low (EBS data)</td><td>1.5 mm&sup2;</td><td>White / brown</td></tr>
+</tbody></table></div>
+<p>A 5 pin ABS-only plug is the same without pins 6 and 7. The plug comes in 24 volt (ISO 7638-1) and 12 volt (ISO 7638-2) versions with different coding, so one won't go into the other. The Actros is 24 volt, and so is our ${link(P("ebs-trailer-cable"))} (${money(P("ebs-trailer-cable").price)}).</p>
+<p>If the trailer ABS/EBS warning stays on, the usual quick checks are pins 1 to 4 for power and earth with the ignition on, then the coil itself. Our <a href="/guides/ebs-vs-7-pin-suzi-coil/">EBS vs 7 pin suzi guide</a> covers the signs a coil is done.</p>
+<h2>Light-duty 7 pin flat and small round (cars, caravans, box trailers)</h2>
+<p>These aren't truck plugs, but they get mixed up with the heavy duty one a lot. The 7 pin flat (AS 4177.5) and the 7 pin small and large round (AS 2513) all share this pin-out. Note the earth is on pin 3, not pin 1.</p>
+<div class="tablewrap"><table><thead><tr><th>Pin</th><th>Circuit</th><th>Wire colour</th></tr></thead><tbody>
+<tr><td><b>1</b></td><td>Left indicator</td><td>Yellow</td></tr>
+<tr><td><b>2</b></td><td>Reversing lamps</td><td>Black</td></tr>
+<tr><td><b>3</b></td><td>Earth (return)</td><td>White</td></tr>
+<tr><td><b>4</b></td><td>Right indicator</td><td>Green</td></tr>
+<tr><td><b>5</b></td><td>Electric brakes</td><td>Blue</td></tr>
+<tr><td><b>6</b></td><td>Stop lamps</td><td>Red</td></tr>
+<tr><td><b>7</b></td><td>Tail, clearance and marker lamps</td><td>Brown</td></tr>
+</tbody></table></div>
+<h2>Need a suzi or not sure which plug you've got?</h2>
+<p>Text a photo of the plug face to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll tell you which one it is.</p>
+<p class="note">Sources: Narva trailer plug wiring guide (AS 4735, AS 4177.5, AS 2513 and ADR 38/04 EBS pin-outs); Wikipedia, ISO standards for trailer connectors (ISO 7638-1 pin assignment); Erich Jaeger, ISO 7638-1 and -2 scope. Always follow the wiring diagram for your own truck and trailer.</p>` },
   // ---- how-to service guides (9 Dec 2026). Specs that can't be checked against a Mercedes source are worded "about" / "check your manual". ----
   { path: "/guides/actros-mp4-oil-change/", short: "How to change the oil", updated: "2026-12-09",
     title: "How to Change the Oil on an Actros MP4 / MP5 (OM471 / OM473)",
