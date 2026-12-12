@@ -83,7 +83,7 @@ const ORG_FULL = { ...ORG, alternateName: ["VMS", "vmstruckparts.com.au"], descr
   knowsAbout: ["Mercedes-Benz Actros MP4", "Mercedes-Benz Actros MP5", "OM471 engine", "OM473 engine", "Actros truck filters", "Actros brake pads", "Actros cooling parts", "Mercedes-Benz OE part numbers"],
   contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: TEL, email: C.email, areaServed: "AU", availableLanguage: "en",
     ...(C.hours ? { hoursAvailable: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "07:00", closes: "18:00" }, { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "07:00", closes: "12:00" }] } : {}) },
-  hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "AU", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30, returnMethod: "https://schema.org/ReturnByMail", url: SITE.url + "/policies#returns" } };
+  hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "AU", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility", url: SITE.url + "/policies#returns" } };
 
 function layout({ title, desc, path, body, part = "", image = "", type = "website", jsonld = [] }) {
   const og = path ? `<meta property="og:type" content="${type}">
@@ -259,7 +259,7 @@ ${guidesFor(p).length ? `<section class="block"><h2 class="sec">Guides for this 
       } }),
       hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "AU",
         returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30,
-        returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnShippingFees" },
+        returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility" },
     } } : {}),
   };
   // Part numbers up front: unspaced OE in the title, OE + top cross-refs at the start of the description,
@@ -957,7 +957,7 @@ ${faqBlock(g.faq)}${parts.length ? `<section class="block"><h2 class="sec">Parts
   const article = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: SITE.url + g.path, mainEntityOfPage: SITE.url + g.path, inLanguage: "en-AU",
     author: { "@id": ORG["@id"] }, publisher: { "@id": ORG["@id"] }, ...(g.updated ? { datePublished: g.updated, dateModified: g.updated } : {}),
     about: [{ "@type": "Thing", name: "Mercedes-Benz Actros MP4" }, { "@type": "Thing", name: "Mercedes-Benz Actros MP5" }],
-    ...(parts.length ? { mentions: parts.map(p => ({ "@type": "Product", name: p.name, url: SITE.url + partUrl(p) })) } : {}) };
+    ...(parts.length ? { mentions: parts.map(p => ({ "@type": "Thing", name: p.name, url: SITE.url + partUrl(p) })) } : {}) };
   return layout({ title: `${g.title} | ${SITE.name}`, desc: g.desc, path: g.path, body, type: "article",
     jsonld: [{ ...ORG, "@context": "https://schema.org" }, article, crumbLd([[HOME, "/"], GUIDES_CRUMB, [g.short, g.path]]), ...(g.faq.length ? [faqSchema(g.faq)] : [])] });
 }
