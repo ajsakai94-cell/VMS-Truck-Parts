@@ -734,7 +734,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <h2>Make them last</h2>
 <p>What usually wears a suzi out is being dragged, pinched or left hanging in the weather. When the trailer's dropped, plug the ends into the park sockets on the back of the cab rather than leaving them swinging. Check the coils aren't catching on the turntable when you turn tight, and keep the dust caps on. A shot of contact cleaner on the pins at service time doesn't hurt either.</p>
 <h2>Check the plug before you order</h2>
-<p>ISO 7638 is a standard, so our ABS/EBS cable suits any 24 volt truck and trailer with those sockets, whatever brake system the trailer has (Wabco, Knorr-Bremse or Haldex). Lighting plugs aren't as tidy: Australian trailers use more than one style of 7 pin plug, so check yours against the photo on the part page. If in doubt, text a photo of the plug to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll tell you.</p>
+<p>ISO 7638 is a standard, so our ABS/EBS cable suits any 24 volt truck and trailer with those sockets, whatever brake system the trailer has (Wabco, Knorr-Bremse or Haldex). Our 7 pin light suzi has the heavy duty 7 pin round plugs (AS 4735) that Australian trucks and trailers over 3.5 tonnes use. It won't suit the smaller 7 pin flat or round plugs on cars and caravans. If in doubt, text a photo of the plug to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll tell you.</p>
 <p>Wiring a plug? The <a href="/guides/truck-trailer-plug-wiring-diagram/">trailer plug pin-outs</a> guide has every pin and wire colour for both plugs. Doing the brakes while you're at it? See the <a href="/guides/actros-mp4-brake-pad-part-numbers/">MP4 brake pad part numbers</a>.</p>
 <p class="note">Source for the ISO 7638 voltage and pin details: Erich Jaeger, ISO 7638-1 and -2 scope and application; Hella Australia ABS/EBS cables and connectors catalogue.</p>` },
   { path: "/guides/truck-trailer-plug-wiring-diagram/", short: "Trailer plug pin-outs", updated: "2026-12-12",
@@ -760,7 +760,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <tr><td><b>6</b></td><td>Right tail, clearance and marker lamps</td><td>Brown</td></tr>
 <tr><td><b>7</b> (centre)</td><td>Reversing lamps or auxiliary</td><td>Blue</td></tr>
 </tbody></table></div>
-<p>The suzi for this plug is our ${link(P("trailer-light-suzi-coil"))} (${money(P("trailer-light-suzi-coil").price)}). It replaces Narva 7 core coils like the 82524 and 82529. Check the plug on your truck matches the photo on the part page before you order.</p>
+<p>The suzi for this plug is our ${link(P("trailer-light-suzi-coil"))} (${money(P("trailer-light-suzi-coil").price)}). It has heavy duty 7 pin round plugs at both ends and replaces Narva 7 core coils like the 82524 and 82529.</p>
 <h2>7 pin ABS/EBS plug: trailer brakes (ISO 7638)</h2>
 <p>This plug powers the trailer's ABS/EBS brake module and carries its data, including roll stability control. Under ADR 38/04, new trailers have needed it since 1 January 2015 (with some exceptions). Pins 1 and 4 carry the heavy current for the brake valves, so they use thicker wire.</p>
 <div class="tablewrap"><table><thead><tr><th>Pin</th><th>Circuit</th><th>Wire size</th><th>Wire colour</th></tr></thead><tbody>
