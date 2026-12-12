@@ -908,7 +908,7 @@
     "Narva 82529"
    ],
    "specs": [
-    ["Plugs", "7-pin, both ends"],
+    ["Plugs", "Heavy duty 7 pin round (AS 4735), both ends"],
     ["Use", "Trailer lights (not for ABS/EBS)"],
     ["Type", "Coiled suzi with metal-bodied plugs and spring guard"]
    ],
@@ -950,7 +950,7 @@
     "82524",
     "82529"
    ],
-   "desc": "7 pin coiled suzi that carries the trailer light circuits (tail, stop, indicators and auxiliary) from the prime mover to the trailer. Metal-bodied plugs with a spring guard to stop the cable kinking at the plug. An alternative to Narva, Hella and Trail Link 7 core trailer suzi coils. For the trailer brakes' ABS/EBS connection use our ABS/EBS suzi coil. Check the plug on your truck and trailer matches before you order, or call us and we'll confirm.",
+   "desc": "7 pin coiled suzi that carries the trailer light circuits (tail, stop, indicators and auxiliary) from the prime mover to the trailer. Heavy duty 7 pin round plugs (AS 4735, the standard plug on Australian trucks and trailers over 3.5 tonnes), metal-bodied with a spring guard to stop the cable kinking at the plug. An alternative to Narva, Hella and Trail Link 7 core trailer suzi coils. For the trailer brakes' ABS/EBS connection use our ABS/EBS suzi coil. Check the plug on your truck and trailer matches before you order, or call us and we'll confirm.",
    "brand": "VMS",
    "mpn": "VMS-B06",
    "identifierExists": false,

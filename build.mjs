@@ -673,7 +673,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <h2>Doing the job once</h2>
 <p>If the radiator is coming out, it's worth replacing the top hose and checking the expansion tank and cap at the same time. The <a href="/guides/actros-mp4-engine-cooling-part-numbers/">engine and cooling part numbers</a> guide lists every OE number we stock. Not sure what you need? Text a photo and your VIN to <a href="sms:${PHONE}">${esc(C.phone)}</a>.</p>` },
 
-  { path: "/guides/actros-mp4-adblue-warning/", short: "MP4 AdBlue warning", updated: "2026-11-26",
+  { path: "/guides/actros-mp4-adblue-warning/", short: "MP4 AdBlue warning", updated: "2026-12-12",
     title: "Actros MP4 AdBlue Warning or Derate: What to Check First",
     desc: "An AdBlue or emissions warning on an Actros MP4 / MP5 can put the truck into derate. The cheap things to check first, the AdBlue filter part number, and when it's a workshop job.",
     blurb: "Cheap checks before the workshop, and the AdBlue filter part number.",
@@ -681,26 +681,28 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
     faq: [
       ["What is the AdBlue filter part number for the Actros MP4?", `OE ${P("adblue-filter").oem[0]}. MAHLE lists ${P("adblue-filter").cross[0]} for MP4 / MP5 trucks. Check the number on your old filter, or send us your VIN.`],
       ["Can a blocked AdBlue filter cause derate?", "Yes. A blocked filter starves the AdBlue dosing pump, which can bring up an emissions warning and put the truck into derate (limp mode). It's a cheap part, so it's a sensible thing to rule out early."],
-      ["How often should the AdBlue filter be changed?", "As the truck's maintenance system shows, with the AdBlue system service, or sooner if you get an AdBlue or emissions warning."],
+      ["How often should the AdBlue filter be changed?", "Dinex suggests about every 100,000 km. Go by the truck's maintenance display, and change it straight away if you get an AdBlue or emissions warning."],
+      ["How long does AdBlue keep?", "About 12 months if it's stored below 30 degrees and out of direct sun. In an Australian summer, a drum left in a hot shed or on a ute can go off sooner, so use it fresh."],
       ["What if water or diesel got into the AdBlue tank?", "Don't keep running it. Contaminated AdBlue can damage the pump and the SCR system, so have the tank drained and flushed by a workshop. A locking AdBlue cap stops it happening again."],
     ],
-    body: () => `<p>The MP4 and MP5 Actros use AdBlue (urea, also called DEF) in the SCR system to cut NOx from the exhaust. When the system sees a fault it warns you on the dash, and if the fault isn't fixed the truck goes into derate (limp mode). That's why AdBlue problems feel urgent.</p>
-<p>A warning can come from a simple supply problem or from a failed sensor. Start with the cheap checks below before paying for a diagnosis.</p>
-<h2>1. AdBlue level and quality</h2>
-<p>Check the tank isn't low and that it was filled with AdBlue, not water or diesel. Old or contaminated AdBlue causes faults too. If anything other than AdBlue went in, stop and have the tank drained and flushed. A missing or loose cap lets dirt and water in, so replace a lost one. Our ${link(P("adblue-cap"))} locks with a key, which also stops anyone topping it up with the wrong thing.</p>
+    body: () => `<p>An AdBlue light on an MP4 or MP5 Actros gets your attention fast, because if it isn't sorted the truck pulls the power back (derate, or limp mode). Before you book it in for a diagnosis, there are a few things you can check yourself in ten minutes with a torch. Sometimes it's just what went into the tank, or a blocked filter, rather than an expensive sensor.</p>
+<h2>1. What's in the tank</h2>
+<p>Start with the obvious: is it low, and has anyone put something other than AdBlue in it? Diesel or water in the AdBlue tank does happen, especially when the fill points sit side by side. If that's happened, don't keep driving on it. Get the tank drained and flushed, because contaminated AdBlue can wreck the pump and the SCR system.</p>
+<p>Old AdBlue causes trouble too, and that matters in Australia. AdBlue keeps for about 12 months stored below 30&deg;C and out of the sun (Liebherr AdBlue FAQ). A drum that's sat in a hot shed or on the back of a ute all summer can be past it. If the warning came on soon after a fill from an old drum, that's your first suspect.</p>
+<p>A missing or cracked cap lets dust and water straight in. Our ${link(P("adblue-cap"))} locks with a key, which also stops someone topping it up with the wrong thing at a truck stop.</p>
 <h2>2. The AdBlue pump filter</h2>
-<p>The AdBlue pump has its own filter. When it blocks, the pump can't supply enough AdBlue to the doser, which brings up a warning. It's a cheap part, so it's worth ruling out early.</p>
+<p>The AdBlue pump has its own small filter. When it blocks, the pump can't push enough AdBlue to the doser and the system throws a fault. It's the cheapest part in the system, so rule it out before anything else. Dinex suggests changing it about every 100,000 km. If you don't know when yours was last done, assume it's due.</p>
 <div class="tablewrap"><table><thead><tr><th>Part</th><th>OE number</th><th>Cross-reference</th><th>Price</th></tr></thead><tbody>
 <tr><td>${link(P("adblue-filter"))}</td><td>${oe1("adblue-filter")}</td><td>${mono(P("adblue-filter").cross)}</td><td>${money(P("adblue-filter").price)}</td></tr>
 </tbody></table></div>
-<p>Match the number on your old filter before you order. Your workshop manual shows where the pump sits on your build.</p>
-<h2>3. White crystals around the lines</h2>
-<p>AdBlue dries to white crystals. Crusting around the pump, the lines or the dosing injector on the exhaust usually means a leak at that spot.</p>
-<h2>4. When it's a workshop job</h2>
-<p>If the supply side checks out, the fault is usually further along. Repair shops see AdBlue pump and dosing faults, NOx sensors, DPF regeneration problems and sticking EGR valves on Euro 6 trucks of this age. These need the fault codes read with a diagnostic tool, so take it to a workshop rather than swapping parts on a guess.</p>
-<p>Need a part your workshop has named? Text the part number to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll find it.</p>` },
-
-  { path: "/guides/ebs-vs-7-pin-suzi-coil/", short: "EBS vs 7 pin suzi coil", updated: "2026-11-26",
+<p>Check the number on your old filter before you order, and have a look at your workshop manual for where the pump sits on your build.</p>
+<h2>3. White crust on the lines</h2>
+<p>AdBlue dries to a white crust. If you see it around the pump, the lines or the dosing injector on the exhaust, there's a leak at that spot. Wash the crust off with clean water so you can see where it's coming from, and check it again after a run.</p>
+<h2>4. When to hand it to a workshop</h2>
+<p>If the tank, the AdBlue and the filter are all good, the fault is further along: the pump itself, the doser, a NOx sensor, DPF regeneration or a sticking EGR valve are the usual ones on Euro 6 trucks this age. Those need the fault codes read with a diagnostic tool. Swapping sensors on a guess gets expensive quickly.</p>
+<p>If your workshop gives you a part number, text it to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll find it for you.</p>
+<p class="note">Source: Liebherr AdBlue FAQ (storage below 30&deg;C, 12 months); Dinex AdBlue filters (change every 100,000 km).</p>` },
+  { path: "/guides/ebs-vs-7-pin-suzi-coil/", short: "EBS vs 7 pin suzi coil", updated: "2026-12-12",
     title: "ABS/EBS vs 7 Pin Trailer Suzi Coil: Which One Do You Need?",
     desc: "The difference between an ABS/EBS (ISO 7638) suzi coil and a 7 pin trailer light suzi coil, how to tell them apart, and when to replace one.",
     blurb: "The two electrical suzis between truck and trailer, and how to tell them apart.",
@@ -711,7 +713,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
       ["Does the ABS/EBS suzi coil fit any truck?", "It suits any prime mover and trailer with ISO 7638 sockets, including the MP4 Actros. ISO 7638 is a standard plug, so the make of the truck or trailer brake system (Wabco, Knorr-Bremse or Haldex) doesn't matter."],
       ["When should I replace a suzi coil?", "If the trailer ABS/EBS warning light comes on, a light on the trailer stops working, the plugs are loose or cracked, or the coil is cut, flattened or has lost its spring."],
     ],
-    body: () => `<p>A prime mover and trailer are joined by the air lines plus two electrical suzi coils. One carries the trailer lights. The other, the ABS/EBS cable, carries power and data to the trailer's brake module. They look similar, but they do different jobs and the plugs are different.</p>
+    body: () => `<p>Look at the back of the cab on any prime mover and you'll see two air lines and two curly electrical cables going to the trailer. One of those electrical suzis runs the trailer lights. The other is the ABS/EBS cable, and it feeds power and data to the trailer's brake module. They look a lot alike hanging off the catwalk, but they're not interchangeable and the plugs won't swap.</p>
 <h2>Side by side</h2>
 <div class="tablewrap"><table><thead><tr><th></th><th>${link(P("ebs-trailer-cable"))}</th><th>${link(P("trailer-light-suzi-coil"))}</th></tr></thead><tbody>
 <tr><td>Carries</td><td>Power and data to the trailer ABS/EBS module, including roll stability control</td><td>Trailer lights: tail, stop, indicators and auxiliary</td></tr>
@@ -719,14 +721,73 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <tr><td>Replaces</td><td>${mono(P("ebs-trailer-cable").cross)}</td><td>${mono(P("trailer-light-suzi-coil").cross)}</td></tr>
 <tr><td>Price</td><td>${money(P("ebs-trailer-cable").price)}</td><td>${money(P("trailer-light-suzi-coil").price)}</td></tr>
 </tbody></table></div>
-<h2>Signs it needs replacing</h2>
+<h2>Quick way to tell them apart</h2>
+<p>Look at the plug. The ABS/EBS plug is the ISO 7638 one, and the sockets on the truck and trailer are usually labelled ABS or EBS. The lighting plug is the one your trailer lights run through. If you unplug the EBS cable with the trailer hooked up, the trailer ABS/EBS warning comes on the dash, which is a fair giveaway.</p>
+<h2>12 volt or 24 volt?</h2>
+<p>ISO 7638 comes in two voltages: ISO 7638-1 for 24 volt and ISO 7638-2 for 12 volt. The plug housings are coded differently so you can't plug one into the other by mistake. A prime mover like the Actros is 24 volt, and our ABS/EBS cable is the 24 volt version. There's also a 5 pin ABS-only plug that leaves out pins 6 and 7, the data lines that EBS needs.</p>
+<h2>Signs it's time for a new one</h2>
 <ul>
-<li><b>ABS/EBS cable:</b> the trailer ABS/EBS warning light comes on, the plugs are loose or cracked, or the coil is cut or flattened.</li>
-<li><b>Light suzi:</b> a trailer light flickers or stops working, a pin is burnt or corroded, or the cable has kinked at the plug.</li>
+<li><b>ABS/EBS cable:</b> the trailer ABS/EBS light comes on and goes away when you wiggle the plug, the plug is loose in the socket or cracked, or the coil is cut or flattened.</li>
+<li><b>Light suzi:</b> a trailer light flickers or drops out, a pin is burnt or green with corrosion, or the cable has kinked hard where it meets the plug.</li>
+<li><b>Either one:</b> the coil has lost its spring and drags on the deck or the chassis. Once the outer jacket wears through, water gets in and the faults start.</li>
 </ul>
+<h2>Make them last</h2>
+<p>What usually wears a suzi out is being dragged, pinched or left hanging in the weather. When the trailer's dropped, plug the ends into the park sockets on the back of the cab rather than leaving them swinging. Check the coils aren't catching on the turntable when you turn tight, and keep the dust caps on. A shot of contact cleaner on the pins at service time doesn't hurt either.</p>
 <h2>Check the plug before you order</h2>
-<p>ISO 7638 ABS/EBS plugs are a standard, so the ABS/EBS cable suits any truck and trailer with those sockets. Australian trailers use more than one style of 7 pin lighting plug, so check the plug on your truck and trailer matches the photo on the part page. Not sure? Send us a photo of the plug to <a href="sms:${PHONE}">${esc(C.phone)}</a>.</p>
-<p>Doing the brakes too? See the <a href="/guides/actros-mp4-brake-pad-part-numbers/">MP4 brake pad part numbers</a>.</p>` },
+<p>ISO 7638 is a standard, so our ABS/EBS cable suits any 24 volt truck and trailer with those sockets, whatever brake system the trailer has (Wabco, Knorr-Bremse or Haldex). Our 7 pin light suzi has the heavy duty 7 pin round plugs (AS 4735) that Australian trucks and trailers over 3.5 tonnes use. It won't suit the smaller 7 pin flat or round plugs on cars and caravans. If in doubt, text a photo of the plug to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll tell you.</p>
+<p>Wiring a plug? The <a href="/guides/truck-trailer-plug-wiring-diagram/">trailer plug pin-outs</a> guide has every pin and wire colour for both plugs. Doing the brakes while you're at it? See the <a href="/guides/actros-mp4-brake-pad-part-numbers/">MP4 brake pad part numbers</a>.</p>
+<p class="note">Source for the ISO 7638 voltage and pin details: Erich Jaeger, ISO 7638-1 and -2 scope and application; Hella Australia ABS/EBS cables and connectors catalogue.</p>` },
+  { path: "/guides/truck-trailer-plug-wiring-diagram/", short: "Trailer plug pin-outs", updated: "2026-12-12",
+    title: "Truck Trailer Plug Wiring: 7 Pin Heavy Duty and ABS/EBS (ISO 7638) Pin-Outs",
+    desc: "Pin-out and wire colours for Australian truck trailer plugs: the 7 pin heavy duty round (AS 4735) lighting plug, the 7 pin ABS/EBS plug (ISO 7638) and the light-duty 7 pin flat and round.",
+    blurb: "Pin by pin: the heavy duty 7 pin light plug and the ABS/EBS plug.",
+    parts: ["trailer-light-suzi-coil", "ebs-trailer-cable"],
+    faq: [
+      ["What is the pin-out of a heavy duty 7 pin truck trailer plug in Australia?", "On the AS 4735 heavy duty 7 pin round: 1 earth (white), 2 left tail and clearance (black), 3 left indicator (yellow), 4 stop (red), 5 right indicator (green), 6 right tail and clearance (brown), 7 centre pin reverse or auxiliary (blue)."],
+      ["What is the ISO 7638 ABS/EBS plug pin-out?", "1 permanent positive for the brake valves (red, 4 mm2), 2 positive via the ignition for the electronics (black, 1.5 mm2), 3 earth for the electronics (yellow), 4 earth for the valves (brown, 4 mm2), 5 warning lamp (white), 6 CAN high (white/green), 7 CAN low (white/brown). A 5 pin ABS-only plug has no pins 6 and 7."],
+      ["Is the truck 7 pin plug the same as a caravan 7 pin plug?", "No. The heavy duty truck plug (AS 4735) has a different pin layout and pin-out to the light-duty 7 pin flat and small round plugs used on cars, caravans and box trailers. Earth is pin 1 on the truck plug and pin 3 on the light-duty plugs."],
+    ],
+    body: () => `<p>Here are the pin-outs for the two electrical plugs between a prime mover and its trailer: the 7 pin heavy duty lighting plug and the 7 pin ABS/EBS plug. Both tables come from Narva's Australian wiring guide, and the EBS one matches the published ISO 7638 pin assignment. The pin numbers are moulded into the face of the plug and socket, next to each pin, so check those rather than counting round.</p>
+<p class="safety"><b>Before you start:</b> disconnect the battery or isolate it before you open up a socket, and test with a multimeter or a socket tester rather than by sparking wires. The EBS plug carries the trailer's brake power, so a wiring mistake there is a brakes problem, not just a lights problem.</p>
+<h2>7 pin heavy duty round: trailer lights (AS 4735)</h2>
+<p>This is the lighting plug on Australian trucks and trailers over 3.5 tonnes. It's based on the American SAE J560 plug, with the earth on pin 1 and a centre pin. Pin 1 takes a heavier wire than the rest.</p>
+<div class="tablewrap"><table><thead><tr><th>Pin</th><th>Circuit</th><th>Wire colour</th></tr></thead><tbody>
+<tr><td><b>1</b></td><td>Earth (return)</td><td>White</td></tr>
+<tr><td><b>2</b></td><td>Left tail, clearance and marker lamps</td><td>Black</td></tr>
+<tr><td><b>3</b></td><td>Left indicator</td><td>Yellow</td></tr>
+<tr><td><b>4</b></td><td>Stop lamps</td><td>Red</td></tr>
+<tr><td><b>5</b></td><td>Right indicator</td><td>Green</td></tr>
+<tr><td><b>6</b></td><td>Right tail, clearance and marker lamps</td><td>Brown</td></tr>
+<tr><td><b>7</b> (centre)</td><td>Reversing lamps or auxiliary</td><td>Blue</td></tr>
+</tbody></table></div>
+<p>The suzi for this plug is our ${link(P("trailer-light-suzi-coil"))} (${money(P("trailer-light-suzi-coil").price)}). It has heavy duty 7 pin round plugs at both ends and replaces Narva 7 core coils like the 82524 and 82529.</p>
+<h2>7 pin ABS/EBS plug: trailer brakes (ISO 7638)</h2>
+<p>This plug powers the trailer's ABS/EBS brake module and carries its data, including roll stability control. Under ADR 38/04, new trailers have needed it since 1 January 2015 (with some exceptions). Pins 1 and 4 carry the heavy current for the brake valves, so they use thicker wire.</p>
+<div class="tablewrap"><table><thead><tr><th>Pin</th><th>Circuit</th><th>Wire size</th><th>Wire colour</th></tr></thead><tbody>
+<tr><td><b>1</b></td><td>Positive, brake control valves (permanent)</td><td>4.0 mm&sup2;</td><td>Red</td></tr>
+<tr><td><b>2</b></td><td>Positive, electronics (via ignition)</td><td>1.5 mm&sup2;</td><td>Black</td></tr>
+<tr><td><b>3</b></td><td>Earth, electronics</td><td>1.5 mm&sup2;</td><td>Yellow</td></tr>
+<tr><td><b>4</b></td><td>Earth, brake control valves</td><td>4.0 mm&sup2;</td><td>Brown</td></tr>
+<tr><td><b>5</b></td><td>Warning lamp signal</td><td>1.5 mm&sup2;</td><td>White</td></tr>
+<tr><td><b>6</b></td><td>CAN bus high (EBS data)</td><td>1.5 mm&sup2;</td><td>White / green</td></tr>
+<tr><td><b>7</b></td><td>CAN bus low (EBS data)</td><td>1.5 mm&sup2;</td><td>White / brown</td></tr>
+</tbody></table></div>
+<p>A 5 pin ABS-only plug is the same without pins 6 and 7. The plug comes in 24 volt (ISO 7638-1) and 12 volt (ISO 7638-2) versions with different coding, so one won't go into the other. The Actros is 24 volt, and so is our ${link(P("ebs-trailer-cable"))} (${money(P("ebs-trailer-cable").price)}).</p>
+<p>If the trailer ABS/EBS warning stays on, the usual quick checks are pins 1 to 4 for power and earth with the ignition on, then the coil itself. Our <a href="/guides/ebs-vs-7-pin-suzi-coil/">EBS vs 7 pin suzi guide</a> covers the signs a coil is done.</p>
+<h2>Light-duty 7 pin flat and small round (cars, caravans, box trailers)</h2>
+<p>These aren't truck plugs, but they get mixed up with the heavy duty one a lot. The 7 pin flat (AS 4177.5) and the 7 pin small and large round (AS 2513) all share this pin-out. Note the earth is on pin 3, not pin 1.</p>
+<div class="tablewrap"><table><thead><tr><th>Pin</th><th>Circuit</th><th>Wire colour</th></tr></thead><tbody>
+<tr><td><b>1</b></td><td>Left indicator</td><td>Yellow</td></tr>
+<tr><td><b>2</b></td><td>Reversing lamps</td><td>Black</td></tr>
+<tr><td><b>3</b></td><td>Earth (return)</td><td>White</td></tr>
+<tr><td><b>4</b></td><td>Right indicator</td><td>Green</td></tr>
+<tr><td><b>5</b></td><td>Electric brakes</td><td>Blue</td></tr>
+<tr><td><b>6</b></td><td>Stop lamps</td><td>Red</td></tr>
+<tr><td><b>7</b></td><td>Tail, clearance and marker lamps</td><td>Brown</td></tr>
+</tbody></table></div>
+<h2>Need a suzi or not sure which plug you've got?</h2>
+<p>Text a photo of the plug face to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll tell you which one it is.</p>
+<p class="note">Sources: Narva trailer plug wiring guide (AS 4735, AS 4177.5, AS 2513 and ADR 38/04 EBS pin-outs); Wikipedia, ISO standards for trailer connectors (ISO 7638-1 pin assignment); Erich Jaeger, ISO 7638-1 and -2 scope. Always follow the wiring diagram for your own truck and trailer.</p>` },
   // ---- how-to service guides (9 Dec 2026). Specs that can't be checked against a Mercedes source are worded "about" / "check your manual". ----
   { path: "/guides/actros-mp4-oil-change/", short: "How to change the oil", updated: "2026-12-09",
     title: "How to Change the Oil on an Actros MP4 / MP5 (OM471 / OM473)",
