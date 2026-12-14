@@ -1,6 +1,7 @@
 {
  "truck": "MP4 / MP5 Mercedes-Benz Actros",
  "currency": "aud",
+ "gst": { "rate": 0.1, "abn": "26 558 545 470", "note": "Prices in this file are EX GST. GST is added at checkout for Australian orders only (exports to NZ are GST-free). Remove this block to switch GST off." },
  "shipping": {
   "from": "3167",
   "handling": 0,

@@ -9,6 +9,27 @@ import { logEvents } from "./t.js";
 import { alertOwner } from "./notify.js";
 import { stockLeft } from "./stock.js";
 
+// GST (products.json "gst" block): prices are EX GST. Australian orders get Stripe's "GST 10%" tax rate on
+// every part line (shown as its own GST line on the Stripe page and receipt), and postage is charged with
+// GST included (Stripe can't put a manual tax rate on shipping), so GST = parts GST + postage / 11.
+// New Zealand orders are exports, which are GST-free. No "gst" block = no GST anywhere.
+// The tax rate is found (or made once) in Stripe by name; set STRIPE_GST_TAX_RATE (txr_...) to pin one.
+let gstRateId = null;
+async function gstTaxRate(env, rate) {
+  if (env.STRIPE_GST_TAX_RATE) return env.STRIPE_GST_TAX_RATE;
+  if (gstRateId) return gstRateId;
+  const auth = { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` };
+  const pct = Math.round(rate * 1000) / 10;
+  const list = await (await fetch("https://api.stripe.com/v1/tax_rates?active=true&limit=100", { headers: auth })).json();
+  const found = (list.data || []).find(t => t.display_name === "GST" && t.percentage === pct && !t.inclusive && t.country === "AU");
+  if (found) return (gstRateId = found.id);
+  const made = await (await fetch("https://api.stripe.com/v1/tax_rates", { method: "POST",
+    headers: { ...auth, "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ display_name: "GST", percentage: String(pct), inclusive: "false", country: "AU", jurisdiction: "AU", description: "Australian GST", tax_type: "gst" }) })).json();
+  if (!made.id) throw new Error((made.error && made.error.message) || "couldn't set up the GST tax rate in Stripe");
+  return (gstRateId = made.id);
+}
+
 export async function onRequestPost({ request, env, waitUntil }) {
   const json = (body, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -45,6 +66,16 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (n > left[id]) return json({ error: `Only ${left[id]} ${p.name} left` }, 400);
   }
 
+  const nz = body.country === "NZ";
+  const gst = !nz && data.gst && data.gst.rate > 0 ? data.gst.rate : 0;
+  let txr = null;
+  if (gst) {
+    try { txr = await gstTaxRate(env, gst); }
+    catch (e) {
+      waitUntil(alertOwner(env, "gst-rate", `checkout couldn't set up GST in Stripe: ${String(e.message || e).slice(0, 120)}`).catch(() => {}));
+      return json({ error: "The payment page is not responding" }, 503);
+    }
+  }
   const form = new URLSearchParams();
   let i = 0;
   for (const it of items) {
@@ -63,13 +94,13 @@ export async function onRequestPost({ request, env, waitUntil }) {
     form.append(`line_items[${i}][price_data][product_data][name]`, name);
     const img = p.image && (p.image.startsWith("https://") ? p.image : p.image.startsWith("/") ? origin + p.image : "");
     if (img) form.append(`line_items[${i}][price_data][product_data][images][0]`, img);
+    if (txr) form.append(`line_items[${i}][tax_rates][0]`, txr);
     i++;
   }
 
   // No free shipping. Priced to the postcode from the cart; Stripe's own address form can't change it,
   // so the postcode is in the option name and the session metadata for checking at dispatch.
   // New Zealand: small satchel parts only (shipping.js refuses anything else), NZ addresses only, no pickup.
-  const nz = body.country === "NZ";
   const postcode = !nz && /^\d{4}$/.test(String(body.postcode || "")) ? String(body.postcode) : "";
   const ship = await quoteShipping(env, data, items, postcode, nz ? "NZ" : "AU");
   if (ship.unavailable) return json({ error: ship.label }, 400);
@@ -77,6 +108,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
     ? [{ name: "Delivery: " + ship.label.charAt(0).toLowerCase() + ship.label.slice(1), amount: 0 }]
     : nz ? [{ name: ship.label, amount: ship.cents, min: 4, max: 10 }]
     : [{ name: ship.label, amount: ship.cents, min: 2, max: 7 }];
+  // Postage with GST included for Australian orders (see the GST note at the top)
+  if (gst) options.forEach(o => { if (o.amount) { o.amount = Math.round(o.amount * (1 + gst)); o.name += " (inc GST)"; } });
+  form.append("metadata[gst]", gst ? "yes" : "no");
   if (postcode) form.append("metadata[quoted_postcode]", postcode);
   const picks = items.filter(it => byId[it.id] && byId[it.id].optionParts && it.option).map(it => `${byId[it.id].sku}: ${it.option}`).join("; ");
   if (picks) form.append("metadata[kit_options]", picks.slice(0, 500));
@@ -132,6 +166,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
     waitUntil(alertOwner(env, "stripe-error", `checkout failed for a customer: ${error.slice(0, 120)}`).catch(() => {}));
     return json({ error }, 502);
   }
-  log({ n: "checkout_session", p: { session: out.id, total: out.amount_total / 100, shipping: ship.cents / 100, shippingSource: ship.source || "quote", postcode: postcode || undefined, country: nz ? "NZ" : undefined, items } });
+  log({ n: "checkout_session", p: { session: out.id, total: out.amount_total / 100, shipping: ship.cents / 100, gst: gst ? "yes" : undefined, shippingSource: ship.source || "quote", postcode: postcode || undefined, country: nz ? "NZ" : undefined, items } });
   return json({ url: out.url });
 }
