@@ -207,6 +207,7 @@ a.card{text-decoration:none}
 .ask input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-width:0}
 .askbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .askbtns .primary{margin:0}
+.askbtns a.primary{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .primary.alt{background:var(--surface);color:var(--ink);border:1px solid var(--ink)}
 .ask .note{margin:0}
 .article .ask{max-width:520px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px}

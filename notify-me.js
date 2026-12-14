@@ -36,9 +36,9 @@ Promise.all([fetch("/products.json").then(function(r){return r.json()}),fetch("/
         if(j.error)throw new Error(j.error);
         try{localStorage.setItem("vms-bis",JSON.stringify({m:m,e:em}))}catch(x){}
         T("back_in_stock_signup",{id:p.id,name:p.name,mobile:!!m,email:!!em});
-        box.innerHTML='<h2>You\'re on the list</h2><p class="ok">We\'ll '+(m?"text":"email")+' you as soon as the '+p.name.replace(/ to suit .*$/,"").replace(/[<>&]/g,"")+' is back in stock.</p><p>Need it sooner? Call or text <b><a href="tel:0481309893">0481 309 893</a></b> for a lead time.</p>';
+        box.innerHTML='<h2>You\'re on the list</h2><p class="ok">We\'ll '+(m?"text":"email")+' you as soon as the '+p.name.replace(/ to suit .*$/,"").replace(/[<>&]/g,"")+' is back in stock.</p><p>Need it sooner? Call <b><a href="tel:0389106648">03 8910 6648</a></b> for a lead time.</p>';
       }).catch(function(err){
-        msg.className="msg err";msg.textContent=err.message||"Couldn't save that. Call or text 0481 309 893.";
+        msg.className="msg err";msg.textContent=err.message||"Couldn't save that. Call 03 8910 6648.";
         b.disabled=false;b.textContent="Notify me";T("back_in_stock_error",{id:p.id,error:String(err.message||err).slice(0,120)});
       });
   });

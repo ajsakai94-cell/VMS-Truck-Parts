@@ -111,7 +111,7 @@ ${path ? `<link rel="canonical" href="${SITE.url}${path}">\n` : `<meta name="rob
 <header class="top">
   <div class="wrap">
     <a class="logo" href="/"><b>VMS<span>.</span></b><small>Truck Parts</small></a>
-    <div class="contact">Call or text <b><a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a></b></div>
+    <div class="contact">Call <b><a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a></b></div>
     <button class="cartbtn" id="openCart" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11h10.8L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>
       <span class="vh">Open cart, items in cart:</span><span class="n" id="cartCount">0</span>
@@ -194,7 +194,7 @@ function partPage(p) {
   const eng = p.fits.engines.length && !/OM47\d/.test(p.name) ? ` ${p.fits.engines.join("/")}` : "";
   // Google title: plain part name, then fitment, then OE number, then price
   const title = `${p.name}${truckPart(p) ? " for Mercedes Actros MP4/MP5" + eng : " for Truck Workshops, Actros MP4/MP5 Servicing"}${p.oem[0] ? " – OE " + p.oem[0] : ""}${p.price != null ? " | " + shortMoney(p.price) + (p.available ? " In Stock" : "") : ""} | ${SITE.name}`;
-  const desc = `${p.available && p.price != null ? "In stock, " + shortMoney(p.price) + ". " : p.available ? "In stock. " : ""}${p.name}${truckPart(p) ? " for the Mercedes-Benz Actros MP4 / MP5" + (eng ? " (" + eng.trim() + ")" : "") : WORKSHOP}.${p.oem.length ? " Replaces OE " + p.oem.slice(0, 3).join(", ") + "." : ""} ${p.freightQuote ? "Freight quoted, or free pickup in Melbourne." : `Shipped Australia-wide from ${SITE.region.split(",")[0]}.`}${truckPart(p) ? " Text your VIN and we'll check it fits." : ""}`;
+  const desc = `${p.available && p.price != null ? "In stock, " + shortMoney(p.price) + ". " : p.available ? "In stock. " : ""}${p.name}${truckPart(p) ? " for the Mercedes-Benz Actros MP4 / MP5" + (eng ? " (" + eng.trim() + ")" : "") : WORKSHOP}.${p.oem.length ? " Replaces OE " + p.oem.slice(0, 3).join(", ") + "." : ""} ${p.freightQuote ? "Freight quoted, or free pickup in Melbourne." : `Shipped Australia-wide from ${SITE.region.split(",")[0]}.`}${truckPart(p) ? " Send us your VIN and we'll check it fits." : ""}`;
   const canBuy = p.available && p.price != null;
   const shipNote = p.freightQuote
     ? "Freight isn't included on this part. We'll quote it after you order and call you before sending, or pick up free in Melbourne."
@@ -227,8 +227,8 @@ ${p.bundle && canBuy ? kitPdp(p, spec, shipNote) : `<article class="pdp">
     <p class="desc">${esc(p.desc)}</p>
 ${p.specs ? `    <p><b>At a glance:</b></p><ul class="kit">${p.specs.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join("")}</ul>\n` : ""}${p.bundle ? `    <p><b>In this kit:</b></p><ul class="kit">${p.bundle.map(id => products.find(x => x.id === id)).map(x => `<li><a href="${partUrl(x)}">${esc(x.name)}</a>${x.oem[0] ? ` <span class="mono">${esc(x.oem[0])}</span>` : ""}</li>`).join("")}</ul>\n` : ""}${p.options ? `    <label>${esc(p.optionLabel || "Side")} <select id="pOpt">${p.options.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>\n` : ""}    ${canBuy
       ? `<button class="primary" type="button" id="pAdd">Add to cart</button>${p.freightQuote ? "" : "\n    " + postCheckHtml(p, postNoteFor(p, shipNote))}`
-      : `<p class="note">${p.available ? "Call for a price" : "This part is sold out online"}. Call or text <b><a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a></b> or email <b>${esc(C.email)}</b> for a price and lead time.</p>`}
-    ${truckPart(p) ? `<p class="note">Not sure it fits? Text your VIN to <a href="sms:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll check before you pay.</p>` : ""}
+      : `<p class="note">${p.available ? "Call for a price" : "This part is sold out online"}. Call <b><a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a></b> or email <b>${esc(C.email)}</b> for a price and lead time.</p>`}
+    ${truckPart(p) ? `<p class="note">Not sure it fits? Email your VIN to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll check before you pay.</p>` : ""}
     <dl>${spec}</dl>
     <details><summary>Shipping and returns</summary><p>${shipNote} Unused parts can be returned within 30 days. <a href="/policies.html#shipping">Shipping</a> · <a href="/policies.html#returns">Returns</a></p></details>
   </div>
@@ -298,7 +298,7 @@ function kitOptions(p) {
       <p><b>Actros MP4:</b> standard, A 472 184 04 25 (MAHLE OX 832D, MANN HU 12 001 z).</p>
       <p><b>Actros MP5 (2019-20 on):</b> can have either, depending on the oil filter housing fitted at the factory. Check before you order.</p>
       <p><b>How to check:</b> the number is printed on the old filter element. Slim base is A 473 180 05 09 or 08 09 (MAHLE OX 1389D, MANN HU 12 021 z) and narrows at the bottom; standard is the same width all the way down. The two don't swap.</p>
-      <p>Still not sure? Text a photo of your old filter or your VIN to <a href="sms:${tel}">${esc(C.phone)}</a> and we'll tell you which one.</p>
+      <p>Still not sure? Email a photo of your old filter or your VIN to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll tell you which one.</p>
     </details></div>
 `;
 }
@@ -331,7 +331,7 @@ ${p.options ? kitOptions(p) : ""}    <button class="primary" type="button" id="p
     <ul class="why">
       <li><b>Australian seller.</b> Melbourne-based Actros MP4 and MP5 parts specialist.</li>
       <li><b>Ships fast.</b> Order before 12pm on a weekday and it usually goes out the same day, by Australia Post with tracking.</li>
-      <li><b>Not sure it fits?</b> Text your part number, rego or VIN to <a href="sms:${tel}">${esc(C.phone)}</a> and we'll check before you pay.</li>
+      <li><b>Not sure it fits?</b> Email your part number, rego or VIN to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll check before you pay.</li>
       <li><b>Easy returns.</b> Unused parts within 30 days.</li>
       <li><b>Secure checkout.</b> Card, Apple Pay or Google Pay. No account needed.</li>
     </ul>
@@ -377,7 +377,7 @@ function enginePage(e) {
   const title = `Mercedes ${e.key} Engine Parts for Actros MP4 / MP5 (${e.litres})`;
   const desc = `${e.key} engine parts for the Mercedes-Benz Actros MP4 / MP5 (usually the ${e.models}): ${e.blurb}, listed by OE number.${e.also ? " Also suits the Detroit DD15." : ""} Shipped Australia-wide.`;
   const faq = [
-    [`Which Actros models have the ${e.key}?`, `${e.note} Check the engine plate on the block or your service records to be sure, or text your VIN to ${C.phone} and we'll check.`],
+    [`Which Actros models have the ${e.key}?`, `${e.note} Check the engine plate on the block or your service records to be sure, or email your VIN to ${C.email} or call ${C.phone} and we'll check.`],
     [`Do ${e.key} and ${e.other} engines use the same parts?`, `Many service parts are shared: ${products.filter(p => p.fits.engines.includes("OM471") && p.fits.engines.includes("OM473") && !p.bundle).slice(0, 5).map(p => p.name.replace(/\s*\(.*?\)/g, "")).filter((n, i, a) => a.indexOf(n) === i).join(", ")} suit both. ${onlyMine.length ? `These suit the ${e.key} only: ${onlyMine.map(p => p.name).join(", ")}.` : `Big engine parts like the cylinder head, liners and turbo are different.`} Match the number on your old part.`],
     [`Is the ${e.key} the same as the ${e.alias}?`, `They're the same Daimler engine family. The ${e.alias} is the North American version${e.also ? ", and the DD15 shares parts with the OM473, so OM473 parts suit a DD15" : ", and some aftermarket parts are listed for both"}. Always match the part number on your old part.`],
     [`Where can I buy ${e.key} parts in Australia?`, `${SITE.name} sells ${e.key} parts for the Actros MP4 and MP5 online at ${SITE.url.replace("https://", "")}, shipped Australia-wide by Australia Post from Melbourne, or free pickup.`],
@@ -405,7 +405,7 @@ ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></de
 function notFound() {
   const body = `<section class="block catintro">
   <h1>Page not found</h1>
-  <p>That page isn't here. It may have moved when we updated the shop. Every part is listed below, or call or text <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll find it for you.</p>
+  <p>That page isn't here. It may have moved when we updated the shop. Every part is listed below, or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll find it for you.</p>
 </section>
 <section class="block"><div class="grid">${sortParts(products).map(card).join("")}</div></section>`;
   return layout({ title: `Page not found | ${SITE.name}`, desc: "Page not found.", path: "", body });
@@ -421,13 +421,13 @@ function partFaq(p, shipNote) {
   const eng = p.fits.engines.length ? ` with the ${p.fits.engines.join(" or ")} engine` : "";
   const qa = [];
   if (truckPart(p)) qa.push([`Will the ${nm} fit my Actros?`,
-    `This part suits ${truck}${eng}.${p.oem.length ? ` It replaces Mercedes-Benz OE ${p.oem.join(", ")}, so the easiest check is the number on your old part.` : ""} If you're not sure, text your VIN or rego to ${C.phone} and we'll confirm it fits before you pay.`]);
+    `This part suits ${truck}${eng}.${p.oem.length ? ` It replaces Mercedes-Benz OE ${p.oem.join(", ")}, so the easiest check is the number on your old part.` : ""} If you're not sure, email your VIN or rego to ${C.email} or call ${C.phone} and we'll confirm it fits before you pay.`]);
   if (p.oem.length) qa.push([`What is the Mercedes-Benz part number for the ${nm}${forTruck}?`,
     `OE ${p.oem.join(", ")}. ${p.oem.length > 1 ? "These are alternative or superseded numbers for the same part. " : ""}It's also written as ${p.oem.slice(0, 3).flatMap(n => oeForms(n).slice(1, 3)).join(", ")}.`]);
   if (p.cross.length) qa.push([`What are the aftermarket equivalents?`,
     `Cross-references for this part: ${p.cross.join(", ")}. Match the number on your old part before you order.`]);
   qa.push([`Where can I buy the ${nm}${forTruck} in Australia?`,
-    `${SITE.name}, a Melbourne-based ${truckPart(p) ? "Actros MP4 and MP5 parts specialist" : "truck parts supplier"}, sells it online at ${SITE.url.replace("https://", "")}${p.price != null ? ` for ${money(p.price)} AUD` : ""}. ${p.available ? (p.price != null ? "It's in stock and you can order it straight from this page." : "It's in stock: call or text for a price.") : `It's sold out online right now: call or text ${C.phone} for a price and lead time.`} ${shipNote}`]);
+    `${SITE.name}, a Melbourne-based ${truckPart(p) ? "Actros MP4 and MP5 parts specialist" : "truck parts supplier"}, sells it online at ${SITE.url.replace("https://", "")}${p.price != null ? ` for ${money(p.price)} AUD` : ""}. ${p.available ? (p.price != null ? "It's in stock and you can order it straight from this page." : "It's in stock: call for a price.") : `It's sold out online right now: call ${C.phone} or email ${C.email} for a price and lead time.`} ${shipNote}`]);
   qa.push([`Can I return it if it's the wrong part?`, `Yes. Unused parts in their original packaging can be returned within 30 days. Contact us first and we'll arrange it.`]);
   return qa;
 }
@@ -451,15 +451,15 @@ const SERVICE = [
   ["air-dryer-cartridge", "Every 1 to 2 years, or sooner if you're draining water from the air tanks."],
 ];
 
-// ---- "find my part" help: engine picker (home page) and the text/email request form (home page + guide) ----
+// ---- "find my part" help: engine picker (home page) and the email/call request form (home page + guide) ----
 const PHONE = C.phone.replace(/\s/g, "");
 const ASK = `<form class="ask" id="askForm" data-phone="${esc(PHONE)}" data-email="${esc(C.email)}">
   <label>What part do you need?<input name="part" required placeholder="e.g. fuel filter, starter motor"></label>
   <label>Rego and state, or VIN<input name="truck" placeholder="e.g. XC12AB VIC, or your 17-character VIN"></label>
   <label>Your name<input name="name" autocomplete="name"></label>
-  <div class="askbtns"><button class="primary" type="submit" name="how" value="sms">Text us</button><button class="primary alt" type="submit" name="how" value="email">Email us</button></div>
-  <p class="note">This opens your phone's messages or email with the details filled in. Add a photo of the old part or its label and send it. We reply with the right part number and a price.</p>
-  <noscript><p class="note">Or text ${esc(C.phone)} / email ${esc(C.email)} with your rego or VIN and a photo of the old part.</p></noscript>
+  <div class="askbtns"><button class="primary" type="submit" name="how" value="email">Email us</button><a class="primary alt" href="tel:${esc(PHONE)}">Call us</a></div>
+  <p class="note">This opens your email with the details filled in. Add a photo of the old part or its label and send it. We reply with the right part number and a price.</p>
+  <noscript><p class="note">Or email ${esc(C.email)} / call ${esc(C.phone)} with your rego or VIN and a photo of the old part.</p></noscript>
 </form>`;
 
 const FINDGUIDE = `<p>The quickest way to get the right part is the number printed on the old one. If you can't read it, your rego or VIN lets us look the truck up for you. Here's where to find each.</p>
@@ -489,7 +489,7 @@ ${Object.keys(CATS).filter(c => products.some(p => p.cat === c && truckPart(p)))
 <div class="tablewrap"><table><thead><tr><th>Part</th><th>Suits</th><th>OE number</th><th>Cross-reference</th><th>Price</th></tr></thead><tbody>
 ${sortParts(products.filter(p => p.cat === c && truckPart(p))).map(p => `<tr><td>${link(p)}</td><td>${esc(models(p) + (p.fits.engines.length ? ", " + p.fits.engines.join(" / ") : ""))}</td><td>${mono(p.oem)}</td><td>${mono(p.cross)}</td><td>${p.price != null ? money(p.price) : "Call"}${p.available ? "" : " (sold out)"}</td></tr>`).join("")}
 </tbody></table></div>`).join("\n")}
-<p>OE numbers are for reference. ${esc(SITE.name)} is independent and not affiliated with Mercedes-Benz or Daimler Truck. Can't see your number? Text it, or your VIN, to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll find the part.</p>` },
+<p>OE numbers are for reference. ${esc(SITE.name)} is independent and not affiliated with Mercedes-Benz or Daimler Truck. Can't see your number? Email it, or your VIN, to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll find the part.</p>` },
   { path: "/guides/find-actros-part-number/", short: "How to find your part number",
     title: "How to Find the Right Part Number for Your Actros MP4 / MP5",
     desc: "Where to find the OE part number, VIN and engine type on a Mercedes-Benz Actros MP4 / MP5, and how to get us to check the right part for your truck.",
@@ -516,7 +516,7 @@ ${byId("service-kit") ? `<p>Doing a full service? The <a href="${partUrl(byId("s
 <li>Keep the old filter until the new one is fitted, so you can compare the number printed on it.</li>
 </ul>
 <h2>Not sure which part suits your truck?</h2>
-<p>Text your VIN to <a href="sms:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll confirm the right parts for your build before you pay.</p>` },
+<p>Email your VIN to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll confirm the right parts for your build before you pay.</p>` },
   { path: "/guides/om471-om473-filter-part-numbers/", short: "OM471 / OM473 filter numbers",
     title: "OM471 / OM473 Filter Part Numbers for the Actros MP4 / MP5",
     desc: "Mercedes-Benz OE numbers and MAHLE, MANN and Hengst cross-references for every OM471 / OM473 filter on the MP4 / MP5 Actros.",
@@ -527,7 +527,7 @@ ${byId("service-kit") ? `<p>Doing a full service? The <a href="${partUrl(byId("s
 <div class="tablewrap"><table><thead><tr><th>Filter</th><th>OE numbers</th><th>Cross-reference</th><th>Price</th></tr></thead><tbody>
 ${sortParts(products.filter(p => p.cat === "Filters" && !p.bundle)).map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.flatMap(n => [n, compactOe(n)]))}</td><td>${mono(p.cross)}</td><td>${p.price != null ? money(p.price) : "Call"}</td></tr>`).join("")}
 </tbody></table></div>
-<p>Can't find your number? Call or text <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> with the number off your old filter and we'll match it.</p>` },
+<p>Can't find your number? Call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> with the number off your old filter and we'll match it.</p>` },
   { path: "/guides/actros-mp4-filter-kit-part-numbers/", short: "MP4 filter kit part numbers",
     title: "Actros MP4 Service Filter Kit Part Numbers (OM471 / OM473)",
     desc: "The 5 filters in an Actros MP4 / MP5 service kit with every OE number written the ways mechanics search it, plus MAHLE, MANN and Hengst equivalents.",
@@ -546,7 +546,7 @@ ${parts.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem)}</td><td>${mono(p.oem
 <li><b>Fuel filter:</b> some catalogues list A 471 090 24 55 or 08 55 instead of 27 55. Check the number on your old filter or its box.</li>
 <li><b>Cabin filter:</b> MP4 / MP5 cabs use more than one cabin filter, including a carbon version (A 960 830 01 18, MAHLE LAK 863). Ours is the pollen filter, A 960 830 02 18.</li>
 </ul>
-<p>Not sure? Text your VIN or a photo of the old filter to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll check before you pay.</p>`; } },
+<p>Not sure? Email your VIN or a photo of the old filter to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll check before you pay.</p>`; } },
   { path: "/guides/actros-mp4-brake-pad-part-numbers/", short: "MP4 brake pad part numbers",
     title: "Actros MP4 / MP5 Brake Pad Part Numbers: Front and Rear",
     desc: "Front and rear brake pad numbers for the Mercedes-Benz Actros MP4 / MP5: OE A 006 420 14 20 (A0064201420) and A 006 420 53 20 (A0064205320), WVA numbers and calipers.",
@@ -561,7 +561,7 @@ ${parts.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem)}</td><td>${mono(p.oem
 <h2>Check your caliper first</h2>
 <p>Some MP4s run a Wabco MAXX22L caliper instead of Knorr. Those use a different pad (WVA <span class="mono">29315</span>, front and rear). The WVA number is stamped on the backing plate of the old pad, so match it before you order.</p>
 <h2>Need pads?</h2>
-<p>We sell a <a href="${partUrl(byId("brake-pads-front"))}">front brake pad set</a> and a <a href="${partUrl(byId("brake-pads-rear"))}">rear brake pad set</a> for the Knorr SM7 and SL7 calipers, 4 pads per axle. Not sure which you have? Text the WVA or OE number off your old pads, or your VIN, to <a href="sms:${PHONE}">${esc(C.phone)}</a> or email <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p>
+<p>We sell a <a href="${partUrl(byId("brake-pads-front"))}">front brake pad set</a> and a <a href="${partUrl(byId("brake-pads-rear"))}">rear brake pad set</a> for the Knorr SM7 and SL7 calipers, 4 pads per axle. Not sure which you have? Email the WVA or OE number off your old pads, or your VIN, to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a>.</p>
 <p>Doing the brakes? We also stock the <a href="${partUrl(byId("brake-hose"))}">brake hose set with M22 connectors</a>.</p>` },
   { path: "/guides/actros-mp4-engine-cooling-part-numbers/", short: "MP4 engine and cooling numbers",
     title: "Actros MP4 Engine and Cooling Part Numbers (OM471 / OM473)",
@@ -574,7 +574,7 @@ ${parts.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem)}</td><td>${mono(p.oem
 ${list.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem)}</td><td>${mono(p.oem.flatMap(n => oeForms(n).slice(1, 2)))}</td><td>${mono(p.cross)}</td><td>${p.price != null ? money(p.price) : "Call"}${p.available ? "" : " (sold out)"}</td></tr>`).join("")}
 </tbody></table></div>
 <h2>Which engine?</h2>
-<p>Some of these differ between the OM471 (12.8 litre) and the OM473 (15.6 litre). Each part page says which engine it suits. If you're not sure, the <a href="/guides/find-actros-part-number/">part number guide</a> shows where to find the engine type, or text your VIN to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll check.</p>`; } },
+<p>Some of these differ between the OM471 (12.8 litre) and the OM473 (15.6 litre). Each part page says which engine it suits. If you're not sure, the <a href="/guides/find-actros-part-number/">part number guide</a> shows where to find the engine type, or email your VIN to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll check.</p>`; } },
 ];
 // ---- more guides: problem / comparison guides that answer real searches and point to the parts ----
 // Facts come from products.json and the MP4 research notes. Anything a part page doesn't confirm is worded as "usually" or "check".
@@ -595,7 +595,7 @@ const MORE_GUIDES = [
     parts: ["service-kit", "oil-filter", "viscous-fan-clutch", "turbocharger-om473", "cylinder-head-om473", "injector-line-seal"],
     faq: [
       ["Do the OM471 and OM473 use the same filters?", "Mostly, yes. Per the MAHLE MP4 / MP5 catalogue, the oil, fuel, pre-filter and air filters are the same parts on both engines, and our service filter kit suits both. The oil filter also comes in a newer slim-base style (A 473 180 05 09), so match the number on your old filter."],
-      ["How do I tell if my Actros has an OM471 or an OM473?", "The model number on the cab is the quickest guide: 2643, 2646 and 2653 usually have the 12.8 litre OM471, and 2658 and 2663 usually have the 15.6 litre OM473. The engine type is also on the plate on the engine block and on your service records. Or text your VIN or rego to " + C.phone + " and we'll check."],
+      ["How do I tell if my Actros has an OM471 or an OM473?", "The model number on the cab is the quickest guide: 2643, 2646 and 2653 usually have the 12.8 litre OM471, and 2658 and 2663 usually have the 15.6 litre OM473. The engine type is also on the plate on the engine block and on your service records. Or email your VIN or rego to " + C.email + " or call " + C.phone + " and we'll check."],
       ["Is the OM471 the same as the Detroit DD15?", "They come from the same engine family (and the OM473 matches the DD16), so some parts are shared. Don't assume a part swaps across unless its page says so: our OM473 cylinder head is one that is listed for the DD15 / DD16 as well."],
     ],
     body: () => { const truck = products.filter(p => truckPart(p) && p.fits.engines.length);
@@ -604,7 +604,7 @@ const MORE_GUIDES = [
 <h2>Which engine have you got?</h2>
 <p>The model number on the cab gives you the power: the last two digits are the horsepower divided by ten.</p>
 ${MODEL_TABLE}
-<p>That's the usual pattern, not a guarantee. The engine type is also on the plate on the engine block and in your service records. If you're not sure, the <a href="/guides/find-actros-part-number/">part number guide</a> shows where to look, or text your VIN to <a href="sms:${PHONE}">${esc(C.phone)}</a>.</p>
+<p>That's the usual pattern, not a guarantee. The engine type is also on the plate on the engine block and in your service records. If you're not sure, the <a href="/guides/find-actros-part-number/">part number guide</a> shows where to look, or email your VIN to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a>.</p>
 <h2>Parts that suit both engines</h2>
 <div class="tablewrap"><table><thead><tr><th>Part</th><th>Engines</th><th>OE number</th><th>Price</th></tr></thead><tbody>
 ${partRows(shared)}
@@ -635,14 +635,14 @@ ${partRows(diff)}
 <div class="tablewrap"><table><thead><tr><th>Part</th><th>OE number</th><th>Price</th></tr></thead><tbody>
 ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><td>${p.price != null ? money(p.price) : "Call"}${p.available ? "" : " (sold out)"}</td></tr>`).join("")}
 </tbody></table></div>
-<p>"MP4 only" means we've only confirmed it on the MP4. It may suit some MP5s, so text us the number off your old part if you have an MP5.</p>
+<p>"MP4 only" means we've only confirmed it on the MP4. It may suit some MP5s, so email us the number off your old part if you have an MP5.</p>
 <h2>Parts that fit both</h2>
 <p>Filters, brake pads, cooling parts, the clutch, the starter and most engine parts suit both. The <a href="/guides/actros-mp4-mp5-part-numbers/">full part number table</a> shows what each part suits, and every part page says it in the "Fits" line.</p>
 <h2>How to check before you order</h2>
 <ul>
 <li><b>Match the number on the old part.</b> Mercedes OE numbers start with A, like <span class="mono">A 960 545 12 13</span>. Type it into the <a href="/#q">search box</a>.</li>
 <li><b>Check the build date</b> on the rego papers or the data plate in the door frame. A truck first registered in 2020 or 2021 could be either model.</li>
-<li><b>Send us your VIN or rego.</b> Text it to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll confirm the right part before you pay.</li>
+<li><b>Send us your VIN or rego.</b> Email it to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll confirm the right part before you pay.</li>
 </ul>`; } },
 
   { path: "/guides/actros-mp4-losing-coolant/", short: "MP4 losing coolant", updated: "2026-11-26",
@@ -671,7 +671,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <h2>Running hot without losing coolant</h2>
 <p>If the level holds but the temperature climbs on hills or in traffic, check the ${link(P("viscous-fan-clutch"))}. A fan that roars all the time, or oil leaking from the hub, are also signs it has failed. A blocked radiator core does the same thing.</p>
 <h2>Doing the job once</h2>
-<p>If the radiator is coming out, it's worth replacing the top hose and checking the expansion tank and cap at the same time. The <a href="/guides/actros-mp4-engine-cooling-part-numbers/">engine and cooling part numbers</a> guide lists every OE number we stock. Not sure what you need? Text a photo and your VIN to <a href="sms:${PHONE}">${esc(C.phone)}</a>.</p>` },
+<p>If the radiator is coming out, it's worth replacing the top hose and checking the expansion tank and cap at the same time. The <a href="/guides/actros-mp4-engine-cooling-part-numbers/">engine and cooling part numbers</a> guide lists every OE number we stock. Not sure what you need? Email a photo and your VIN to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a>.</p>` },
 
   { path: "/guides/actros-mp4-adblue-warning/", short: "MP4 AdBlue warning", updated: "2026-11-26",
     title: "Actros MP4 AdBlue Warning or Derate: What to Check First",
@@ -698,7 +698,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <p>AdBlue dries to white crystals. Crusting around the pump, the lines or the dosing injector on the exhaust usually means a leak at that spot.</p>
 <h2>4. When it's a workshop job</h2>
 <p>If the supply side checks out, the fault is usually further along. Repair shops see AdBlue pump and dosing faults, NOx sensors, DPF regeneration problems and sticking EGR valves on Euro 6 trucks of this age. These need the fault codes read with a diagnostic tool, so take it to a workshop rather than swapping parts on a guess.</p>
-<p>Need a part your workshop has named? Text the part number to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll find it.</p>` },
+<p>Need a part your workshop has named? Email the part number to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll find it.</p>` },
 
   { path: "/guides/ebs-vs-7-pin-suzi-coil/", short: "EBS vs 7 pin suzi coil", updated: "2026-11-26",
     title: "ABS/EBS vs 7 Pin Trailer Suzi Coil: Which One Do You Need?",
@@ -725,7 +725,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <li><b>Light suzi:</b> a trailer light flickers or stops working, a pin is burnt or corroded, or the cable has kinked at the plug.</li>
 </ul>
 <h2>Check the plug before you order</h2>
-<p>ISO 7638 ABS/EBS plugs are a standard, so the ABS/EBS cable suits any truck and trailer with those sockets. Australian trailers use more than one style of 7 pin lighting plug, so check the plug on your truck and trailer matches the photo on the part page. Not sure? Send us a photo of the plug to <a href="sms:${PHONE}">${esc(C.phone)}</a>.</p>
+<p>ISO 7638 ABS/EBS plugs are a standard, so the ABS/EBS cable suits any truck and trailer with those sockets. Australian trailers use more than one style of 7 pin lighting plug, so check the plug on your truck and trailer matches the photo on the part page. Not sure? Send us a photo of the plug to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a>.</p>
 <p>Doing the brakes too? See the <a href="/guides/actros-mp4-brake-pad-part-numbers/">MP4 brake pad part numbers</a>.</p>` },
   // ---- how-to service guides (9 Dec 2026). Specs that can't be checked against a Mercedes source are worded "about" / "check your manual". ----
   { path: "/guides/actros-mp4-oil-change/", short: "How to change the oil", updated: "2026-12-09",
@@ -797,7 +797,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <p>These are published approximate figures. The exact amount depends on the sump fitted, so always finish by checking the level, not by tipping in a set amount. Buying oil in a drum? Our ${link(P("pneumatic-oil-pump"))} pumps straight from a 205 litre drum with a metered gun.</p>
 <h2>Getting rid of the old oil</h2>
 <p>Most council tips and many service stations take used engine oil for free. <a href="https://recyclingnearyou.com.au/" rel="noopener">Recycling Near You</a> shows the nearest drop-off. Put the old filter in a bag and take it too.</p>
-<p>Not sure which filter suits your engine? Text your VIN or a photo of the old filter to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll check before you pay.</p>`; } },
+<p>Not sure which filter suits your engine? Email your VIN or a photo of the old filter to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll check before you pay.</p>`; } },
 
   { path: "/guides/actros-mp4-air-filter-replacement/", short: "How to replace the air filter", updated: "2026-12-09",
     title: "How to Replace the Air Filter on an Actros MP4 / MP5",
@@ -923,7 +923,7 @@ const EXTRA = {
     ["Can I search with or without the spaces?", "Yes. Spaces and dashes don't matter, and you can leave off the leading A."]] },
   "/guides/find-actros-part-number/": { parts: [], faq: [
     ["Where is the VIN on an Actros MP4?", "The VIN (Mercedes calls it the FIN) is 17 characters and starts with W. It's on your registration papers and on the vehicle data plate in the door frame."],
-    ["Can you find the right part from my rego?", "Usually, yes. Text your rego and state, or your VIN, to " + C.phone + " with a photo of the old part and we'll reply with the right part number and a price."]] },
+    ["Can you find the right part from my rego?", "Usually, yes. Email your rego and state, or your VIN, to " + C.email + " with a photo of the old part and we'll reply with the right part number and a price."]] },
   "/guides/actros-mp4-service-intervals/": { parts: ["service-kit", "oil-filter", "air-filter", "adblue-filter", "air-dryer-cartridge"], faq: [
     ["How often does an Actros MP4 need a service?", "There's no single fixed interval. The MP4's maintenance system works out when each service is due from how the truck is used (load, kilometres, idle time, fuel and oil spec) and shows it on the instrument cluster. Go by that display and your service records."],
     ["Which filters are changed at an MP4 service?", "A standard oil service uses five filters: engine oil, the main fuel filter, the fuel pre-filter / water separator, the engine air filter and the cabin filter. The AdBlue filter, power steering filter and air dryer cartridge are changed on their own schedules."],
@@ -1022,14 +1022,14 @@ function aboutPage() {
   <ul>
   <li><b>One truck, done properly.</b> We sell parts for the MP4 and MP5 Mercedes-Benz Actros only, with the OM471 (12.8 litre) and OM473 (15.6 litre) engines. That's ${truckParts.length} parts across ${cats.map(c => `<a href="${catUrl(c)}">${esc(c.toLowerCase())}</a>`).join(", ")}.</li>
   <li><b>Listed by part number.</b> Every part shows its Mercedes-Benz OE number, written the ways mechanics type it, plus MAHLE, MANN, Hengst, WVA, Nissens and other aftermarket equivalents. See <a href="/guides/actros-mp4-mp5-part-numbers/">every MP4 / MP5 part number</a> in one table.</li>
-  <li><b>Fitment checked before you pay.</b> Text your VIN or rego and a photo of the old part to <a href="sms:${PHONE}">${esc(C.phone)}</a> and we'll confirm the right part.</li>
+  <li><b>Fitment checked before you pay.</b> Email your VIN or rego and a photo of the old part to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll confirm the right part.</li>
   <li><b>Simple postage.</b> Filters and small parts go in Australia Post satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}, anywhere in Australia. Bigger parts are priced live to your postcode in the cart. Pickup in Victoria is free.</li>
   <li><b>Easy returns.</b> Unused parts can be returned within 30 days. See <a href="/policies.html#returns">returns</a>.</li>
   </ul>
   <h2>Popular parts</h2>
   <p>Service filters for the OM471 and OM473 (oil, fuel, water separator, air, cabin, AdBlue), the <a href="${partUrl(byId("service-kit"))}">5-filter service kit</a>, brake pads, the viscous fan clutch, starter motor, oil spinner, battery terminal sensor, mirror covers and trailer suzi coils. ${inStock.length} of our ${products.length} listings are in stock right now.</p>
   <h2>Contact</h2>
-  <p>Call or text <a href="tel:${PHONE}">${esc(C.phone)}</a> or email <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.${C.hours ? ` ${esc(C.hours)} (Melbourne time).` : ""} We're an online shop based in ${esc(SITE.region)}.</p>
+  <p>Call <a href="tel:${PHONE}">${esc(C.phone)}</a> or email <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.${C.hours ? ` ${esc(C.hours)} (Melbourne time).` : ""} We're an online shop based in ${esc(SITE.region)}.</p>
 </article>`;
   return layout({ title: `About ${SITE.name}: Actros MP4 & MP5 Parts Specialists in Melbourne`, desc: ABOUT_LINE.slice(0, 157).replace(/[\s,(]+\S*$/, "") + "…", path: "/about/", body,
     jsonld: [{ "@context": "https://schema.org", "@graph": [ORG_FULL, { "@type": "AboutPage", "@id": SITE.url + "/about/#page", url: SITE.url + "/about/", name: `About ${SITE.name}`, about: { "@id": ORG["@id"] }, mainEntity: { "@id": ORG["@id"] } }] }, crumbLd([[HOME, "/"], ["About us", "/about/"]])] });
@@ -1047,9 +1047,9 @@ Key facts:
 - Specialty: parts for the Mercedes-Benz Actros MP4 and MP5 only (OM471 and OM473 engines)
 - Location: ${SITE.region}. Ships Australia-wide by Australia Post; free pickup in Victoria
 - Postage: Australia Post. Small parts in satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}; bigger parts priced live to the postcode
-- Fitment check: text a VIN or rego to ${C.phone} and the shop confirms the right part before payment
+- Fitment check: email a VIN or rego to ${C.email} (or call ${C.phone}) and the shop confirms the right part before payment
 - Returns: unused parts within 30 days
-- Contact: ${C.phone} (call or text), ${C.email}${C.hours ? `, ${C.hours}` : ""}
+- Contact: ${C.phone} (call), ${C.email}${C.hours ? `, ${C.hours}` : ""}
 - Independent supplier, not affiliated with Mercedes-Benz or Daimler Truck; OE numbers are for reference
 `;
 function llmsTxt() {
