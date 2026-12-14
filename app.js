@@ -62,7 +62,7 @@ function renderGrid(){
     <div class="body"><h3>${p.name}</h3><span class="pn">${p.oem&&p.oem.length?"OE "+p.oem[0]:"Part no. "+p.sku}</span>
     <div class="foot"><div>${p.price!=null?`<div class="price">${money(p.price)}</div>`:`<div class="price ask">Call for price</div>`}
     <div class="stock ${p.available?"":"out"}">${p.available?"In stock":"Sold out, ask us"}</div></div><span class="view">View</span></div></div></a>`).join("")
-    :`<div class="empty">No parts match that search. <a href="#ask">Send us your rego or VIN and a photo of the old part</a>, or call 0481 309 893, and we'll find it for you.</div>`;
+    :`<div class="empty">No parts match that search. <a href="#ask">Send us your rego or VIN and a photo of the old part</a>, or call 03 8910 6648, and we'll find it for you.</div>`;
 }
 function totals(){
   const items=Object.entries(cart);
@@ -101,7 +101,7 @@ function renderCart(){
   if($("country"))$("country").value=cty;
   if($("pcRow"))$("pcRow").hidden=!(n&&!nz&&!quote); // satchel postage doesn't need it, but the delivery date does
   $("ship").textContent=!n?"—":quote?"Freight quoted, or free pickup":noNz?"Not available":ready?money(ship)+(nz?"":" or free pickup"):needPc?"Enter your postcode":sqBusy?"Checking…":"Couldn't check, call us";
-  if($("checkoutNote"))$("checkoutNote").textContent=noNz?sq.label+" 0481 309 893":nz?"Shipped to New Zealand by Australia Post International, tracked. Prices and postage are in Australian dollars. Any NZ import charges are paid by you. No account needed.":"Shipped by Australia Post. No account needed, and you can choose free pickup at checkout instead.";
+  if($("checkoutNote"))$("checkoutNote").textContent=noNz?sq.label+" 03 8910 6648":nz?"Shipped to New Zealand by Australia Post International, tracked. Prices and postage are in Australian dollars. Any NZ import charges are paid by you. No account needed.":"Shipped by Australia Post. No account needed, and you can choose free pickup at checkout instead.";
   $("total").textContent=money(sub+ship);
   if($("postcode")&&document.activeElement!==$("postcode"))$("postcode").value=pc;
   $("checkout").disabled=!n||(!quote&&!ready);
@@ -140,7 +140,7 @@ async function checkPost(v,auto){const f=$("postCheck"),out=$("postOut");if(!f)r
   pc=v;try{localStorage.setItem("vms-pc",pc)}catch(x){}renderCart();out.textContent="Checking with Australia Post…";
   const [ship,eta]=await Promise.all([fetch("/api/shipping",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:[{id:f.dataset.id,qty:1}],postcode:v,country:"AU"})}).then(async r=>{const j=await r.json();if(!r.ok||!(j.cents>0))throw new Error(j.error||"no price");return j}).catch(x=>({fail:String(x.message||x)})),getEta(v)]);
   const when=etaHtml(eta,v);
-  if(ship.fail){out.innerHTML=(when?when+"<br>":"")+"Couldn't check postage just now. Add it to the cart to see it, or call 0481 309 893.";T("postage_check_failed",{postcode:v,error:ship.fail.slice(0,120)});return}
+  if(ship.fail){out.innerHTML=(when?when+"<br>":"")+"Couldn't check postage just now. Add it to the cart to see it, or call 03 8910 6648.";T("postage_check_failed",{postcode:v,error:ship.fail.slice(0,120)});return}
   out.innerHTML=`<b>${money(ship.cents/100)}</b> to ${v} by Australia Post, tracked. Or free pickup in Melbourne.${when?"<br>"+when:""}`;
   if(!auto)T("postage_check",{postcode:v,cents:ship.cents,source:ship.source,eta:eta?eta.text:undefined})}
 on("postCheck","submit",e=>{e.preventDefault();const v=$("postPc").value.replace(/\D/g,"").slice(0,4);
@@ -154,10 +154,10 @@ on("toSearch","click",e=>{e.preventDefault();$("q").scrollIntoView({behavior:"sm
 // "Still not sure?" form: no server needed, it opens the customer's own SMS or email app with the message written for them
 on("askForm","submit",e=>{
   e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim();
-  const msg=`Hi VMS, can you check the right part for my truck?\nPart: ${v("part")}\nRego/VIN: ${v("truck")||"(not given)"}\nName: ${v("name")||"(not given)"}\nPhoto of the old part: (attach it to this message)`;
-  const how=(e.submitter&&e.submitter.value)||"sms";
+  const msg=`Hi VMS, can you check the right part for my truck?\nPart: ${v("part")}\nRego/VIN: ${v("truck")||"(not given)"}\nName: ${v("name")||"(not given)"}\nPhoto of the old part: (attach it to this email)`;
+  const how="email";
   T("ask_form",{how,part:v("part").slice(0,120),truck:v("truck").slice(0,40)||undefined,name:v("name").slice(0,60)||undefined});
-  location.href=how==="email"?`mailto:${f.dataset.email}?subject=${encodeURIComponent("Part check: "+v("part"))}&body=${encodeURIComponent(msg)}`:`sms:${f.dataset.phone}?&body=${encodeURIComponent(msg)}`;
+  location.href=`mailto:${f.dataset.email}?subject=${encodeURIComponent("Part check: "+v("part"))}&body=${encodeURIComponent(msg)}`;
 });
 on("openCart","click",()=>{$("drawer").hidden=false;T("cart_open",{items:Object.keys(cart).length,value:cartVal(),cart:cartSnap()})});
 on("country","change",e=>{cty=e.target.value==="NZ"?"NZ":"AU";try{localStorage.setItem("vms-cty",cty)}catch(x){}T("country",{country:cty});renderCart()});
@@ -176,7 +176,7 @@ on("checkout","click",async()=>{
     location.href=j.url;
   }catch(err){
     T("checkout_error",{error:String(err.message||err).slice(0,200),cart:cartSnap()});
-    $("checkoutNote").textContent="Checkout didn't open: "+err.message+". Please call or text 0481 309 893 and we'll take your order by phone.";
+    $("checkoutNote").textContent="Checkout didn't open: "+err.message+". Please call 03 8910 6648 and we'll take your order by phone.";
     b.disabled=false;b.textContent="Checkout";
   }
 });
@@ -191,7 +191,7 @@ Promise.all([fetch("/products.json").then(r=>r.json()),fetch("/api/stock",{cache
   P.forEach(p=>{if(p.id in left){p.maxQty=left[p.id];if(left[p.id]<=0){p.available=false;document.querySelectorAll(`a[href="/parts/${p.slug}/"] .stock`).forEach(e=>{e.className="stock out";e.textContent="Sold out, ask us"})}}});
   const pid=document.body.dataset.part,sp=pid&&P.find(x=>x.id===pid),sEl=document.querySelector(".info .stock");
   if(sp&&sEl&&sp.id in left){
-    if(!sp.available){sEl.className="stock out";sEl.textContent="Sold out, ask us";const b=$("pAdd");if(b){const n=document.createElement("p");n.className="note";n.innerHTML='This part is sold out online. Call or text <b><a href="tel:0481309893">0481 309 893</a></b> for a lead time.';b.replaceWith(n)}if($("stickyBuy"))$("stickyBuy").style.display="none";if($("postCheck"))$("postCheck").remove()}
+    if(!sp.available){sEl.className="stock out";sEl.textContent="Sold out, ask us";const b=$("pAdd");if(b){const n=document.createElement("p");n.className="note";n.innerHTML='This part is sold out online. Call <b><a href="tel:0389106648">03 8910 6648</a></b> for a lead time.';b.replaceWith(n)}if($("stickyBuy"))$("stickyBuy").style.display="none";if($("postCheck"))$("postCheck").remove()}
     else if(left[sp.id]<=3)sEl.textContent=left[sp.id]===1?"In stock, last one":`In stock, only ${left[sp.id]} left`;
   }
   Object.keys(cart).forEach(k=>{const {p}=parse(k);if(p&&p.maxQty&&cart[k]>p.maxQty)cart[k]=p.maxQty});
