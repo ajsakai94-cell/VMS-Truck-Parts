@@ -10,7 +10,7 @@
 //   Email (Resend):                 RESEND_API_KEY, with vmstruckparts.com.au verified in Resend
 // Replies always go to the shop's own phone and Gmail, never to the sending service.
 
-export const SHOP = { name: "VMS Truck Parts", phone: "0481 309 893", email: "vmstruckparts@gmail.com", from: "VMS Truck Parts <orders@vmstruckparts.com.au>", abn: "26 558 545 470" };
+export const SHOP = { name: "VMS Truck Parts", phone: "03 8910 6648", email: "vmstruckparts@gmail.com", from: "VMS Truck Parts <orders@vmstruckparts.com.au>", abn: "26 558 545 470" };
 
 const gatewayReady = env => !!(env.SMS_GATEWAY_URL && env.SMS_GATEWAY_USER && env.SMS_GATEWAY_PASS);
 export const smsReady = env => gatewayReady(env) || !!(env.CLICKSEND_USERNAME && env.CLICKSEND_API_KEY);
@@ -111,13 +111,13 @@ export async function sendEmail(env, to, subject, text, html) {
 
 // eta: optional estimated delivery text from delivery.js, e.g. "Tue 15 to Fri 18 Dec"
 export const thanksSms = (name, eta) =>
-  `Hi ${firstName(name)}, thank you for your order with ${SHOP.name}! We'll text you when it's shipped (or ready for pickup).${eta ? ` Estimated delivery: ${eta}.` : ""} Questions? Call or text ${SHOP.phone}.`;
+  `Hi ${firstName(name)}, thank you for your order with ${SHOP.name}! We'll text you when it's shipped (or ready for pickup).${eta ? ` Estimated delivery: ${eta}.` : ""} Questions? Call ${SHOP.phone}.`;
 
 export function trackingSms(name, tracking) {
   const list = trackingList(tracking);
-  if (list.length < 2) return `Hi ${firstName(name)}, your ${SHOP.name} order has been shipped. Australia Post tracking: ${list[0] || ""} ${trackUrl(list[0] || "")} Questions? Call or text ${SHOP.phone}.`;
+  if (list.length < 2) return `Hi ${firstName(name)}, your ${SHOP.name} order has been shipped. Australia Post tracking: ${list[0] || ""} ${trackUrl(list[0] || "")} Questions? Call ${SHOP.phone}.`;
   return `Hi ${firstName(name)}, your ${SHOP.name} order has been shipped in ${list.length} parcels. Australia Post tracking:\n` +
-    list.map((t, i) => `Parcel ${i + 1}: ${t} ${trackUrl(t)}`).join("\n") + `\nQuestions? Call or text ${SHOP.phone}.`;
+    list.map((t, i) => `Parcel ${i + 1}: ${t} ${trackUrl(t)}`).join("\n") + `\nQuestions? Call ${SHOP.phone}.`;
 }
 
 // ---- Emails: plain text plus a simple branded HTML version (inline styles, works in Gmail/Outlook/phones)
@@ -132,7 +132,7 @@ function layout(title, inner) {
 <tr><td style="padding:22px;font-size:15px;line-height:1.5">
 <h1 style="font-size:21px;margin:0 0 12px">${esc(title)}</h1>
 ${inner}
-<p style="margin:22px 0 0;color:#555">Questions about your order? Reply to this email, or call or text <a href="tel:+61481309893" style="color:#c8102e">${SHOP.phone}</a>.</p>
+<p style="margin:22px 0 0;color:#555">Questions about your order? Reply to this email, or call <a href="tel:+61389106648" style="color:#c8102e">${SHOP.phone}</a>.</p>
 </td></tr>
 <tr><td style="padding:14px 22px;background:#fafaf8;color:#777;font-size:12px">${SHOP.name} &middot; Mercedes-Benz Actros MP4 parts specialists &middot; <a href="https://vmstruckparts.com.au" style="color:#777">vmstruckparts.com.au</a></td></tr>
 </table></td></tr></table></body></html>`;
@@ -165,7 +165,7 @@ ${dest}
 
 ${o.pickup ? "We'll be in touch soon." : "We'll email and text you the Australia Post tracking number as soon as it's shipped."}${o.eta && !o.pickup ? `\nEstimated delivery: ${o.eta} (an estimate from Australia Post delivery times).` : ""}
 
-If anything isn't right, reply to this email or call or text ${SHOP.phone}.
+If anything isn't right, reply to this email or call ${SHOP.phone}.
 
 ${SHOP.name}
 vmstruckparts.com.au`;
@@ -200,7 +200,7 @@ ${intro}
 
 ${trackText}
 ${items && items.length ? "\nIn your order:\n" + items.map(i => `  ${i.qty} x ${i.name}`).join("\n") + "\n" : ""}
-Thanks for buying from us. If anything isn't right, reply to this email or call or text ${SHOP.phone}.
+Thanks for buying from us. If anything isn't right, reply to this email or call ${SHOP.phone}.
 
 ${SHOP.name}
 vmstruckparts.com.au`;
