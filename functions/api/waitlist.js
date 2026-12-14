@@ -61,7 +61,7 @@ async function inStock(env, products) {
 
 // ---- Messages
 export const alertSms = (p, t) =>
-  `${SHOP.name}: good news, the ${shortName(p)} is back in stock${p.price != null ? " (" + money(p.price) + ")" : ""}. Limited stock. Buy it here: ${buyUrl(p)} Questions? Call or text ${SHOP.phone}. Stop alerts: ${offUrl(t)}`;
+  `${SHOP.name}: good news, the ${shortName(p)} is back in stock${p.price != null ? " (" + money(p.price) + ")" : ""}. Limited stock. Buy it here: ${buyUrl(p)} Questions? Call ${SHOP.phone}. Stop alerts: ${offUrl(t)}`;
 
 export function alertEmail(p, t) {
   const subject = `Back in stock: ${shortName(p)}`;
@@ -73,7 +73,7 @@ You asked us to let you know. Stock is limited, so it's first in, first served.
 
 Buy it here: ${buyUrl(p)}
 
-Questions, or want to check it fits your truck? Reply to this email or call or text ${SHOP.phone}.
+Questions, or want to check it fits your truck? Reply to this email or call ${SHOP.phone}.
 
 ${SHOP.name}
 vmstruckparts.com.au
@@ -90,7 +90,7 @@ ${p.image ? `<p style="margin:0 0 12px"><img src="${esc(SITE + (p.thumb || p.ima
 ${p.price != null ? `<p style="margin:0 0 14px;font-size:19px;font-weight:700;color:#c8102e">${esc(money(p.price))}</p>` : ""}
 <p style="margin:0 0 16px">You asked us to let you know when it was back. Stock is limited, so it's first in, first served.</p>
 <p style="margin:0 0 18px"><a href="${esc(buyUrl(p))}" style="display:inline-block;background:#c8102e;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px">Buy it now</a></p>
-<p style="margin:0;color:#555">Want to check it fits your truck first? Reply to this email, or call or text <a href="tel:+61481309893" style="color:#c8102e">${SHOP.phone}</a>.</p>
+<p style="margin:0;color:#555">Want to check it fits your truck first? Reply to this email, or call <a href="tel:+61389106648" style="color:#c8102e">${SHOP.phone}</a>.</p>
 </td></tr>
 <tr><td style="padding:14px 22px;background:#fafaf8;color:#777;font-size:12px">${SHOP.name} &middot; Mercedes-Benz Actros MP4 parts specialists &middot; This is the only alert we'll send for this request. <a href="${esc(offUrl(t))}" style="color:#777">Stop alerts</a></td></tr>
 </table></td></tr></table></body></html>`;
@@ -165,10 +165,10 @@ async function optOut(env, t) {
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url), off = url.searchParams.get("off");
   if (off != null) {
-    if (!env.DB) return page("Something went wrong", `<p>Please call or text ${SHOP.phone} and we'll take you off the list.</p>`);
+    if (!env.DB) return page("Something went wrong", `<p>Please call ${SHOP.phone} and we'll take you off the list.</p>`);
     await ensure(env.DB);
     const row = /^[a-z0-9]{6,20}$/.test(off) && await env.DB.prepare("SELECT part, off_ts FROM waitlist WHERE token = ?").bind(off).first();
-    if (!row) return page("Link not found", `<p>This link has expired or isn't right. To stop alerts, call or text ${SHOP.phone}.</p>`);
+    if (!row) return page("Link not found", `<p>This link has expired or isn't right. To stop alerts, call ${SHOP.phone}.</p>`);
     if (row.off_ts) return page("You're off the list", "<p>We won't send you any more back-in-stock alerts.</p>");
     return page("Stop back-in-stock alerts?", `<p>Press the button and we won't text or email you about this part again.</p>
 <form method="post" action="/api/waitlist"><input type="hidden" name="off" value="${esc(off)}"><button style="font:inherit;font-weight:700;background:#c8102e;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer">Stop alerts</button></form>`);
@@ -187,13 +187,13 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let b = {};
   const form = /form/.test(request.headers.get("Content-Type") || "");
   try { b = form ? Object.fromEntries(await request.formData()) : await request.json(); } catch { return json({ error: "Bad request" }, 400); }
-  if (!env.DB) return form ? page("Something went wrong", `<p>Please call or text ${SHOP.phone}.</p>`) : json({ error: "Not available right now. Call or text " + SHOP.phone + "." }, 503);
+  if (!env.DB) return form ? page("Something went wrong", `<p>Please call ${SHOP.phone}.</p>`) : json({ error: "Not available right now. Call " + SHOP.phone + "." }, 503);
   await ensure(env.DB);
 
   // Opt-out (from the page above, or a fetch)
   if (b.off != null) {
     const row = /^[a-z0-9]{6,20}$/.test(String(b.off)) && await optOut(env, String(b.off));
-    if (form) return row ? page("You're off the list", "<p>Done. We won't send you any more back-in-stock alerts.</p>") : page("Link not found", `<p>To stop alerts, call or text ${SHOP.phone}.</p>`);
+    if (form) return row ? page("You're off the list", "<p>Done. We won't send you any more back-in-stock alerts.</p>") : page("Link not found", `<p>To stop alerts, call ${SHOP.phone}.</p>`);
     return row ? json({ ok: true }) : json({ error: "Link not found" }, 404);
   }
 
@@ -221,7 +221,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const ip = await hashIp(request.headers.get("CF-Connecting-IP") || "");
   const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM waitlist WHERE ip = ? AND ts > ?").bind(ip, Date.now() - 3600e3).first();
-  if (recent && recent.n >= 10) return json({ error: "Too many requests. Call or text " + SHOP.phone + " instead." }, 429);
+  if (recent && recent.n >= 10) return json({ error: "Too many requests. Call " + SHOP.phone + " instead." }, 429);
 
   // Already waiting for this part with the same mobile or email: update it instead of adding a second row
   const dup = await env.DB.prepare("SELECT id FROM waitlist WHERE part = ? AND sent_ts IS NULL AND off_ts IS NULL AND ((mobile IS NOT NULL AND mobile = ?) OR (email IS NOT NULL AND email = ?))").bind(p.id, mob, email).first();
