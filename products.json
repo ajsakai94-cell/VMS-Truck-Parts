@@ -1488,6 +1488,103 @@
    ]
   },
   {
+   "id": "cab-step-tread",
+   "slug": "cab-step-tread-mp4-actros",
+   "name": "Cab Step Tread",
+   "cat": "Cab",
+   "price": 34.77,
+   "available": false,
+   "sku": "VMS-C08",
+   "image": "",
+   "oem": [
+    "A 960 666 22 28"
+   ],
+   "cross": [],
+   "specs": [
+    [
+     "Replaces",
+     "OE A 960 666 22 28 step tread (foot board)"
+    ],
+    [
+     "Material",
+     "ASA plastic (UV and heat resistant)"
+    ],
+    [
+     "Fits",
+     "Either side, left or right"
+    ],
+    [
+     "Size",
+     "Approx. 337 x 140 x 19 mm, same shape as the original"
+    ],
+    [
+     "Mounting",
+     "Two bolt holes, uses your existing bolts"
+    ],
+    [
+     "Sold as",
+     "Each"
+    ]
+   ],
+   "tags": [
+    "step tread",
+    "cab step",
+    "step plate",
+    "foot board",
+    "footboard",
+    "step pad",
+    "entry step",
+    "cab entry step",
+    "step insert",
+    "truck step",
+    "Actros step tread"
+   ],
+   "keywords": [
+    "cab",
+    "body parts",
+    "exterior",
+    "step",
+    "steps",
+    "stair",
+    "tread",
+    "foot step",
+    "footstep",
+    "anti-slip",
+    "non-slip",
+    "grip",
+    "broken step",
+    "cracked step",
+    "9606662228",
+    "A9606662228",
+    "960 666 22 28",
+    "4.66611",
+    "1000098",
+    "1810 0756",
+    "83150",
+    "Trittplatte",
+    "Trittstufe",
+    "Arocs",
+    "Antos"
+   ],
+   "desc": "Cab step tread for the Mercedes-Benz Actros MP4, to replace OE A 960 666 22 28. The plastic treads on the cab steps crack and wear smooth, and a broken one makes climbing in and out of the cab risky. This one is made from ASA, a tough outdoor plastic that stands up to sun, heat and diesel. It has the same shape as the original with a raised grip pattern and two bolt holes, so it bolts on with your existing bolts on either side. Make sure it sits flat and is bolted down tight before you stand on it. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old tread or email us your VIN and we'll confirm.",
+   "brand": "VMS",
+   "mpn": "VMS-C08",
+   "identifierExists": false,
+   "condition": "new",
+   "fits": {
+    "models": [
+     "MP4"
+    ],
+    "engines": []
+   },
+   "satchel": "small",
+   "kg": 0.3,
+   "pairsWith": [
+    "side-marker-light",
+    "small-mirror-cover"
+   ]
+  },
+  {
    "id": "viscous-fan-clutch",
    "slug": "viscous-fan-clutch-mp4-mp5-actros",
    "name": "Viscous Fan Clutch",
