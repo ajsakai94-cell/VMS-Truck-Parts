@@ -1488,9 +1488,9 @@
    ]
   },
   {
-   "id": "cab-step-tread",
-   "slug": "cab-step-tread-mp4-actros",
-   "name": "Cab Step Tread",
+   "id": "foot-step-cover",
+   "slug": "foot-step-cover-mp4-actros",
+   "name": "Foot Step Cover",
    "cat": "Cab",
    "price": 34.77,
    "available": false,
@@ -1503,7 +1503,7 @@
    "specs": [
     [
      "Replaces",
-     "OE A 960 666 22 28 step tread (foot board)"
+     "OE A 960 666 22 28 foot step cover (foot board)"
     ],
     [
      "Material",
@@ -1536,8 +1536,11 @@
     "entry step",
     "cab entry step",
     "step insert",
+    "foot step cover",
+    "step cover",
+    "step tread cover",
     "truck step",
-    "Actros step tread"
+    "Actros step cover"
    ],
    "keywords": [
     "cab",
@@ -1552,7 +1555,7 @@
     "anti-slip",
     "non-slip",
     "grip",
-    "broken step",
+    "broken step cover",
     "cracked step",
     "9606662228",
     "A9606662228",
@@ -1566,7 +1569,7 @@
     "Arocs",
     "Antos"
    ],
-   "desc": "Cab step tread for the Mercedes-Benz Actros MP4, to replace OE A 960 666 22 28. The plastic treads on the cab steps crack and wear smooth, and a broken one makes climbing in and out of the cab risky. This one is made from ASA, a tough outdoor plastic that stands up to sun, heat and diesel. It has the same shape as the original with a raised grip pattern and two bolt holes, so it bolts on with your existing bolts on either side. Make sure it sits flat and is bolted down tight before you stand on it. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old tread or email us your VIN and we'll confirm.",
+   "desc": "Foot step cover for the Mercedes-Benz Actros MP4 cab steps, to replace OE A 960 666 22 28. The plastic covers on the cab steps crack, break and wear smooth, and a broken one makes climbing in and out of the cab risky. This one is made from ASA, a tough outdoor plastic that stands up to sun, heat and diesel. It has the same shape as the original with a raised grip pattern and two bolt holes, so it bolts on with your existing bolts on either side. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old cover or email us your VIN and we'll confirm.",
    "brand": "VMS",
    "mpn": "VMS-C08",
    "identifierExists": false,
