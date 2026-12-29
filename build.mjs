@@ -166,6 +166,7 @@ const pic = (p, cls = "") => p.image
   ? `<img src="${esc(cls === "big" ? p.image : (p.thumb || p.image))}" alt="${esc(p.name)}${truckPart(p) ? " to suit Mercedes-Benz Actros MP4 / MP5" : WORKSHOP}" width="${cls === "big" ? 1000 : 400}" height="${cls === "big" ? 1000 : 400}"${cls === "big" ? ' fetchpriority="high"' : cls === "first" ? "" : ' loading="lazy"'}>`
   : `<span class="noimg">${esc(p.cat)}</span>`;
 const picBig = p => pic(p, "big") + (p.image && p.illustration ? `<p class="illus">Illustration – actual part may vary</p>` : "");
+const picNote = p => p.image && p.imageNote ? `<p class="illus">${esc(p.imageNote)}</p>` : "";
 
 const priceHtml = p => p.price != null ? `<div class="price">${money(p.price)}</div>` : `<div class="price ask">Call for price</div>`;
 const stockHtml = p => `<div class="stock ${p.available ? "" : "out"}">${p.available ? "In stock" : "Sold out, ask us"}</div>`;
@@ -218,7 +219,7 @@ function partPage(p) {
   ].filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
   const body = `${crumbs([[HOME, "/"], [p.cat, catUrl(p.cat)], [p.name, ""]])}
 ${p.bundle && canBuy ? kitPdp(p, spec, shipNote) : `<article class="pdp">
-  <div class="pic big">${picBig(p)}</div>
+  <div class="pic big">${picBig(p)}</div>${picNote(p)}
   <div class="info">
     <h1>${esc(p.name)} <small>${truckPart(p) ? "to suit Mercedes-Benz Actros MP4 / MP5" : WORKSHOP.trim()}</small></h1>
     <span class="pn">${p.oem.length ? "OE " + esc(p.oem[0]) + " · " : ""}Part no. ${esc(p.sku)}</span>
@@ -322,7 +323,7 @@ function kitPdp(p, spec, shipNote) {
 ${p.options ? kitOptions(p) : ""}    <button class="primary" type="button" id="pAdd">Add to cart</button>
     ${postCheckHtml(p, postNote)}
   </div>
-  <div class="pic big">${picBig(p)}</div>
+  <div class="pic big">${picBig(p)}</div>${picNote(p)}
   <div class="info">
     <h2 class="sec">What's in the box</h2>
     <ul class="inbox">${items.map(x => swapIds(p).includes(x.id) ? `<li><span><a href="${partUrl(x)}">${esc(x.name)}</a> or <a href="${partUrl(byId(swapIds(p).find(i => i !== x.id)))}">slim base</a><small class="pickhint">your choice, picked above</small></span><span class="mono">${swapIds(p).map(i => byId(i)).map(o => "OE " + esc(o.oem[0])).join("<br>")}</span><span class="each">${money(x.price)}</span></li>` : `<li><a href="${partUrl(x)}">${esc(x.name)}</a><span class="mono">${x.oem[0] ? "OE " + esc(x.oem[0]) : ""}${x.cross[0] ? `<br>${esc(x.cross[0])}` : ""}</span><span class="each">${money(x.price)}</span></li>`).join("")}
