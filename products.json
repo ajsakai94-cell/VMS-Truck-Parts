@@ -1772,9 +1772,7 @@
    "sku": "VMS-C11",
    "oem": [
     "A 960 885 24 74",
-    "A 960 885 25 74",
-    "A 960 885 24 54",
-    "A 960 885 25 54"
+    "A 960 885 25 74"
    ],
    "options": [
     "Driver's side (RH) A 960 885 25 74",
@@ -1784,7 +1782,7 @@
    "specs": [
     [
      "Replaces",
-     "OE A 960 885 24 74 (LH) / A 960 885 25 74 (RH), also listed as 24 54 / 25 54"
+     "OE A 960 885 24 74 (LH) / A 960 885 25 74 (RH)"
     ],
     [
      "Position",
@@ -1829,16 +1827,10 @@
     "9608852574",
     "A9608852574",
     "960 885 25 74",
-    "9608852454",
-    "A9608852454",
-    "960 885 24 54",
-    "9608852554",
-    "A9608852554",
-    "960 885 25 54",
     "Arocs",
     "Antos"
    ],
-   "desc": "End cap for the lower grille insert on the front of the Mercedes-Benz Actros MP4. Replaces OE A 960 885 24 74 (LH) and A 960 885 25 74 (RH), also listed as A 960 885 24 54 / 25 54. It has two mounting holes and fits in place of a cracked or missing cap. Pick driver's side (RH) or passenger side (LH) when you order. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old part or email us your VIN and we'll confirm.",
+   "desc": "End cap for the lower grille insert on the front of the Mercedes-Benz Actros MP4. Replaces OE A 960 885 24 74 (LH) and A 960 885 25 74 (RH). It has two mounting holes and fits in place of a cracked or missing cap. Pick driver's side (RH) or passenger side (LH) when you order. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old part or email us your VIN and we'll confirm.",
    "pairsWith": [
     "grille-cover",
     "fog-lamp-cover"
