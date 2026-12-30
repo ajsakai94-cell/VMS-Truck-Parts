@@ -69,14 +69,9 @@ Every part VMS Truck Parts lists, by category. Each line: part name and link, wh
 - [LED Tail Light (Rear Combination Lamp)](https://vmstruckparts.com.au/parts/led-tail-light-mp4-mp5-actros/): MP4 / MP5 Mercedes-Benz Actros. OE A 003 544 32 03, A 003 544 34 03. Cross-ref Convoy 11677EH. $249.00 AUD, in stock.
 - [Main Mirror Cover (Long)](https://vmstruckparts.com.au/parts/long-mirror-cover-mp4-mp5-actros/): MP4 / MP5 Mercedes-Benz Actros. OE A 960 811 06 07, A 960 811 07 07. $69.00 AUD, in stock.
 - [Side Marker Light (Amber Clearance Lamp)](https://vmstruckparts.com.au/parts/side-marker-clearance-light-amber-mp4-mp5-actros/): MP4 / MP5 Mercedes-Benz Actros. $24.77 AUD, in stock.
-- [Cab Wiring Box Cover](https://vmstruckparts.com.au/parts/cab-wiring-box-cover-mp4-actros/): MP4 Mercedes-Benz Actros. OE A 960 540 06 80. $34.77 AUD, sold out (ask for lead time).
 - [Driver's Door Switch Panel](https://vmstruckparts.com.au/parts/driver-door-switch-panel-mp4-actros/): MP4 Mercedes-Benz Actros. OE A 960 545 12 13, A 960 545 08 13, A 960 545 09 13. $189.00 AUD, sold out (ask for lead time).
 - [Exterior Sun Visor, Big Cab (Windscreen Visor)](https://vmstruckparts.com.au/parts/sun-visor-mp4-actros/): MP4 Mercedes-Benz Actros. OE A 960 811 01 10, A 960 811 23 10. $395.00 AUD, sold out (ask for lead time).
 - [Fog Light Surround](https://vmstruckparts.com.au/parts/fog-light-surround-mp4-actros/): MP4 Mercedes-Benz Actros. OE A 960 885 38 74, A 960 885 39 74. Cross-ref PACOL MER-HB-001L (LH), DT Spare Parts 4.67449 (LH). $59.00 AUD, sold out (ask for lead time).
-- [Lower Grille Cover](https://vmstruckparts.com.au/parts/lower-grille-cover-mp4-actros/): MP4 Mercedes-Benz Actros. OE A 961 885 03 53, A 961 885 04 53. Cross-ref DT Spare Parts 4.67937 (LH), AUGER 84374 (LH), SAMPA 1810 0867 (LH). $29.77 AUD, sold out (ask for lead time).
-- [Lower Grille End Cap](https://vmstruckparts.com.au/parts/lower-grille-end-cap-mp4-actros/): MP4 Mercedes-Benz Actros. OE A 960 885 24 74, A 960 885 25 74. $34.77 AUD, sold out (ask for lead time).
-- [Step Access Cover](https://vmstruckparts.com.au/parts/step-access-cover-mp4-actros/): MP4 Mercedes-Benz Actros. OE A 960 666 06 05. $34.77 AUD, sold out (ask for lead time).
-- [Upper Grille Cover](https://vmstruckparts.com.au/parts/upper-grille-cover-mp4-actros/): MP4 Mercedes-Benz Actros. OE A 961 885 05 53, A 961 885 06 53. $29.77 AUD, sold out (ask for lead time).
 
 ## Workshop
 
