@@ -1624,7 +1624,7 @@
    "specs": [
     [
      "Replaces",
-     "OE A 960 666 06 05 step access cover (step plug)"
+     "OE A 960 666 06 05 step access cover (maintenance flap in the cab step)"
     ],
     [
      "Fits",
@@ -1643,7 +1643,11 @@
     "small step plate",
     "step panel cover",
     "cab step cover",
-    "step blanking cover"
+    "step blanking cover",
+    "step flap",
+    "maintenance flap",
+    "step access flap",
+    "footstep cover"
    ],
    "keywords": [
     "cab",
@@ -1682,26 +1686,27 @@
    },
    "satchel": "small",
    "id": "fog-lamp-cover",
-   "slug": "fog-lamp-blanking-cover-mp4-actros",
-   "name": "Fog Lamp Blanking Cover",
+   "slug": "fog-lamp-cover-mp4-actros",
+   "name": "Fog Lamp Cover",
    "price": 59,
    "sku": "VMS-C10",
    "oem": [
-    "A 961 885 58 74"
+    "A 961 885 58 74",
+    "A 961 885 59 74"
    ],
    "options": [
-    "Driver's side (RH)",
+    "Driver's side (RH) A 961 885 59 74",
     "Passenger side (LH) A 961 885 58 74"
    ],
    "kg": 0.4,
    "specs": [
     [
      "Replaces",
-     "OE A 961 885 58 74 (LH) fog lamp cover"
+     "OE A 961 885 58 74 (LH) / A 961 885 59 74 (RH) fog lamp cover"
     ],
     [
      "Position",
-     "Front bumper, fog lamp opening on trucks without fog lamps"
+     "Front bumper, around the fog lamp"
     ],
     [
      "Fits",
@@ -1715,9 +1720,6 @@
    "tags": [
     "fog lamp cover",
     "fog light cover",
-    "fog lamp blank",
-    "fog light blanking cover",
-    "fog lamp blanking plate",
     "bumper fog lamp cover",
     "fog light surround",
     "fog lamp trim"
@@ -1736,9 +1738,12 @@
     "A9618855874",
     "961 885 58 74",
     "Arocs",
-    "Antos"
+    "Antos",
+    "9618855974",
+    "A9618855974",
+    "961 885 59 74"
    ],
-   "desc": "Fog lamp blanking cover for the front bumper of the Mercedes-Benz Actros MP4, for trucks without fog lamps. Replaces OE A 961 885 58 74 on the passenger side (LH). Sitting low on the bumper, these covers get cracked or knocked out by stones, kerbs and scrub. Pick driver's side (RH) or passenger side (LH) when you order. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old part or email us your VIN and we'll confirm.",
+   "desc": "Fog lamp cover for the front bumper of the Mercedes-Benz Actros MP4, to replace OE A 961 885 58 74 (passenger side, LH) or A 961 885 59 74 (driver's side, RH). Sitting low on the bumper, these covers get cracked or knocked out by stones, kerbs and scrub. Pick driver's side (RH) or passenger side (LH) when you order. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old part or email us your VIN and we'll confirm.",
    "pairsWith": [
     "lower-grille-end-cap",
     "side-marker-light"
@@ -1856,8 +1861,8 @@
    },
    "satchel": "small",
    "id": "grille-cover",
-   "slug": "grille-cover-mp4-actros",
-   "name": "Grille Cover",
+   "slug": "upper-grille-cover-mp4-actros",
+   "name": "Upper Grille Cover",
    "price": 29.77,
    "sku": "VMS-C12",
    "oem": [
@@ -1875,6 +1880,10 @@
      "OE A 961 885 05 53 (LH) / A 961 885 06 53 (RH)"
     ],
     [
+     "Position",
+     "Upper corner of the radiator grille, cover grille insert"
+    ],
+    [
      "Fits",
      "Driver's side (RH) or passenger side (LH), pick your side"
     ],
@@ -1889,7 +1898,12 @@
     "grille trim",
     "front grille cover",
     "grille side cover",
-    "radiator grille cover"
+    "radiator grille cover",
+    "upper grille cover",
+    "grille frame",
+    "cover grille",
+    "grille insert",
+    "Abdeckgitter"
    ],
    "keywords": [
     "cab",
@@ -1907,7 +1921,7 @@
     "Arocs",
     "Antos"
    ],
-   "desc": "Grille cover for the front of the Mercedes-Benz Actros MP4, to replace OE A 961 885 05 53 (LH) or A 961 885 06 53 (RH). Pick driver's side (RH) or passenger side (LH) when you order. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old part or email us your VIN and we'll confirm.",
+   "desc": "Upper grille cover (cover grille insert) for the top corner of the radiator grille on the Mercedes-Benz Actros MP4, to replace OE A 961 885 05 53 (passenger side, LH) or A 961 885 06 53 (driver's side, RH). Pick driver's side (RH) or passenger side (LH) when you order. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old part or email us your VIN and we'll confirm.",
    "pairsWith": [
     "lower-grille-cover",
     "lower-grille-end-cap"
@@ -1918,7 +1932,11 @@
    "cat": "Cab",
    "available": false,
    "image": "",
-   "cross": [],
+   "cross": [
+    "DT Spare Parts 4.67937 (LH)",
+    "AUGER 84374 (LH)",
+    "SAMPA 1810 0867 (LH)"
+   ],
    "brand": "VMS",
    "identifierExists": false,
    "condition": "new",
@@ -1942,11 +1960,19 @@
     "Driver's side (RH) A 961 885 04 53",
     "Passenger side (LH) A 961 885 03 53"
    ],
-   "kg": 0.15,
+   "kg": 0.05,
    "specs": [
     [
      "Replaces",
      "OE A 961 885 03 53 (LH) / A 961 885 04 53 (RH)"
+    ],
+    [
+     "Position",
+     "Lower radiator grille, front"
+    ],
+    [
+     "Size",
+     "Approx. 235 x 55 x 35 mm"
     ],
     [
      "Fits",
@@ -1980,7 +2006,13 @@
     "A9618850453",
     "961 885 04 53",
     "Arocs",
-    "Antos"
+    "Antos",
+    "4.67937",
+    "467937",
+    "84374",
+    "1810 0867",
+    "18100867",
+    "Frontgitter unten"
    ],
    "desc": "Lower grille cover for the front of the Mercedes-Benz Actros MP4, to replace OE A 961 885 03 53 (LH) or A 961 885 04 53 (RH). Pick driver's side (RH) or passenger side (LH) when you order. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old part or email us your VIN and we'll confirm.",
    "pairsWith": [
@@ -2029,7 +2061,9 @@
     "cab wiring cover",
     "wiring loom cover",
     "electrical box cover",
-    "cable cover"
+    "cable cover",
+    "connector housing cover",
+    "cab connector cover"
    ],
    "keywords": [
     "cab",
@@ -2044,7 +2078,8 @@
     "A9605400680",
     "960 540 06 80",
     "Arocs",
-    "Antos"
+    "Antos",
+    "connector housing"
    ],
    "desc": "Cover for the cab wiring box (harness cover) on the Mercedes-Benz Actros MP4, to replace OE A 960 540 06 80. Replace a cracked or lost cover to keep dirt and water off the wiring. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old part or email us your VIN and we'll confirm.",
    "mpn": "VMS-C14"
