@@ -83,7 +83,7 @@ const ORG_FULL = { ...ORG, alternateName: ["VMS", "vmstruckparts.com.au"], descr
   knowsAbout: ["Mercedes-Benz Actros MP4", "Mercedes-Benz Actros MP5", "OM471 engine", "OM473 engine", "Actros truck filters", "Actros brake pads", "Actros cooling parts", "Mercedes-Benz OE part numbers"],
   contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: TEL, email: C.email, areaServed: "AU", availableLanguage: "en",
     ...(C.hours ? { hoursAvailable: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "07:00", closes: "18:00" }, { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "07:00", closes: "12:00" }] } : {}) },
-  hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "AU", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30, returnMethod: "https://schema.org/ReturnByMail", url: SITE.url + "/policies.html#returns" } };
+  hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "AU", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility", url: SITE.url + "/policies#returns" } };
 
 function layout({ title, desc, path, body, part = "", image = "", type = "website", jsonld = [] }) {
   const og = path ? `<meta property="og:type" content="${type}">
@@ -127,7 +127,7 @@ ${body}
   <div><b>${esc(SITE.name)}</b><span>${esc(SITE.region)}</span><span>${esc(C.phone)}</span><span>${esc(C.email)}</span></div>
   <div><b>Shop</b><a href="/">All Actros MP4 &amp; MP5 parts</a>${Object.entries(CATS).filter(([k]) => products.some(p => p.cat === k)).map(([k, v]) => `<a href="/${v.path}/">${esc(k)}</a>`).join("")}<a href="/om471-parts/">OM471 parts</a><a href="/om473-parts/">OM473 parts</a></div>
   <div><b>Guides</b>${GUIDES.slice(0, 6).map(g => `<a href="${g.path}">${esc(g.short)}</a>`).join("")}<a href="/guides/">All guides</a></div>
-  <div><b>Help</b><a href="/about/">About us</a><a href="/#faq">FAQ</a><a href="/policies.html#shipping">Shipping</a><a href="/policies.html#returns">Returns and refunds</a><a href="/policies.html#privacy">Privacy</a><a href="/policies.html#terms">Terms</a></div>
+  <div><b>Help</b><a href="/about/">About us</a><a href="/#faq">FAQ</a><a href="/delivery/">Delivery times</a><a href="/policies#shipping">Shipping</a><a href="/policies#returns">Returns and refunds</a><a href="/policies#privacy">Privacy</a><a href="/policies#terms">Terms</a></div>
   <p class="legal">VMS Truck Parts is an independent parts supplier, not affiliated with Mercedes-Benz or Daimler Truck. Mercedes-Benz and Actros are their owners' trademarks, used only to show which trucks our parts suit. OE numbers are for reference.</p>
 </div></footer>
 
@@ -194,7 +194,7 @@ function partPage(p) {
   const oe = p.oem[0] ? ` ${p.oem[0]}` : "";
   const eng = p.fits.engines.length && !/OM47\d/.test(p.name) ? ` ${p.fits.engines.join("/")}` : "";
   // Google title: plain part name, then fitment, then OE number, then price
-  const title = `${p.name}${p.titleExtra ? " (" + p.titleExtra + ")" : ""}${truckPart(p) ? " for Mercedes Actros MP4/MP5" + eng : " for Truck Workshops, Actros MP4/MP5 Servicing"}${p.oem[0] ? " – OE " + p.oem[0] : ""}${p.price != null ? " | " + shortMoney(p.price) + (p.available ? " In Stock" : "") : ""} | ${SITE.name}`;
+  const title = `${p.name}${p.titleExtra ? " (" + p.titleExtra + ")" : ""}${truckPart(p) ? " for Mercedes Actros MP4/MP5" + eng : " for Truck Workshops & Fleets"}${p.oem[0] ? " – OE " + p.oem[0] : ""}${p.price != null ? " | " + shortMoney(p.price) + (p.available ? " In Stock" : "") : ""} | ${SITE.name}`;
   const desc = `${p.available && p.price != null ? "In stock, " + shortMoney(p.price) + ". " : p.available ? "In stock. " : ""}${p.name}${truckPart(p) ? " for the Mercedes-Benz Actros MP4 / MP5" + (eng ? " (" + eng.trim() + ")" : "") : WORKSHOP}.${p.oem.length ? " Replaces OE " + p.oem.slice(0, 3).join(", ") + "." : ""} ${p.freightQuote ? "Freight quoted, or free pickup in Melbourne." : `Shipped Australia-wide from ${SITE.region.split(",")[0]}.`}${truckPart(p) ? " Send us your VIN and we'll check it fits." : ""}`;
   const canBuy = p.available && p.price != null;
   const shipNote = p.freightQuote
@@ -231,7 +231,7 @@ ${p.specs ? `    <p><b>At a glance:</b></p><ul class="kit">${p.specs.map(([k, v]
       : `<p class="note">${p.available ? "Call for a price" : "This part is sold out online"}. Call <b><a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a></b> or email <b>${esc(C.email)}</b> for a price and lead time.</p>`}
     ${truckPart(p) ? `<p class="note">Not sure it fits? Email your VIN to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll check before you pay.</p>` : ""}
     <dl>${spec}</dl>
-    <details><summary>Shipping and returns</summary><p>${shipNote} Unused parts can be returned within 30 days. <a href="/policies.html#shipping">Shipping</a> · <a href="/policies.html#returns">Returns</a></p></details>
+    <details><summary>Shipping and returns</summary><p>${shipNote} Unused parts can be returned within 30 days. <a href="/policies#shipping">Shipping</a> · <a href="/policies#returns">Returns</a></p></details>
   </div>
 </article>${canBuy ? `\n<div class="stickybuy" id="stickyBuy" hidden><div><b>${money(p.price)}</b>${p.available ? "<span>In stock</span>" : ""}</div><button class="primary" type="button" id="stickyAdd">Add to cart</button></div>` : ""}`}
 ${partFaqHtml(p, shipNote)}
@@ -260,7 +260,7 @@ ${guidesFor(p).length ? `<section class="block"><h2 class="sec">Guides for this 
       } }),
       hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "AU",
         returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 30,
-        returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnShippingFees" },
+        returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility" },
     } } : {}),
   };
   // Part numbers up front: unspaced OE in the title, OE + top cross-refs at the start of the description,
@@ -347,7 +347,7 @@ ${p.options ? kitOptions(p) : ""}    <button class="primary" type="button" id="p
     </ul>
     <p class="desc">${esc(p.desc)}</p>
     <dl>${spec}</dl>
-    <details><summary>Shipping and returns</summary><p>${shipNote} Unused parts can be returned within 30 days. <a href="/policies.html#shipping">Shipping</a> · <a href="/policies.html#returns">Returns</a></p></details>
+    <details><summary>Shipping and returns</summary><p>${shipNote} Unused parts can be returned within 30 days. <a href="/policies#shipping">Shipping</a> · <a href="/policies#returns">Returns</a></p></details>
   </div>
 </article>
 <div class="stickybuy" id="stickyBuy" hidden><div><b>${money(p.price)}</b>${save > 0 ? `<span>Save ${money(save)}</span>` : ""}</div><button class="primary" type="button" id="stickyAdd">Add to cart</button></div>`;
@@ -432,6 +432,7 @@ function partFaq(p, shipNote) {
   const qa = [];
   if (truckPart(p)) qa.push([`Will the ${nm} fit my Actros?`,
     `This part suits ${truck}${eng}.${p.oem.length ? ` It replaces Mercedes-Benz OE ${p.oem.join(", ")}, so the easiest check is the number on your old part.` : ""} If you're not sure, email your VIN or rego to ${C.email} or call ${C.phone} and we'll confirm it fits before you pay.`]);
+  if (Array.isArray(p.faq)) qa.push(...p.faq);
   if (p.oem.length) qa.push([`What is the Mercedes-Benz part number for the ${nm}${forTruck}?`,
     `OE ${p.oem.join(", ")}. ${p.oem.length > 1 ? "These are alternative or superseded numbers for the same part. " : ""}It's also written as ${p.oem.slice(0, 3).flatMap(n => oeForms(n).slice(1, 3)).join(", ")}.`]);
   if (p.cross.length) qa.push([`What are the aftermarket equivalents?`,
@@ -656,7 +657,7 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 </ul>`; } },
 
   { path: "/guides/actros-mp4-losing-coolant/", short: "MP4 losing coolant", updated: "2026-11-26",
-    title: "Actros MP4 Losing Coolant? What to Check First",
+    title: "Actros MP4 Losing Coolant or Running Hot? 7 Causes to Check, in Order",
     desc: "The usual reasons an Actros MP4 / MP5 loses coolant or runs hot, in the order to check them: expansion tank, cap, hoses, radiator, water pump, EGR cooler and fan clutch.",
     blurb: "The usual causes, in the order to check them, from cheap to expensive.",
     parts: ["expansion-tank", "top-radiator-hose", "radiator", "viscous-fan-clutch"],
@@ -891,8 +892,8 @@ ${mp4only.map(p => `<tr><td>${link(p)}</td><td>${mono(p.oem.slice(0, 2))}</td><t
 <p>Doing a full service? The <a href="${partUrl(kit)}">service filter kit</a> includes both fuel filters plus the oil, air and cabin filters for ${money(kit.price)}.</p>`; } },
 
   { path: "/guides/actros-mp4-cabin-filter-replacement/", short: "How to replace the cabin filter", updated: "2026-12-09",
-    title: "How to Replace the Cabin Filter on an Actros MP4 / MP5",
-    desc: "How to replace the cabin pollen filter (A 960 830 02 18, MAHLE LA 1006) on a Mercedes-Benz Actros MP4 / MP5: when to change it, step by step, and the carbon filter alternative.",
+    title: "Actros MP4 / MP5 Cabin Filter: Where It Is, Part Number and How to Replace It",
+    desc: "Where the cabin pollen filter is on a Mercedes-Benz Actros MP4 / MP5, the part number (A 960 830 02 18, MAHLE LA 1006), when to change it and how, step by step, plus the carbon filter option.",
     blurb: "Weak air con or a musty smell? Swap the cabin filter in minutes.",
     parts: ["cabin-filter", "service-kit"],
     faq: [
@@ -978,7 +979,7 @@ ${faqBlock(g.faq)}${parts.length ? `<section class="block"><h2 class="sec">Parts
   const article = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: SITE.url + g.path, mainEntityOfPage: SITE.url + g.path, inLanguage: "en-AU",
     author: { "@id": ORG["@id"] }, publisher: { "@id": ORG["@id"] }, ...(g.updated ? { datePublished: g.updated, dateModified: g.updated } : {}),
     about: [{ "@type": "Thing", name: "Mercedes-Benz Actros MP4" }, { "@type": "Thing", name: "Mercedes-Benz Actros MP5" }],
-    ...(parts.length ? { mentions: parts.map(p => ({ "@type": "Product", name: p.name, url: SITE.url + partUrl(p) })) } : {}) };
+    ...(parts.length ? { mentions: parts.map(p => ({ "@type": "Thing", name: p.name, url: SITE.url + partUrl(p) })) } : {}) };
   return layout({ title: `${g.title} | ${SITE.name}`, desc: g.desc, path: g.path, body, type: "article",
     jsonld: [{ ...ORG, "@context": "https://schema.org" }, article, crumbLd([[HOME, "/"], GUIDES_CRUMB, [g.short, g.path]]), ...(g.faq.length ? [faqSchema(g.faq)] : [])] });
 }
@@ -1033,6 +1034,54 @@ ${ld({ "@context": "https://schema.org", "@graph": [ORG_FULL, { "@type": "WebSit
   return versionAssets(html);
 }
 
+// ---- Delivery page: real Australia Post transit times from our dispatch postcode, satchel prices, what fits.
+// Times were read from /api/delivery (Australia Post PAC "delivery_time", Parcel Post) on DELIVERY_CHECKED. Re-check now and then.
+const DELIVERY_CHECKED = "2 January 2027";
+const DELIVERY_TIMES = [
+  ["Capital cities", [["Melbourne", "3000", [1, 2]], ["Sydney", "2000", [2, 3]], ["Canberra", "2600", [2, 3]], ["Adelaide", "5000", [2, 3]], ["Brisbane", "4000", [3, 4]], ["Hobart", "7000", [3, 4]], ["Perth", "6000", [4, 5]], ["Darwin", "0800", [6, 7]]]],
+  ["Regional Victoria and New South Wales", [["Ballarat", "3350", [2, 3]], ["Bendigo", "3550", [2, 3]], ["Mildura", "3500", [2, 3]], ["Newcastle", "2300", [3, 5]], ["Wagga Wagga", "2650", [3, 5]], ["Bathurst", "2795", [3, 5]], ["Dubbo", "2830", [3, 5]]]],
+  ["Regional Queensland", [["Toowoomba", "4350", [4, 5]], ["Rockhampton", "4700", [4, 5]], ["Emerald", "4720", [4, 5]], ["Townsville", "4810", [6, 8]], ["Cairns", "4870", [6, 8]]]],
+  ["Regional SA, WA, NT and Tasmania", [["Mount Gambier", "5290", [4, 5]], ["Launceston", "7250", [3, 4]], ["Alice Springs", "0870", [5, 6]], ["Kalgoorlie", "6430", [6, 8]], ["Karratha", "6714", [8, 11]], ["Port Hedland", "6721", [8, 11]]]],
+];
+const daysText = ([a, b]) => a === b ? `${a} business day${a > 1 ? "s" : ""}` : `${a} to ${b} business days`;
+function deliveryPage() {
+  const sizes = Object.entries(SHIP.satchels);
+  const inSize = k => products.filter(p => !p.bundle && !Array.isArray(p.pack)).filter(p => p.satchel === k || (Array.isArray(p.satchel) && p.satchel.length === 1 && p.satchel[0] === k)).slice(0, 4);
+  const faq = [
+    ["How long does delivery take to Perth?", `Usually ${daysText(DELIVERY_TIMES[0][1].find(r => r[0] === "Perth")[2])} by Australia Post Parcel Post after the day we post it, going by Australia Post's own estimate for 6000.`],
+    ["How long does delivery take to Brisbane or regional Queensland?", `Brisbane is usually ${daysText([3, 4])}. Toowoomba, Rockhampton and Emerald are usually 4 to 5, and Townsville and Cairns 6 to 8 business days after we post it.`],
+    ["When do you post orders?", "Orders paid before 12pm (Melbourne time) on a weekday usually ship the same day. Later orders, and weekend and public holiday orders, ship the next business day. You get the tracking number by email."],
+    ["How much is postage on filters and small parts?", `A flat satchel price anywhere in Australia: ${sizes.map(([k, z]) => `${money(z.price)} ${k === "xl" ? "extra large" : k}`).join(", ")}. Several parts share a satchel where they fit.`],
+    ["Do you deliver to rural and remote addresses?", "Yes. Everything goes with Australia Post, tracked, so anywhere Australia Post delivers. Remote areas take longer, so check your postcode on any part page for an estimated date before you order."],
+  ];
+  const body = `${crumbs([[HOME, "/"], ["Delivery times", ""]])}
+<article class="block article">
+  <h1>Delivery times and postage across Australia</h1>
+  <p>We post every order from Melbourne with Australia Post, tracked. Most of our buyers run trucks in regional Australia, so here is how long a part usually takes to reach you, and what it costs to send. Orders paid before 12pm (Melbourne time) on a weekday usually ship the same day.</p>
+  <h2>How long delivery takes</h2>
+  <p>Australia Post's own Parcel Post estimate from our postcode, in business days after the day we post it. Checked ${esc(DELIVERY_CHECKED)}. It's an estimate, not a guarantee. On any part page you can type your postcode for an estimated arrival date.</p>
+${DELIVERY_TIMES.map(([group, rows]) => `  <h3>${esc(group)}</h3>
+  <div class="tablewrap"><table><thead><tr><th>To</th><th>Postcode</th><th>Usually arrives</th></tr></thead><tbody>
+${rows.map(([town, pc, d]) => `  <tr><td>${esc(town)}</td><td>${pc}</td><td>${daysText(d)}</td></tr>`).join("\n")}
+  </tbody></table></div>`).join("\n")}
+  <h2>What postage costs</h2>
+  <p>Filters and small parts go in Australia Post satchels at one price anywhere in Australia. Several parts share a satchel where they fit, and the cart works that out for you.</p>
+  <div class="tablewrap"><table><thead><tr><th>Satchel</th><th>Price, anywhere in Australia</th><th>For example</th></tr></thead><tbody>
+${sizes.map(([k, z]) => `  <tr><td>${k === "xl" ? "Extra large" : k[0].toUpperCase() + k.slice(1)}</td><td>${money(z.price)}</td><td>${inSize(k).map(p => `<a href="${partUrl(p)}">${esc(p.name)}</a>`).join(", ") || "&nbsp;"}</td></tr>`).join("\n")}
+  </tbody></table></div>
+  <p>Bigger parts (starter motors, fan clutches, clutch actuators, engine air filters and the <a href="${partUrl(byId("service-kit"))}">service filter kit</a>) are priced by Australia Post to your postcode: enter it in the cart to see the cost before you pay. Clutch kits are ${money(SHIP.rates.extraHeavy)} anywhere in Australia. Radiators, turbos and cylinder heads are freight quoted. Pickup in Victoria is free.</p>
+  <p>Filters and other satchel parts can also go to New Zealand. Full details are in our <a href="/policies#shipping">shipping policy</a>.</p>
+  <h2>Questions</h2>
+<div class="faq">
+${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("\n")}
+</div>
+  <p>Need a part quickly or not sure it fits? Call <a href="tel:${PHONE}">${esc(C.phone)}</a> or email <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p>
+</article>`;
+  return layout({ title: `Truck Parts Delivery Times Across Australia, Postage from Melbourne | ${SITE.name}`,
+    desc: `How long Mercedes Actros MP4 / MP5 parts take to reach Perth, Brisbane, Sydney, regional Queensland, WA and the NT from Melbourne, with Australia Post satchel prices from ${money(Math.min(...sizes.map(([, z]) => z.price)))}.`,
+    path: "/delivery/", body, jsonld: [crumbLd([[HOME, "/"], ["Delivery times", "/delivery/"]]), faqLd(body)] });
+}
+
 // ---- About page: plain facts about the shop, the page AI assistants and Google use to describe who we are ----
 function aboutPage() {
   const truckParts = products.filter(truckPart), inStock = products.filter(p => p.available);
@@ -1047,7 +1096,7 @@ function aboutPage() {
   <li><b>Listed by part number.</b> Every part shows its Mercedes-Benz OE number, written the ways mechanics type it, plus MAHLE, MANN, Hengst, WVA, Nissens and other aftermarket equivalents. See <a href="/guides/actros-mp4-mp5-part-numbers/">every MP4 / MP5 part number</a> in one table.</li>
   <li><b>Fitment checked before you pay.</b> Email your VIN or rego and a photo of the old part to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call <a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a> and we'll confirm the right part.</li>
   <li><b>Simple postage.</b> Filters and small parts go in Australia Post satchels from ${money(Math.min(...Object.values(SHIP.satchels).map(z => z.price)))}, anywhere in Australia. Bigger parts are priced live to your postcode in the cart. Pickup in Victoria is free.</li>
-  <li><b>Easy returns.</b> Unused parts can be returned within 30 days. See <a href="/policies.html#returns">returns</a>.</li>
+  <li><b>Easy returns.</b> Unused parts can be returned within 30 days. See <a href="/policies#returns">returns</a>.</li>
   </ul>
   <h2>Popular parts</h2>
   <p>Service filters for the OM471 and OM473 (oil, fuel, water separator, air, cabin, AdBlue), the <a href="${partUrl(byId("service-kit"))}">5-filter service kit</a>, brake pads, the viscous fan clutch, starter motor, oil spinner, battery terminal sensor, mirror covers and trailer suzi coils. ${inStock.length} of our ${products.length} listings are in stock right now.</p>
@@ -1091,7 +1140,8 @@ ${GUIDES.map(g => `- [${g.title}](${SITE.url}${g.path}): ${g.desc}`).join("\n")}
 ## About and policies
 
 - [About ${SITE.name}](${SITE.url}/about/): who we are and how we check fitment
-- [Shipping, returns, privacy and terms](${SITE.url}/policies.html)
+- [Delivery times across Australia](${SITE.url}/delivery/): Australia Post transit days from Melbourne to capitals and regional towns, satchel prices
+- [Shipping, returns, privacy and terms](${SITE.url}/policies)
 
 ## Optional
 
@@ -1117,13 +1167,14 @@ for (const g of GUIDES) out.set(join(g.path.slice(1), "index.html"), guidePage(g
 out.set(join("guides", "index.html"), guidesHub());
 out.set("index.html", homePage());
 out.set(join("about", "index.html"), aboutPage());
+out.set(join("delivery", "index.html"), deliveryPage());
 out.set("llms.txt", llmsTxt());
 out.set("llms-full.txt", llmsFullTxt());
 // hand-written pages: only their stylesheet/script links are updated
 for (const f of ["policies.html", "success.html"]) out.set(f, versionAssets(readFileSync(join(ROOT, f), "utf8")));
 
 // sitemap.xml: home, categories, parts, policies (no lastmod, so --check stays stable)
-const urls = ["/", ...Object.keys(CATS).filter(cat => products.some(p => p.cat === cat)).map(catUrl), ...ENGINES.map(e => e.path), ...products.map(partUrl), "/guides/", ...GUIDES.map(g => g.path), "/about/", "/policies.html"];
+const urls = ["/", ...Object.keys(CATS).filter(cat => products.some(p => p.cat === cat)).map(catUrl), ...ENGINES.map(e => e.path), ...products.map(partUrl), "/guides/", ...GUIDES.map(g => g.path), "/about/", "/delivery/", "/policies"];
 out.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join("\n")}
@@ -1188,4 +1239,4 @@ if (existsSync(partsDir)) for (const slug of readdirSync(partsDir)) {
 if (check) {
   if (stale.length) { console.error("Generated pages are out of date. Run `node build.mjs` and commit:\n  " + stale.join("\n  ")); process.exit(1); }
   console.log(`Generated pages up to date (${out.size} files).`);
-} else console.log(`Wrote ${out.size} files: ${products.length} parts, ${out.size - products.length - GUIDES.length - ENGINES.length - 10} categories, ${ENGINES.length} engine pages, ${GUIDES.length} guides + guides hub, home, about, 404, policies, success, sitemap.xml, feed.xml, llms.txt, llms-full.txt (${feedItems.length} items).`);
+} else console.log(`Wrote ${out.size} files: ${products.length} parts, ${out.size - products.length - GUIDES.length - ENGINES.length - 11} categories, ${ENGINES.length} engine pages, ${GUIDES.length} guides + guides hub, home, about, delivery, 404, policies, success, sitemap.xml, feed.xml, llms.txt, llms-full.txt (${feedItems.length} items).`);
