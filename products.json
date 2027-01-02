@@ -30,6 +30,7 @@
    "id": "service-kit",
    "slug": "service-kit-om471-om473-mp4-mp5-actros",
    "name": "Service Filter Kit – 5 Filters",
+   "titleExtra": "Oil, Fuel, Water Separator, Air & Cabin",
    "cat": "Filters",
    "price": 319,
    "available": true,
@@ -74,7 +75,11 @@
     "filter kit",
     "service pack",
     "oil service kit",
-    "filter set"
+    "filter set",
+    "Actros service kit",
+    "MP4 service kit",
+    "OM471 service kit",
+    "OM473 service kit"
    ],
    "keywords": [
     "servicing",
@@ -82,7 +87,10 @@
     "filters",
     "oil change kit",
     "A service",
-    "B service"
+    "B service",
+    "truck service kit",
+    "truck filter kit",
+    "Mercedes truck service kit"
    ],
    "satchel": ["xl"],
    "pack": [50, 31, 22, 2.9],
@@ -2331,6 +2339,7 @@
    "id": "pneumatic-oil-pump",
    "slug": "pneumatic-oil-drum-pump",
    "name": "Pneumatic Oil Drum Pump with Hose and Metered Gun",
+   "titleExtra": "5:1 Air Operated",
    "cat": "Workshop",
    "price": 900,
    "available": true,
@@ -2352,7 +2361,16 @@
   "pneumatic oil pump",
   "air operated oil pump",
   "air operated drum pump",
-  "5:1 oil pump"
+  "5:1 oil pump",
+    "air operated oil drum pump",
+    "pneumatic oil pump for drum",
+    "drum oil pump with meter"
+   ],
+   "faq": [
+    ["How fast does it pump oil?", "The maker rates it at 8 to 10 litres a minute, so a 40 litre truck oil change takes roughly 4 to 5 minutes of pumping."],
+    ["What does it need to run?", "Compressed air from a workshop compressor. It's air operated, so there's no electric motor or power lead near the oil."],
+    ["What oils can it pump?", "Engine oil and other lubricating oils. The maker rates it for thick oils up to SAE 1200 and for use between -10°C and 50°C."],
+    ["Can I see how much oil has gone in?", "Yes. The 5 m delivery hose ends in a metered gun with a readout, so you can put in an exact amount and keep track of oil use per truck."]
    ],
    "keywords": [
     "workshop",
