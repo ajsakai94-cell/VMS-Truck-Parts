@@ -30,6 +30,7 @@
    "id": "service-kit",
    "slug": "service-kit-om471-om473-mp4-mp5-actros",
    "name": "Service Filter Kit – 5 Filters",
+   "titleExtra": "Oil, Fuel, Water Separator, Air & Cabin",
    "cat": "Filters",
    "price": 319,
    "available": true,
@@ -74,7 +75,11 @@
     "filter kit",
     "service pack",
     "oil service kit",
-    "filter set"
+    "filter set",
+    "Actros service kit",
+    "MP4 service kit",
+    "OM471 service kit",
+    "OM473 service kit"
    ],
    "keywords": [
     "servicing",
@@ -82,7 +87,10 @@
     "filters",
     "oil change kit",
     "A service",
-    "B service"
+    "B service",
+    "truck service kit",
+    "truck filter kit",
+    "Mercedes truck service kit"
    ],
    "satchel": ["xl"],
    "pack": [50, 31, 22, 2.9],
@@ -1485,6 +1493,112 @@
    "pairsWith": [
     "long-mirror-cover",
     "led-tail-light"
+   ]
+  },
+  {
+   "id": "foot-step-cover",
+   "slug": "foot-step-cover-mp4-actros",
+   "name": "Foot Step Cover",
+   "cat": "Cab",
+   "price": 34.77,
+   "available": true,
+   "options": [
+    "Driver's side (RH)",
+    "Passenger side (LH)"
+   ],
+   "sku": "VMS-C08",
+   "image": "/images/foot-step-cover-1000.webp",
+   "thumb": "/images/foot-step-cover-400.webp",
+   "imageNote": "Photo shows the original style part. Finish may differ.",
+   "oem": [
+    "A 960 666 22 28"
+   ],
+   "cross": [],
+   "specs": [
+    [
+     "Replaces",
+     "OE A 960 666 22 28 foot step cover (foot board)"
+    ],
+    [
+     "Material",
+     "ASA plastic (UV and heat resistant)"
+    ],
+    [
+     "Fits",
+     "Driver's side (RH) or passenger side (LH), pick your side"
+    ],
+    [
+     "Size",
+     "Approx. 337 x 140 x 19 mm, same shape as the original"
+    ],
+    [
+     "Mounting",
+     "Two bolt holes, uses your existing bolts"
+    ],
+    [
+     "Sold as",
+     "Each"
+    ]
+   ],
+   "tags": [
+    "step tread",
+    "cab step",
+    "step plate",
+    "foot board",
+    "footboard",
+    "step pad",
+    "entry step",
+    "cab entry step",
+    "step insert",
+    "foot step cover",
+    "step cover",
+    "step tread cover",
+    "truck step",
+    "Actros step cover"
+   ],
+   "keywords": [
+    "cab",
+    "body parts",
+    "exterior",
+    "step",
+    "steps",
+    "stair",
+    "tread",
+    "foot step",
+    "footstep",
+    "anti-slip",
+    "non-slip",
+    "grip",
+    "broken step cover",
+    "cracked step",
+    "9606662228",
+    "A9606662228",
+    "960 666 22 28",
+    "4.66611",
+    "1000098",
+    "1810 0756",
+    "83150",
+    "Trittplatte",
+    "Trittstufe",
+    "Arocs",
+    "Antos"
+   ],
+   "desc": "Foot step cover for the Mercedes-Benz Actros MP4 cab steps, to replace OE A 960 666 22 28. The plastic covers on the cab steps crack, break and wear smooth, and a broken one makes climbing in and out of the cab risky. This one is made from ASA, a tough outdoor plastic that stands up to sun, heat and diesel. It has the same shape as the original with a raised grip pattern and two bolt holes, so it bolts on with your existing bolts. Pick driver's side (RH) or passenger side (LH) when you order. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old cover or email us your VIN and we'll confirm.",
+   "brand": "VMS",
+   "mpn": "VMS-C08",
+   "identifierExists": false,
+   "condition": "new",
+   "fits": {
+    "models": [
+     "MP4"
+    ],
+    "engines": []
+   },
+   "satchel": "small",
+   "kg": 0.3,
+   "pairsWith": [
+    "side-marker-light",
+    "small-mirror-cover"
    ]
   },
   {

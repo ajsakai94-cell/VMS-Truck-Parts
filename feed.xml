@@ -6,8 +6,8 @@
 <description>Parts for the MP4 and MP5 Mercedes-Benz Actros</description>
 <item>
   <g:id>service-kit</g:id>
-  <g:title>Service Filter Kit – 5 Filters for Mercedes-Benz Actros MP4 / MP5 OM471/OM473</g:title>
-  <g:description>Everything for a standard oil service in one box: engine oil filter, fuel filter kit, fuel pre-filter / water separator, engine air filter and cabin pollen filter. Over $25 less than buying them separately.</g:description>
+  <g:title>Service Filter Kit – 5 Filters (Oil, Fuel, Water Separator, Air &amp; Cabin) for Mercedes-Benz Actros MP4 / MP5 OM471/OM473</g:title>
+  <g:description>Everything for a standard oil service in one box: engine oil filter, fuel filter kit, fuel pre-filter / water separator, engine air filter and cabin pollen filter. Over $25 less than buying them separately. In the box: Engine Oil Filter (OE A 472 184 04 25, MAHLE OX 832D); Fuel Filter Kit (OE A 471 090 27 55, MAHLE KX 581KIT); Fuel Pre-filter / Water Separator (OE A 960 477 00 03, MAHLE KC 505D); Engine Air Filter (OE A 004 094 69 04, MAHLE LX 5437); Cabin Pollen Filter (OE A 960 830 02 18, MAHLE LA 1006). Bought separately $345.54, the kit saves $26.54.</g:description>
   <g:link>https://vmstruckparts.com.au/parts/service-kit-om471-om473-mp4-mp5-actros/</g:link>
   <g:image_link>https://vmstruckparts.com.au/images/service-kit-1000.webp</g:image_link>
   <g:availability>in_stock</g:availability>
@@ -343,6 +343,23 @@
   <g:google_product_category>Vehicles &amp; Parts &gt; Vehicle Parts &amp; Accessories &gt; Motor Vehicle Parts</g:google_product_category>
   <g:product_type>Actros MP4 MP5 &gt; Cab</g:product_type>
   <g:shipping_length>42 cm</g:shipping_length><g:shipping_width>18 cm</g:shipping_width><g:shipping_height>14 cm</g:shipping_height><g:shipping_weight>1.5 kg</g:shipping_weight>
+
+</item>
+<item>
+  <g:id>foot-step-cover</g:id>
+  <g:title>Foot Step Cover for Mercedes-Benz Actros MP4 / MP5 – OE A 960 666 22 28</g:title>
+  <g:description>Foot step cover for the Mercedes-Benz Actros MP4 cab steps, to replace OE A 960 666 22 28. The plastic covers on the cab steps crack, break and wear smooth, and a broken one makes climbing in and out of the cab risky. This one is made from ASA, a tough outdoor plastic that stands up to sun, heat and diesel. It has the same shape as the original with a raised grip pattern and two bolt holes, so it bolts on with your existing bolts. Pick driver&#39;s side (RH) or passenger side (LH) when you order. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old cover or email us your VIN and we&#39;ll confirm. Replaces OE A 960 666 22 28.</g:description>
+  <g:link>https://vmstruckparts.com.au/parts/foot-step-cover-mp4-actros/</g:link>
+  <g:image_link>https://vmstruckparts.com.au/images/foot-step-cover-1000.webp</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>34.77 AUD</g:price>
+  <g:brand>VMS</g:brand>
+  <g:mpn>VMS-C08</g:mpn>
+  <g:identifier_exists>no</g:identifier_exists>
+  <g:condition>new</g:condition>
+  <g:google_product_category>Vehicles &amp; Parts &gt; Vehicle Parts &amp; Accessories &gt; Motor Vehicle Parts</g:google_product_category>
+  <g:product_type>Actros MP4 MP5 &gt; Cab</g:product_type>
+  <g:shipping><g:country>AU</g:country><g:service>Standard</g:service><g:price>14.95 AUD</g:price></g:shipping>
 
 </item>
 <item>
