@@ -957,12 +957,23 @@ const faqBlock = faq => faq.length ? `<section class="block"><h2 class="sec">Qui
 ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("\n")}
 </div></section>\n` : "";
 const faqSchema = faq => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+// the service kit card (home page, and the top of every guide about its filters)
+// guides that list the kit or one of its filters get the kit card after their first paragraph
+const kitGuide = g => { const kit = byId("service-kit"); return !!kit && g.parts.some(id => id === kit.id || kit.bundle.includes(id)); };
+function kitPromo(kicker) {
+  const kit = byId("service-kit");
+  if (!kit || !kit.available || kit.price == null) return "";
+  const { items, save } = kitMath(kit);
+  return `
+  <a class="kitpromo" href="${partUrl(kit)}">${kit.thumb ? `<img src="${esc(kit.thumb)}" alt="${esc(kit.name)}" width="400" height="400" loading="lazy">` : ""}<span><small>${esc(kicker)}</small><b>${esc(kit.name)}</b>${kit.titleExtra ? `<em>${esc(kit.titleExtra)} filters for the OM471 and OM473.</em>` : ""}<span class="kp"><b class="price">${shortMoney(kit.price)}</b>${save > 0 ? `<i>Save ${money(save)} on buying all ${items.length} separately</i>` : ""}</span><u>See what's in the kit</u></span></a>
+`;
+}
 function guidePage(g) {
   const parts = g.parts.map(byId), others = GUIDES.filter(x => x !== g).slice(0, 6);
   const body = `${crumbs([[HOME, "/"], GUIDES_CRUMB, [g.short, ""]])}
 <article class="block article">
   <h1>${esc(g.title)}</h1>
-${g.body()}
+${kitGuide(g) ? g.body().replace("</p>", () => "</p>" + kitPromo("Doing the service yourself?")) : g.body()}
 ${g.updated ? `<p class="note">Updated ${new Date(g.updated + "T00:00:00Z").toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })} by ${esc(SITE.name)}, Actros MP4 and MP5 parts specialists.</p>\n` : ""}</article>
 ${faqBlock(g.faq)}${parts.length ? `<section class="block"><h2 class="sec">Parts in this guide</h2><div class="grid">${parts.map(p => card(p)).join("")}</div></section>\n` : ""}<section class="block"><h2 class="sec">More Actros MP4 guides</h2><div class="guides">${others.map(guideCard).join("")}${guideCard({ path: "/guides/", short: "All guides", blurb: `All ${GUIDES.length} guides in one place.` })}</div></section>`;
   const article = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: SITE.url + g.path, mainEntityOfPage: SITE.url + g.path, inLanguage: "en-AU",
@@ -1017,10 +1028,7 @@ ${ld({ "@context": "https://schema.org", "@graph": [ORG_FULL, { "@type": "WebSit
   fill("cats", cats.map(c => `<a class="cat" href="${catUrl(c)}">${ICONS[c] || ""}${esc(c)}<small>${products.filter(p => p.cat === c).length}</small></a>`).join(""));
   fill("grid", sortParts(products).map(card).join(""));
   // the service kit, up top: the one thing buyers add to the cart, otherwise far down the A-Z grid
-  const kit = byId("service-kit");
-  fill("kit", kit && kit.available && kit.price != null ? (({ items, save }) => `
-  <a class="kitpromo" href="${partUrl(kit)}">${kit.thumb ? `<img src="${esc(kit.thumb)}" alt="${esc(kit.name)}" width="400" height="400" loading="lazy">` : ""}<span><small>Service time?</small><b>${esc(kit.name)}</b>${kit.titleExtra ? `<em>${esc(kit.titleExtra)} filters for the OM471 and OM473.</em>` : ""}<span class="kp"><b class="price">${shortMoney(kit.price)}</b>${save > 0 ? `<i>Save ${money(save)} on buying all ${items.length} separately</i>` : ""}</span><u>See what's in the kit</u></span></a>
-`)(kitMath(kit)) : "");
+  fill("kit", kitPromo("Service time?"));
   fill("ask", ASK);
   fill("guides", GUIDES.slice(0, 7).map(guideCard).join("") + guideCard({ path: "/guides/", short: "All guides", blurb: `All ${GUIDES.length} guides: fitment, part numbers and fault checks.` }));
   return versionAssets(html);
