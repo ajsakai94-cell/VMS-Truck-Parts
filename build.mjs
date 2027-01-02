@@ -194,7 +194,7 @@ function partPage(p) {
   const oe = p.oem[0] ? ` ${p.oem[0]}` : "";
   const eng = p.fits.engines.length && !/OM47\d/.test(p.name) ? ` ${p.fits.engines.join("/")}` : "";
   // Google title: plain part name, then fitment, then OE number, then price
-  const title = `${p.name}${truckPart(p) ? " for Mercedes Actros MP4/MP5" + eng : " for Truck Workshops, Actros MP4/MP5 Servicing"}${p.oem[0] ? " – OE " + p.oem[0] : ""}${p.price != null ? " | " + shortMoney(p.price) + (p.available ? " In Stock" : "") : ""} | ${SITE.name}`;
+  const title = `${p.name}${p.titleExtra ? " (" + p.titleExtra + ")" : ""}${truckPart(p) ? " for Mercedes Actros MP4/MP5" + eng : " for Truck Workshops, Actros MP4/MP5 Servicing"}${p.oem[0] ? " – OE " + p.oem[0] : ""}${p.price != null ? " | " + shortMoney(p.price) + (p.available ? " In Stock" : "") : ""} | ${SITE.name}`;
   const desc = `${p.available && p.price != null ? "In stock, " + shortMoney(p.price) + ". " : p.available ? "In stock. " : ""}${p.name}${truckPart(p) ? " for the Mercedes-Benz Actros MP4 / MP5" + (eng ? " (" + eng.trim() + ")" : "") : WORKSHOP}.${p.oem.length ? " Replaces OE " + p.oem.slice(0, 3).join(", ") + "." : ""} ${p.freightQuote ? "Freight quoted, or free pickup in Melbourne." : `Shipped Australia-wide from ${SITE.region.split(",")[0]}.`}${truckPart(p) ? " Send us your VIN and we'll check it fits." : ""}`;
   const canBuy = p.available && p.price != null;
   const shipNote = p.freightQuote
@@ -225,7 +225,7 @@ ${p.bundle && canBuy ? kitPdp(p, spec, shipNote) : `<article class="pdp">
     <span class="pn">${p.oem.length ? "OE " + esc(p.oem[0]) + " · " : ""}Part no. ${esc(p.sku)}</span>
     ${priceHtml(p).replace("price", "price big")}
     ${stockHtml(p)}
-    <p class="desc">${esc(p.desc)}</p>
+${kitsWith(p).length ? `    ${kitNudge(p)}\n` : ""}    <p class="desc">${esc(p.desc)}</p>
 ${p.specs ? `    <p><b>At a glance:</b></p><ul class="kit">${p.specs.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join("")}</ul>\n` : ""}${p.bundle ? `    <p><b>In this kit:</b></p><ul class="kit">${p.bundle.map(id => products.find(x => x.id === id)).map(x => `<li><a href="${partUrl(x)}">${esc(x.name)}</a>${x.oem[0] ? ` <span class="mono">${esc(x.oem[0])}</span>` : ""}</li>`).join("")}</ul>\n` : ""}${p.options ? `    <label>${esc(p.optionLabel || "Side")} <select id="pOpt">${p.options.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>\n` : ""}    ${canBuy
       ? `<button class="primary" type="button" id="pAdd">Add to cart</button>${p.freightQuote ? "" : "\n    " + postCheckHtml(p, postNoteFor(p, shipNote))}`
       : `<p class="note">${p.available ? "Call for a price" : "This part is sold out online"}. Call <b><a href="tel:${C.phone.replace(/\s/g, "")}">${esc(C.phone)}</a></b> or email <b>${esc(C.email)}</b> for a price and lead time.</p>`}
@@ -267,7 +267,8 @@ ${guidesFor(p).length ? `<section class="block"><h2 class="sec">Guides for this 
   // and every number as a PropertyValue in the Product schema. sku/mpn stay our own numbers (these aren't
   // genuine Mercedes parts, and the Merchant Center feed uses the same mpn).
   const numTitle = p.oem[0] ? title.replace(" – OE " + p.oem[0], ` – OE ${p.oem[0]} (${compactOe(p.oem[0])})`) : title;
-  const numLead = p.oem.length || p.cross.length ? [p.oem[0] && `OE ${p.oem[0]} (${compactOe(p.oem[0])})`, ...p.cross.slice(0, 2)].filter(Boolean).join(", ") + ". " : "";
+  const numLead = p.bundle ? `${p.titleExtra ? p.titleExtra + " filters in one box" : p.bundle.length + " filters in one box"}${kitMath(p).save > 0 ? ", save " + money(kitMath(p).save) + " on buying them separately" : ""}. `
+    : p.oem.length || p.cross.length ? [p.oem[0] && `OE ${p.oem[0]} (${compactOe(p.oem[0])})`, ...p.cross.slice(0, 2)].filter(Boolean).join(", ") + ". " : "";
   product.alternateName = [...new Set([...p.oem.flatMap(oeForms), ...p.cross.flatMap(crossForms)])].slice(0, 40);
   if (!product.alternateName.length) delete product.alternateName;
   const props = [...p.oem.map(n => ({ "@type": "PropertyValue", name: "Replaces OE number", value: n })),
@@ -292,6 +293,16 @@ const postNoteFor = (p, shipNote) => p.satchel && !p.pack
 // Kit options that swap one part in the box (products.json "optionParts": option -> part id),
 // e.g. the service kit's oil filter: standard A 472 184 04 25 or slim base A 473 180 05 09
 const swapIds = p => p.optionParts ? [...new Set(Object.values(p.optionParts))] : [];
+// a kit's price maths (bought separately vs kit price), shared by the kit page, the home page and filter pages
+const kitMath = k => { const items = k.bundle.map(byId); const separate = Math.round(items.reduce((t, x) => t + x.price, 0) * 100) / 100; return { items, separate, save: Math.round((separate - k.price) * 100) / 100 }; };
+// in-stock kits that contain this part (in the box or as an option), so its page can point to the kit
+const kitsWith = p => products.filter(k => k.bundle && k.available && k.price != null && k.id !== p.id && (k.bundle.includes(p.id) || swapIds(k).includes(p.id)));
+// "what's in the box" as plain text with each filter's OE and top cross-ref: used in the kit's meta description and feed
+const kitContents = k => kitMath(k).items.map(x => `${x.name.replace(/\s*\(.*?\)/g, "")}${x.oem[0] ? ` (OE ${x.oem[0]}${x.cross[0] ? ", " + x.cross[0] : ""})` : ""}`).join("; ");
+function kitNudge(p) {
+  return kitsWith(p).map(k => { const { items, save } = kitMath(k);
+    return `<a class="kitnudge" href="${partUrl(k)}">${k.thumb ? `<img src="${esc(k.thumb)}" alt="" width="72" height="72" loading="lazy">` : ""}<span><b>Doing a full service?</b> This filter comes in the ${esc(k.name.replace(/\s*–.*$/, ""))} with the other ${items.length - 1}, for ${shortMoney(k.price)}${save > 0 ? `. You save ${money(save)} on buying them one by one` : ""}. <u>See the kit</u></span></a>`; }).join("\n    ");
+}
 function kitOptions(p) {
   const tel = C.phone.replace(/\s/g, "");
   return `    <div class="kitopt"><label for="pOpt"><b>${esc(p.optionLabel || "Option")}</b></label><select id="pOpt">${p.options.map(o => `<option>${esc(o)}</option>`).join("")}</select>
@@ -304,9 +315,7 @@ function kitOptions(p) {
 `;
 }
 function kitPdp(p, spec, shipNote) {
-  const items = p.bundle.map(id => products.find(x => x.id === id));
-  const separate = Math.round(items.reduce((t, x) => t + x.price, 0) * 100) / 100;
-  const save = Math.round((separate - p.price) * 100) / 100;
+  const { items, separate, save } = kitMath(p);
   const tel = C.phone.replace(/\s/g, "");
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const sats = [].concat(p.satchel || []);
@@ -1006,6 +1015,11 @@ function homePage() {
 ${ld({ "@context": "https://schema.org", "@graph": [ORG_FULL, { "@type": "WebSite", name: SITE.name, url: SITE.url + "/", publisher: { "@id": ORG["@id"] } }] })}${ld(faqLd(html))}`);
   fill("cats", cats.map(c => `<a class="cat" href="${catUrl(c)}">${ICONS[c] || ""}${esc(c)}<small>${products.filter(p => p.cat === c).length}</small></a>`).join(""));
   fill("grid", sortParts(products).map(card).join(""));
+  // the service kit, up top: the one thing buyers add to the cart, otherwise far down the A-Z grid
+  const kit = byId("service-kit");
+  fill("kit", kit && kit.available && kit.price != null ? (({ items, save }) => `
+  <a class="kitpromo" href="${partUrl(kit)}">${kit.thumb ? `<img src="${esc(kit.thumb)}" alt="${esc(kit.name)}" width="400" height="400" loading="lazy">` : ""}<span><small>Service time?</small><b>${esc(kit.name)}</b>${kit.titleExtra ? `<em>${esc(kit.titleExtra)} filters for the OM471 and OM473.</em>` : ""}<span class="kp"><b class="price">${shortMoney(kit.price)}</b>${save > 0 ? `<i>Save ${money(save)} on buying all ${items.length} separately</i>` : ""}</span><u>See what's in the kit</u></span></a>
+`)(kitMath(kit)) : "");
   fill("ask", ASK);
   fill("guides", GUIDES.slice(0, 7).map(guideCard).join("") + guideCard({ path: "/guides/", short: "All guides", blurb: `All ${GUIDES.length} guides: fitment, part numbers and fault checks.` }));
   return versionAssets(html);
@@ -1121,8 +1135,8 @@ out.set("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <description>Parts for the MP4 and MP5 Mercedes-Benz Actros</description>
 ${feedItems.map(p => `<item>
   <g:id>${x(p.id)}</g:id>
-  <g:title>${x((p.name + (truckPart(p) ? " for Mercedes-Benz Actros MP4 / MP5" + (p.fits.engines.length && !/OM47\d/.test(p.name) ? " " + p.fits.engines.join("/") : "") : "") + (p.oem[0] ? " – OE " + p.oem[0] : "")).slice(0, 150))}</g:title>
-  <g:description>${x(p.desc + (p.oem.length ? " Replaces OE " + p.oem.join(", ") + "." : "") + (p.cross.length ? " Cross-reference: " + p.cross.join(", ") + "." : ""))}</g:description>
+  <g:title>${x((p.name + (p.titleExtra ? " (" + p.titleExtra + ")" : "") + (truckPart(p) ? " for Mercedes-Benz Actros MP4 / MP5" + (p.fits.engines.length && !/OM47\d/.test(p.name) ? " " + p.fits.engines.join("/") : "") : "") + (p.oem[0] ? " – OE " + p.oem[0] : "")).slice(0, 150))}</g:title>
+  <g:description>${x(p.desc + (p.bundle ? " In the box: " + kitContents(p) + "." + (kitMath(p).save > 0 ? ` Bought separately ${money(kitMath(p).separate)}, the kit saves ${money(kitMath(p).save)}.` : "") : "") + (p.oem.length ? " Replaces OE " + p.oem.join(", ") + "." : "") + (p.cross.length ? " Cross-reference: " + p.cross.join(", ") + "." : ""))}</g:description>
   <g:link>${SITE.url}${partUrl(p)}</g:link>
   <g:image_link>${x(abs(p.image))}</g:image_link>
   <g:availability>${p.available ? "in_stock" : "out_of_stock"}</g:availability>
