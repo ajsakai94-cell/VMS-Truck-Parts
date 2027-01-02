@@ -1602,6 +1602,105 @@
    ]
   },
   {
+   "id": "fog-light-surround",
+   "slug": "fog-light-surround-mp4-actros",
+   "name": "Fog Light Surround",
+   "cat": "Cab",
+   "price": 59,
+   "available": false,
+   "options": [
+    "Driver's side (RH) A 960 885 39 74",
+    "Passenger side (LH) A 960 885 38 74"
+   ],
+   "sku": "VMS-C10",
+   "image": "/images/fog-light-surround-1000.webp",
+   "thumb": "/images/fog-light-surround-400.webp",
+   "imageNote": "Photo shows one side and the original style part. The other side is a mirror image. Finish may differ.",
+   "oem": [
+    "A 960 885 38 74",
+    "A 960 885 39 74"
+   ],
+   "cross": [
+    "PACOL MER-HB-001L (LH)",
+    "DT Spare Parts 4.67449 (LH)"
+   ],
+   "specs": [
+    [
+     "Replaces",
+     "OE A 960 885 38 74 (LH) / A 960 885 39 74 (RH)"
+    ],
+    [
+     "Position",
+     "Front bumper, around the fog light and day light"
+    ],
+    [
+     "Size",
+     "Approx. 345 x 230 mm"
+    ],
+    [
+     "Fits",
+     "Trucks with fog lights. Driver's side (RH) or passenger side (LH), pick your side"
+    ],
+    [
+     "Sold as",
+     "Each"
+    ]
+   ],
+   "tags": [
+    "fog light surround",
+    "fog lamp surround",
+    "fog light bezel",
+    "fog lamp bezel",
+    "fog light housing",
+    "fog lamp housing",
+    "fog light frame",
+    "fog light cover",
+    "fog lamp cover",
+    "fog and day light surround",
+    "bumper fog light surround"
+   ],
+   "keywords": [
+    "cab",
+    "body parts",
+    "exterior",
+    "bumper",
+    "fog light",
+    "fog lamp",
+    "DRL",
+    "day light",
+    "daytime running light",
+    "broken fog light surround",
+    "cracked bumper",
+    "9608853874",
+    "A9608853874",
+    "960 885 38 74",
+    "9608853974",
+    "A9608853974",
+    "960 885 39 74",
+    "MER-HB-001L",
+    "4.67449",
+    "Nebelscheinwerfer Rahmen",
+    "Arocs",
+    "Antos"
+   ],
+   "desc": "Fog light surround (bezel) for the front bumper of the Mercedes-Benz Actros MP4, for trucks with fog lights. It holds the round fog light and the day light opening, and replaces OE A 960 885 38 74 (passenger side, LH) or A 960 885 39 74 (driver's side, RH). Sitting low on the bumper, these get cracked or knocked out by stones, kerbs and scrub. Pick driver's side (RH) or passenger side (LH) when you order. Aftermarket, not genuine Mercedes. Not sure it suits your truck? Check the number on your old part or email us your VIN and we'll confirm.",
+   "brand": "VMS",
+   "mpn": "VMS-C10",
+   "identifierExists": false,
+   "condition": "new",
+   "fits": {
+    "models": [
+     "MP4"
+    ],
+    "engines": []
+   },
+   "satchel": "xl",
+   "kg": 0.5,
+   "pairsWith": [
+    "side-marker-light"
+   ]
+  },
+  {
    "id": "viscous-fan-clutch",
    "slug": "viscous-fan-clutch-mp4-mp5-actros",
    "name": "Viscous Fan Clutch",
