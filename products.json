@@ -30,6 +30,7 @@
    "id": "service-kit",
    "slug": "service-kit-om471-om473-mp4-mp5-actros",
    "name": "Service Filter Kit – 5 Filters",
+   "titleExtra": "Oil, Fuel, Water Separator, Air & Cabin",
    "cat": "Filters",
    "price": 299,
    "available": true,
@@ -74,7 +75,11 @@
     "filter kit",
     "service pack",
     "oil service kit",
-    "filter set"
+    "filter set",
+    "Actros service kit",
+    "MP4 service kit",
+    "OM471 service kit",
+    "OM473 service kit"
    ],
    "keywords": [
     "servicing",
@@ -82,7 +87,10 @@
     "filters",
     "oil change kit",
     "A service",
-    "B service"
+    "B service",
+    "truck service kit",
+    "truck filter kit",
+    "Mercedes truck service kit"
    ],
    "satchel": ["xl"],
    "pack": [50, 31, 22, 2.9],
